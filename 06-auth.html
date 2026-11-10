@@ -142,6 +142,15 @@ if now.After(s.ExpiresAt) {
       <code>web</code> tidak perlu mengimpor modul <code>auth</code>.
     </p>
 
+    <div class="callout why">
+      <span class="callout-title">Interface kecil, ketergantungan terputus</span>
+      <code>web.SessionVerifier</code> hanya menuntut satu method:
+      <code>Verify(token string) (AdminInfo, bool)</code>. Implementasi nyatanya dibungkus di
+      <code>cmd/server</code>, jadi paket <code>web</code> tidak perlu mengimpor <code>auth</code>.
+      Di Java ini mirip “program ke interface”; bedanya, Go tidak meminta deklarasi
+      <code>implements</code> — kecocokan method sudah cukup.
+    </div>
+
     <div class="code-card">
       <div class="code-head"><span class="path">internal/web/auth.go — ringkas</span><span class="lang">Go</span></div>
       <pre><code>if info, ok := verifySession(c, verifier, cookieName); ok {

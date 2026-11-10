@@ -101,6 +101,68 @@
       <div><p>Nama variabel biasa: <code>in</code> data masukan, <code>out</code> data hasil, <code>err</code> error. Tidak ada makna khusus di baliknya.</p></div>
     </details>
 
+    <h2>OOP di Go</h2>
+
+    <details class="flash">
+      <summary>struct</summary>
+      <div><p>Kumpulan field bernama. Padanan <code>class</code> hanya untuk datanya; method ditulis terpisah, bukan di dalam struct.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>method</summary>
+      <div><p>Fungsi yang punya receiver, mis. <code>func (h *Handler) Index(...)</code>. Perilaku objek di Go selalu berbentuk method seperti ini.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>receiver</summary>
+      <div><p>Bagian <code>(h *Handler)</code> sebelum nama method. Padanan <code>this</code> di Java; di dalam method objeknya dipanggil lewat nama itu.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>pointer receiver</summary>
+      <div><p>Receiver bertipe <code>*T</code>, mis. <code>s *Service</code>. Tidak menyalin struct dan bisa mengubah isinya. Method dengan pointer receiver masuk ke method set <code>*T</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>konstruktor <code>New...</code></summary>
+      <div><p>Konvensi fungsi seperti <code>NewHandler</code> atau <code>NewService</code> yang mengembalikan pointer siap pakai. Bukan kata kunci bahasa seperti <code>new</code> di Java.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>exported / unexported</summary>
+      <div><p>Nama berhuruf besar diekspor (bisa dipakai paket lain); huruf kecil tidak. Cakupannya paket, bukan class. Contoh: <code>Handler</code> diekspor, field <code>svc</code> tidak.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>interface</summary>
+      <div><p>Kontrak berisi daftar method. Contoh di repo: <code>Repository</code>, <code>SessionVerifier</code>, dan interface bawaan <code>error</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>implementasi implisit</summary>
+      <div><p>Tidak ada kata kunci <code>implements</code>. Sebuah tipe otomatis memenuhi interface jika punya semua method dengan tanda tangan yang cocok.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>komposisi</summary>
+      <div><p>Objek memegang objek lain lewat field, mis. <code>Handler.svc</code>, <code>Service.repo</code>, dan <code>PostgresRepository.q</code>. Ini pengganti pewarisan di repo.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>embedding</summary>
+      <div><p>Menempelkan tipe lain tanpa nama field sehingga method-nya dipromosikan. Go menyediakannya, tetapi materi ini memakai komposisi bernama yang lebih eksplisit.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>polimorfisme</summary>
+      <div><p>Nilai interface bisa berisi implementasi berbeda. <code>Repository</code> bisa berisi <code>*PostgresRepository</code> di produksi atau fake di tes.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>interface <code>error</code></summary>
+      <div><p>Interface bawaan dengan satu method, <code>Error() string</code>. <code>*ValidationError</code> memenuhinya lewat <code>Error()</code>, dan <code>Unwrap()</code> membuat rantainya bisa ditelusuri <code>errors.Is</code>.</p></div>
+    </details>
+
     <h2>Arsitektur</h2>
 
     <details class="flash">

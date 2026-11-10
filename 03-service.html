@@ -83,6 +83,16 @@ func NewService(repo Repository) *Service {
       Di produksi, <code>NewPostgresRepository(queries)</code> yang dipasang.
     </div>
 
+    <div class="callout why">
+      <span class="callout-title">Interface tanpa <code>implements</code></span>
+      Di Java, <code>Service</code> akan menulis <code>implements Repository</code>. Di sini tidak
+      ada deklarasi itu: <code>*PostgresRepository</code> cukup punya method dengan tanda tangan
+      yang sama, dan compiler menerimanya. Itu sebabnya <code>NewService(repo)</code> bisa menerima
+      repository asli maupun fake tanpa mengubah service — polimorfisme tanpa kata kunci khusus.
+      Receiver <code>s *Service</code> di method <code>Create</code> mengikuti pola yang sama
+      seperti <code>h</code> di handler.
+    </div>
+
     <h2>Urutan yang selalu sama: normalisasi, validasi, simpan</h2>
     <div class="code-card">
       <div class="code-head"><span class="path">internal/course/service.go</span><span class="lang">Go</span></div>
@@ -182,6 +192,15 @@ if errors.As(err, &amp;verr) {
       detailnya. Tanpa <code>Unwrap</code>, <code>errors.Is</code> akan gagal karena
       <code>ValidationError</code> bukan variabel yang sama dengan <code>ErrValidation</code>.
     </p>
+
+    <div class="callout tip">
+      <span class="callout-title">Error bukan hierarki class</span>
+      Kalau di Java kamu terbiasa dengan <code>extends Exception</code>, di Go <code>error</code>
+      hanyalah interface dengan satu method: <code>Error() string</code>.
+      <code>*ValidationError</code> memenuhinya lewat <code>Error()</code>, dan
+      <code>Unwrap()</code> bukan warisan atau <em>override</em> — itu method tambahan yang dibaca
+      <code>errors.Is</code> dan <code>errors.As</code> untuk menelusuri rantai error.
+    </div>
 
     <h2>Prasyarat: validasi yang butuh database</h2>
     <p>

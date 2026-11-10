@@ -99,6 +99,14 @@ if len(got) != 1 {
       Apakah prasyarat yang tidak ada menjadi pesan field? SQL dan constraint diuji di lapisan integrasi.
     </div>
 
+    <div class="callout why">
+      <span class="callout-title">Fake repository bukan trik khusus tes</span>
+      Karena <code>Service</code> menyimpan <code>Repository</code> (interface), bukan
+      <code>*PostgresRepository</code>, tes cukup mengisi field itu dengan struct yang punya method
+      sama. Tidak perlu framework mocking seperti di Java. Ini juga contoh
+      <em>dependency inversion</em>: lapisan aturan bisnis tidak bergantung pada database.
+    </div>
+
     <h2>Handler test: tangkap respons tanpa server</h2>
     <p>
       Tes handler memakai <code>httptest</code> dan renderer palsu yang hanya mencatat nama template

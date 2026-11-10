@@ -228,6 +228,65 @@ if d.Course != nil {
       menemukan singkatan lain, cari deklarasinya di file yang sama sebelum menyimpulkan artinya.
     </div>
 
+    <h2>OOP di Go: tidak ada class, tetapi bukan tanpa objek</h2>
+    <p>
+      Kalau kamu datang dari Java atau bahasa ber-<code>class</code>, hal pertama yang tidak akan
+      kamu temukan di repo ini adalah <code>class</code>. Go juga tidak punya <code>extends</code>
+      dan tidak meminta kata kunci <code>implements</code>. Bukan berarti konsep OOP-nya hilang;
+      bahan-bahannya dipecah menjadi bagian kecil lalu disusun lewat komposisi. Karena kamu sudah
+      mengenal OOP, kamu tidak perlu mempelajarinya dari nol — yang perlu dipetakan adalah cara Go
+      menyebut dan menyusun hal yang sudah kamu kenal.
+    </p>
+    <p>
+      Data tinggal di <code>struct</code>, dan method ditulis di luar struct itu dengan sebuah
+      <strong>receiver</strong>. Di repo ini bentuknya seperti
+      <code>func (h *Handler) Index(...)</code>: <code>Handler</code> adalah struct-nya, sedangkan
+      <code>(h *Handler)</code> adalah receiver yang berperan seperti <code>this</code>. Jadi ketika
+      kamu membaca <code>h.svc.List(...)</code>, <code>h</code> bukan nama paket dan bukan variabel
+      global — ia adalah objek handler yang sedang menjalankan method itu.
+    </p>
+    <p>
+      Tidak ada pewarisan. <code>Handler</code> tidak mewarisi <code>BaseHandler</code>; ia memegang
+      <code>*Service</code> di field <code>svc</code>. <code>Service</code> juga tidak mewarisi
+      repository; ia memegang interface <code>Repository</code> di field <code>repo</code>.
+      Pemanggilan antar-lapisan karena itu selalu eksplisit: <code>h.svc.List(...)</code>,
+      <code>s.repo.CreateCourse(...)</code>. Tidak ada <code>super</code> yang diam-diam mencari
+      method di parent.
+    </p>
+    <p>
+      Bagian yang paling terasa berbeda adalah interface. Di Java kamu menulis
+      <code>class PostgresRepository implements Repository</code>. Di Go tidak ada deklarasi itu:
+      <code>*PostgresRepository</code> otomatis memenuhi <code>Repository</code> begitu ia punya
+      semua method dengan tanda tangan yang sama. Efeknya tetap polimorfisme — <code>Service</code>
+      bisa menerima repository asli saat produksi dan fake saat tes — tetapi kontraknya dicek oleh
+      compiler tanpa kata kunci khusus. Hal yang sama berlaku untuk <code>web.SessionVerifier</code>
+      dan bahkan interface bawaan <code>error</code>.
+    </p>
+    <p>
+      Satu perbedaan kecil yang sering luput: enkapsulasi di Go ditentukan oleh huruf awal nama dan
+      berlaku per paket, bukan per class. <code>Handler</code> dan <code>List</code> diawali huruf
+      besar sehingga bisa dipakai dari paket lain; <code>svc</code> dan <code>repo</code> diawali
+      huruf kecil sehingga hanya bisa disentuh dari dalam paketnya sendiri.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kebiasaan di Java</th><th>Padanan di repo ini</th></tr></thead>
+        <tbody>
+          <tr><td><code>class Course { ... }</code></td><td><code>type Course struct { ... }</code>, lalu method ditulis terpisah</td></tr>
+          <tr><td><code>this</code></td><td>Receiver <code>(h *Handler)</code>; di dalam method namanya <code>h</code></td></tr>
+          <tr><td><code>new Handler()</code></td><td><code>NewHandler(svc)</code> — fungsi biasa dengan konvensi nama, bukan keyword</td></tr>
+          <tr><td><code>private</code> / <code>public</code></td><td>Huruf kecil / besar, berlaku per paket. <code>svc</code> tidak diekspor; <code>Handler</code> diekspor</td></tr>
+          <tr><td><code>extends</code></td><td>Tidak ada. Pakai field (komposisi), mis. <code>Handler</code> punya <code>svc *Service</code></td></tr>
+          <tr><td><code>implements Repository</code></td><td>Tidak ada kata kunci. Cukup punya method dengan tanda tangan yang sama</td></tr>
+          <tr><td><code>super.method()</code></td><td>Delegasi eksplisit: <code>h.svc.List(...)</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">
+      Tabel di atas ringkasan cepat. Penjelasan tiap bagian ada di 02 (handler), 03 (service),
+      04 (repository), 06 (auth), dan 08 (testing), tepat di tempat konsepnya dipakai.
+    </p>
+
     <h2>Peta folder</h2>
     <div class="table-wrap">
       <table>

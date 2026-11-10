@@ -23,7 +23,7 @@ halaman tetap berfungsi.
 ```
 AGENTS.md             konteks tetap untuk agen: peta folder & aturan
 index.html            mulai di sini: tujuan, cara pakai, jalur belajar
-01-peta.html          model mental + alur request
+01-peta.html          model mental, alur request, notasi & OOP Go
 02-handler.html       handler, Echo v5, status HTTP
 03-service.html       aturan bisnis, validasi, error domain
 04-repository.html    sqlc, repository, pemetaan error
@@ -33,7 +33,7 @@ index.html            mulai di sini: tujuan, cara pakai, jalur belajar
 08-testing.html       unit, handler, dan integration test
 09-jalankan.html      Docker, perintah harian, alur menambah fitur
 kuis.html             12 soal acak dari bank + latihan bonus
-glosarium.html        istilah dan notasi kode, sebagai kartu ulang-ingat
+glosarium.html        istilah, notasi kode, dan OOP Go, sebagai kartu ulang-ingat
 assets/questions.js   bank soal: 20 per halaman, 5 diacak setiap kali dibuka
 assets/style.css      seluruh tampilan
 assets/app.js         progres, render kuis acak, MCQ, dan latihan urutan

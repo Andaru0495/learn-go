@@ -101,6 +101,16 @@ func NewHandler(svc *Service) *Handler {
       dijalankan di <code>cmd/server</code>, field itu diisi dengan service yang sebenarnya.
     </div>
 
+    <div class="callout why">
+      <span class="callout-title">Kalau kamu datang dari class</span>
+      Anggap <code>Handler</code> sebagai class yang field-nya dipisah ke <code>struct</code> dan
+      method-nya ditulis di luar. <code>func (h *Handler) Index(...)</code> adalah method dengan
+      receiver; <code>h</code> mengambil peran <code>this</code>. <code>NewHandler</code> tidak
+      istimewa — hanya fungsi yang mengembalikan <code>*Handler</code> — dan karena field
+      <code>svc</code> berhuruf kecil, paket lain tidak bisa menyentuhnya. Enkapsulasi di Go
+      ditentukan huruf awal nama dan berlaku per paket, bukan per class.
+    </div>
+
     <h2>Contoh utuh: menampilkan daftar</h2>
     <div class="code-card">
       <div class="code-head"><span class="path">internal/course/handler.go</span><span class="lang">Go</span></div>
