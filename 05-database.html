@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Database &amp; migrasi — Paham Backend Go</title>
+<meta name="description" content="Migrasi Goose, constraint, tipe data, dan transaksi database di repo Website-Go.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="05">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">bagian 05 · database &amp; migrasi</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Materi</p>
+    <nav class="side-nav">
+      <a href="index.html" data-nav="index">Mulai di sini</a>
+      <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+      <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+      <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+      <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+      <a href="05-database.html" data-nav="05" class="is-active" aria-current="page"><span class="num">05</span> Database &amp; migrasi</a>
+      <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+      <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+      <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+      <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+      <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+      <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 10 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Bagian 05</span>
+    <h1>Database &amp; migrasi: skema punya versi</h1>
+    <p class="lead">
+      Tidak ada yang mengubah tabel lewat <code>psql</code> secara manual. Setiap perubahan skema
+      ditulis sebagai file migrasi Goose dengan blok <code>Up</code> dan <code>Down</code>.
+      Dengan begitu, mesin lain bisa membangun database yang sama dari nol.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Membaca satu file migrasi dan menjelaskan setiap constraint.</li>
+        <li>Menjelaskan mengapa validasi tetap ada walau database punya constraint.</li>
+        <li>Memakai <code>database.WithTx</code> dan memahami commit/rollback.</li>
+      </ul>
+    </div>
+
+    <h2>Satu file = satu perubahan</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">migrations/20261015142044_create_courses.sql</span><span class="lang">SQL</span></div>
+      <pre><code>-- +goose Up
+CREATE TABLE courses (
+    id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    level                  TEXT NOT NULL CHECK (level IN ('A1', 'A2', 'B1', 'B2', 'C1')),
+    title                  TEXT NOT NULL,
+    type                   TEXT NOT NULL CHECK (type IN ('regular', 'exam_prep')),
+    exam_body              TEXT,
+    default_quota          INTEGER NOT NULL CHECK (default_quota &gt; 0),
+    prerequisite_course_id BIGINT REFERENCES courses (id),
+    description            TEXT,
+    created_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK ((type = 'exam_prep' AND exam_body IS NOT NULL AND exam_body IN ('goethe', 'telc'))
+        OR (type = 'regular' AND exam_body IS NULL))
+);
+
+-- +goose Down
+DROP TABLE courses;</code></pre>
+    </div>
+
+    <p>
+      Nama file memakai timestamp, bukan nomor urut, supaya dua orang yang membuat migrasi
+      di hari yang sama tidak bentrok. Goose menjalankan file sesuai urutan nama.
+      Blok <code>Down</code> wajib ada: tanpa itu, rollback tidak mungkin.
+    </p>
+
+    <div class="callout warn">
+      <span class="callout-title">Jangan mengedit migrasi yang sudah ter-merge</span>
+      Database orang lain sudah menjalankannya. Kalau kamu mengubah file lama, mesin mereka tidak
+      akan menjalankan ulang perubahan itu. Buat migrasi baru yang memperbaiki keadaan.
+    </div>
+
+    <h2>Constraint: benteng terakhir</h2>
+    <p>
+      Service sudah memvalidasi, jadi mengapa database masih perlu <code>CHECK</code> dan
+      <code>REFERENCES</code>?
+    </p>
+    <ul>
+      <li>Ada jalur lain yang menulis ke database: seed, CLI, perbaikan manual, atau bug baru.</li>
+      <li>Dua request bisa lolos validasi bersamaan; constraint menjaga konsistensi di level data.</li>
+      <li>Constraint mendokumentasikan aturan di tempat yang tidak bisa lupa diperbarui.</li>
+    </ul>
+    <p>
+      Tetapi constraint tidak bisa memberi pesan ramah per field. Itulah pembagian tugasnya:
+      <strong>service memberi pesan, database menjamin kebenaran</strong>.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Constraint di <code>courses</code></th><th>Menjaga</th></tr></thead>
+        <tbody>
+          <tr><td><code>CHECK level IN (...)</code></td><td>Hanya level yang dikenal.</td></tr>
+          <tr><td><code>CHECK type IN (...)</code></td><td>Hanya regular atau exam_prep.</td></tr>
+          <tr><td><code>CHECK default_quota &gt; 0</code></td><td>Kuota tidak nol atau negatif.</td></tr>
+          <tr><td><code>CHECK (... exam_body ...)</code></td><td>exam_body wajib untuk exam_prep, dan harus NULL untuk regular.</td></tr>
+          <tr><td><code>REFERENCES courses(id)</code></td><td>Prasyarat harus course yang ada; default-nya menolak hapus course yang masih dirujuk.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Tipe data yang dipakai repo</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Tipe</th><th>Alasan</th></tr></thead>
+        <tbody>
+          <tr><td>Waktu kejadian</td><td><code>TIMESTAMPTZ</code></td><td>Menyimpan titik waktu; ditampilkan dalam WIB oleh helper template.</td></tr>
+          <tr><td>Tanggal bisnis</td><td><code>DATE</code></td><td>Tanggal kelas mengikuti zona WIB, bukan instant UTC.</td></tr>
+          <tr><td>Uang</td><td><code>BIGINT</code></td><td>Rupiah utuh, tanpa pembulatan floating point.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Transaksi: semua atau tidak sama sekali</h2>
+    <p>
+      Beberapa operasi menyentuh lebih dari satu tabel. Kalau langkah kedua gagal, langkah pertama
+      harus dibatalkan. Repo memusatkan ini di satu fungsi:
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/database/transaction.go</span><span class="lang">Go</span></div>
+      <pre><code>func WithTx(ctx context.Context, pool *pgxpool.Pool, fn func(q *db.Queries) error) error {
+    tx, err := pool.Begin(ctx)
+    if err != nil {
+        return err
+    }
+    defer tx.Rollback(ctx) // aman setelah commit; tanpa commit hanya no-op
+
+    if err := fn(db.New(tx)); err != nil {
+        return err
+    }
+    return tx.Commit(ctx)
+}</code></pre>
+    </div>
+
+    <p>
+      Perhatikan tiga hal:
+    </p>
+    <ol>
+      <li><code>defer tx.Rollback</code> dipasang sebelum pekerjaan. Kalau fungsi mengembalikan error di tengah jalan, rollback pasti terjadi.</li>
+      <li>Setelah <code>Commit</code> sukses, <code>Rollback</code> berikutnya adalah no-op. Tidak ada efek ganda.</li>
+      <li>Service menerima <code>*db.Queries</code> yang terikat ke transaksi, jadi semua query di dalam callback memakai transaksi yang sama.</li>
+    </ol>
+
+    <div class="callout why">
+      <span class="callout-title">Kenapa transaksi dibuka di service, bukan handler?</span>
+      Karena batas transaksi adalah batas aturan bisnis. Handler tidak tahu operasi mana yang harus
+      atomik; service yang tahu. Repo juga menetapkan bahwa transaksi hanya dibuka lewat
+      <code>database.WithTx</code>, sehingga tidak ada transaksi liar di tempat lain.
+    </div>
+
+    <h2>Alur menambah tabel</h2>
+    <ol class="steps">
+      <li>Buat file: <code>docker compose exec app go tool goose -dir migrations create create_gallery_items sql</code>.</li>
+      <li>Isi blok <code>Up</code> dan <code>Down</code>. Jangan memakai <code>IF NOT EXISTS</code> sebagai pengganti desain yang benar.</li>
+      <li>Tulis query di <code>queries/</code> untuk operasi yang dibutuhkan.</li>
+      <li>Jalankan <code>go tool sqlc generate</code> (atau <code>task sqlc</code>), lalu cek <code>sqlc diff</code> bersih.</li>
+      <li>Pakai hasil generate di repository, lalu sambungkan service dan handler.</li>
+      <li>Commit migrasi + query + hasil generate dalam satu PR.</li>
+    </ol>
+
+    <div class="callout tip">
+      <span class="callout-title">Saat development</span>
+      <code>docker compose</code> menjalankan <code>sqlc generate</code> dan <code>goose up</code> sebelum
+      aplikasi start. Jadi setelah menambah migrasi, restart service <code>app</code> sudah cukup
+      untuk menerapkannya.
+    </div>
+
+    <h2>Cek pemahaman</h2>
+
+    <div class="mcq" data-question="migrasi-salah">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Kamu menemukan salah ketik pada migrasi yang sudah ter-merge dan sudah dijalankan di mesin lain. Apa yang dilakukan?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="false" data-why="Mengedit file lama tidak akan dijalankan ulang oleh Goose di database yang sudah melewatinya. Skema antar-mesin jadi berbeda diam-diam."><span class="letter">A</span>Edit file migrasi lama</button>
+        <button type="button" class="option" data-correct="true" data-why="Migrasi baru berlaku untuk semua orang, termasuk database yang sudah menjalankan versi lama. Perubahan skema selalu bergerak maju."><span class="letter">B</span>Buat migrasi baru yang memperbaiki</button>
+        <button type="button" class="option" data-correct="false" data-why="Perbaikan manual tidak tercatat, tidak bisa diulang di CI, dan akan hilang saat database dibangun ulang."><span class="letter">C</span>Perbaiki langsung lewat psql</button>
+        <button type="button" class="option" data-correct="false" data-why="Menghapus database menghilangkan data dan tidak menyelesaikan masalah skema di mesin lain."><span class="letter">D</span>Hapus database lalu buat ulang</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="mcq" data-question="defer-rollback">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa <code>defer tx.Rollback(ctx)</code> tetap ditulis padahal fungsi diakhiri <code>Commit</code>?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="false" data-why="Rollback setelah commit bukan rollback kedua; ia tidak membatalkan data yang sudah di-commit. Ia hanya no-op."><span class="letter">A</span>Untuk membatalkan commit yang sudah terjadi</button>
+        <button type="button" class="option" data-correct="true" data-why="Kalau callback mengembalikan error atau panic sebelum commit, rollback tetap dijalankan. Setelah commit, panggilan itu aman dan tidak berefek."><span class="letter">B</span>Untuk memastikan rollback saat ada error di tengah jalan</button>
+        <button type="button" class="option" data-correct="false" data-why="Menutup pool bukan tugas rollback. Pool milik aplikasi dan ditutup di main."><span class="letter">C</span>Untuk menutup pool koneksi</button>
+        <button type="button" class="option" data-correct="false" data-why="Commit tidak dijalankan dua kali. defer hanya menyiapkan rollback, bukan commit kedua."><span class="letter">D</span>Untuk menjalankan commit dua kali</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="mcq" data-question="tipe-waktu">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Kolom <code>created_at</code> sebaiknya bertipe apa?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="true" data-why="created_at adalah titik waktu, jadi TIMESTAMPTZ. Nilainya disimpan sebagai instant dan ditampilkan dalam WIB oleh helper template."><span class="letter">A</span><code>TIMESTAMPTZ</code></button>
+        <button type="button" class="option" data-correct="false" data-why="DATE hanya tanggal tanpa jam. Kamu kehilangan urutan kejadian dalam hari yang sama."><span class="letter">B</span><code>DATE</code></button>
+        <button type="button" class="option" data-correct="false" data-why="TEXT memaksa parsing sendiri dan membuka banyak format tidak konsisten."><span class="letter">C</span><code>TEXT</code></button>
+        <button type="button" class="option" data-correct="false" data-why="INTEGER detik sejak epoch menghilangkan tipe waktu asli dan membuat query tanggal lebih rumit."><span class="letter">D</span><code>INTEGER</code> epoch</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="exercise">
+      <h3>Latihan: baca constraint</h3>
+      <p>
+        Tanpa melihat tabel di atas, buka migrasi <code>create_courses</code> dan sebutkan
+        lima hal yang akan ditolak database.
+      </p>
+      <details class="reveal">
+        <summary>Lihat jawaban</summary>
+        <div>
+          <ol>
+            <li>Level di luar A1, A2, B1, B2, C1.</li>
+            <li>Tipe selain regular atau exam_prep.</li>
+            <li>Kuota nol atau negatif.</li>
+            <li>exam_prep tanpa exam_body, atau exam_body di luar goethe/telc.</li>
+            <li>Regular yang punya exam_body, serta prasyarat yang menunjuk ID tidak ada.</li>
+          </ol>
+          <p class="muted">Perhatikan bahwa pesan database tidak ramah pengguna. Service yang memberi pesan; database yang menolak data buruk.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="05"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="04-repository.html"><span class="dir">Sebelumnya</span>04 · Repository &amp; sqlc</a>
+      <a class="next" href="06-auth.html"><span class="dir">Berikutnya</span>06 · Auth &amp; sesi</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

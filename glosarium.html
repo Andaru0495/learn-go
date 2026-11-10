@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glosarium — Paham Backend Go</title>
+<meta name="description" content="Istilah backend Go yang dipakai di repo Website-Go, dijelaskan singkat.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="glosarium">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">glosarium</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Materi</p>
+    <nav class="side-nav">
+      <a href="index.html" data-nav="index">Mulai di sini</a>
+      <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+      <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+      <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+      <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+      <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+      <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+      <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+      <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+      <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+      <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+      <a href="glosarium.html" data-nav="glosarium" class="is-active" aria-current="page">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 10 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Rujukan cepat</span>
+    <h1>Glosarium</h1>
+    <p class="lead">
+      Istilah yang muncul di materi dan di kode. Klik untuk membuka. Gunakan sebagai
+      latihan ulang-ingat: baca istilahnya, coba jelaskan sendiri, baru buka jawabannya.
+    </p>
+
+    <h2>Arsitektur</h2>
+
+    <details class="flash">
+      <summary>Handler</summary>
+      <div><p>Lapisan HTTP. Membaca request, memanggil service, memilih template dan status. Tidak menulis SQL dan tidak memuat aturan bisnis.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Service</summary>
+      <div><p>Lapisan aturan bisnis. Melakukan normalisasi, validasi, dan keputusan operasi. Tidak mengimpor Echo; bergantung pada interface repository.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Repository</summary>
+      <div><p>Lapisan akses data. Membungkus kode sqlc, memetakan tipe database ke tipe modul, dan menerjemahkan error driver ke <code>apperr</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>viewmodel / DTO</summary>
+      <div><p>Tipe data milik modul, mis. <code>Course</code> dan <code>Input</code>. Memisahkan bentuk data internal dari bentuk baris database.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>apperr</code></summary>
+      <div><p>Paket error domain bersama: <code>ErrNotFound</code>, <code>ErrConflict</code>, <code>ErrValidation</code>, <code>ErrQuotaFull</code>, dan <code>ValidationError</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Middleware</summary>
+      <div><p>Fungsi yang membungkus handler: autentikasi, CSRF, logging, recovery, header keamanan. Dipasang global atau pada grup rute.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Route group</summary>
+      <div><p>Awalan rute dengan middleware bersama. Repo memakai grup <code>/admin</code> dengan auth dan <code>Cache-Control: no-store</code>.</p></div>
+    </details>
+
+    <h2>Database &amp; sqlc</h2>
+
+    <details class="flash">
+      <summary>sqlc</summary>
+      <div><p>Generator kode. Membaca query SQL dan skema migrasi, lalu menghasilkan fungsi Go bertipe di <code>generated/db</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>:one</code>, <code>:many</code>, <code>:exec</code></summary>
+      <div><p>Penanda jumlah hasil query. <code>:one</code> satu baris, <code>:many</code> banyak baris, <code>:exec</code> tanpa baris hasil.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>pgx / pgxpool</summary>
+      <div><p>Driver PostgreSQL untuk Go. <code>pgxpool</code> mengelola kumpulan koneksi yang dipakai bersama.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>pgtype.Text</code></summary>
+      <div><p>Tipe nullable hasil sqlc. <code>Valid=false</code> berarti kolom bernilai <code>NULL</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Migrasi</summary>
+      <div><p>Perubahan skema yang tercatat sebagai file SQL bernomor waktu, dengan blok <code>Up</code> dan <code>Down</code>. Dijalankan Goose.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Constraint</summary>
+      <div><p>Aturan di database: <code>CHECK</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>FOREIGN KEY</code>. Benteng terakhir, bukan pengganti validasi service.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Foreign key</summary>
+      <div><p>Referensi antar-tabel. Secara bawaan menolak penghapusan baris yang masih dirujuk, sehingga muncul SQLSTATE <code>23503</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Transaksi</summary>
+      <div><p>Rangkaian query yang harus berhasil semua atau dibatalkan semua. Repo memusatkannya di <code>database.WithTx</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>TIMESTAMPTZ</code> / <code>DATE</code></summary>
+      <div><p><code>TIMESTAMPTZ</code> untuk titik waktu; <code>DATE</code> untuk tanggal bisnis. Tampilan WIB diatur di helper template.</p></div>
+    </details>
+
+    <h2>HTTP, template, HTMX</h2>
+
+    <details class="flash">
+      <summary>Echo v5</summary>
+      <div><p>Framework HTTP Go yang dipakai repo. Handler berbentuk <code>func(c *echo.Context) error</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Context</summary>
+      <div><p>Membawa request, response, dan nilai per-request. <code>c.Request().Context()</code> diteruskan ke service agar pekerjaan berhenti saat request dibatalkan.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Halaman penuh vs fragment</summary>
+      <div><p>Halaman penuh memakai layout dan <code>&lt;html&gt;</code>; fragment hanya potongan HTML untuk ditukar HTMX. Pembeda utamanya header <code>HX-Request</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Layout</summary>
+      <div><p>Kerangka HTML bersama. Halaman mendefinisikan blok <code>content</code>; layout memanggilnya.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Flash</summary>
+      <div><p>Pesan singkat yang bertahan melewati redirect, disimpan di cookie dan dihapus setelah dibaca.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>HX-Redirect</code></summary>
+      <div><p>Header respons yang membuat HTMX memindahkan seluruh browser ke URL tujuan, bukan menukar target.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>HX-Retarget</code> / <code>HX-Reswap</code></summary>
+      <div><p>Mengubah elemen target dan cara penukaran untuk satu respons, mis. mengirim pesan error ke <code>#flash</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>HX-Trigger</code></summary>
+      <div><p>Header berisi JSON perintah sisi klien, mis. menampilkan toast setelah aksi tanpa redirect.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>Vary: HX-Request</code></summary>
+      <div><p>Memberi tahu cache bahwa respons berbeda tergantung header tersebut, sehingga fragment tidak tersaji ke navigasi biasa.</p></div>
+    </details>
+
+    <h2>Keamanan</h2>
+
+    <details class="flash">
+      <summary>Sesi</summary>
+      <div><p>Bukti login yang dibawa cookie. Di repo, sesi berupa payload JSON bertanda tangan, berlaku 1 jam.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>HMAC-SHA256</summary>
+      <div><p>Tanda tangan dengan kunci rahasia. Menjamin payload tidak berubah, bukan menyembunyikan isinya.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>HttpOnly</code>, <code>SameSite</code>, <code>Secure</code></summary>
+      <div><p>Atribut cookie: mencegah akses JavaScript, membatasi pengiriman lintas situs, dan mewajibkan HTTPS di produksi.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>CSRF</summary>
+      <div><p>Serangan yang memaksa browser mengirim request ubah-data tanpa sepengetahuan pengguna. Dicegah dengan token yang tidak diketahui situs lain.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>User enumeration</summary>
+      <div><p>Kebocoran informasi tentang username mana yang terdaftar. Diatasi dengan pesan login seragam.</p></div>
+    </details>
+
+    <h2>Testing &amp; operasi</h2>
+
+    <details class="flash">
+      <summary>Fake repository</summary>
+      <div><p>Implementasi repository di memori untuk tes service. Cepat dan bisa memaksa skenario error.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Integration test</summary>
+      <div><p>Tes yang memakai PostgreSQL sungguhan untuk membuktikan SQL, constraint, dan transaksi.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Harness</summary>
+      <div><p>Kode penyiap tes: membuat database test, menerapkan migrasi, mengosongkan tabel, dan menyediakan helper seed.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Seed</summary>
+      <div><p>Data contoh untuk development, dibuat lewat <code>cmd/seed</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Health check</summary>
+      <div><p>Rute <code>/health</code> yang mengembalikan JSON status aplikasi dan koneksi database. Satu-satunya JSON selain webhook.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary>Hot reload</summary>
+      <div><p>Server dijalankan ulang otomatis saat kode berubah, di repo memakai <code>air</code>.</p></div>
+    </details>
+
+    <p class="muted" style="margin-top:28px">
+      Istilah yang belum ada di sini? Cari di <span class="path-badge">GLOSSARY.md</span> repo atau
+      <span class="path-badge">docs-publik/contract.md</span>.
+    </p>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="kuis"> Tandai kuis sudah dikerjakan</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="kuis.html"><span class="dir">Sebelumnya</span>Kuis campuran</a>
+      <a class="next" href="index.html"><span class="dir">Kembali</span>Mulai di sini</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

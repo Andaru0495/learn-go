@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · Auth &amp; sesi — Paham Backend Go</title>
+<meta name="description" content="Sesi admin repo Website-Go: cookie HMAC, middleware auth, CSRF, dan trade-off tanpa tabel sesi.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="06">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">bagian 06 · auth &amp; sesi</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Materi</p>
+    <nav class="side-nav">
+      <a href="index.html" data-nav="index">Mulai di sini</a>
+      <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+      <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+      <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+      <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+      <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+      <a href="06-auth.html" data-nav="06" class="is-active" aria-current="page"><span class="num">06</span> Auth &amp; sesi</a>
+      <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+      <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+      <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+      <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+      <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 10 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Bagian 06</span>
+    <h1>Auth &amp; sesi: cookie bertanda tangan</h1>
+    <p class="lead">
+      Area admin dilindungi satu cookie. Cookie itu tidak dienkripsi — isinya bisa dibaca —
+      tetapi tidak bisa diubah tanpa diketahui, karena ditandatangani dengan HMAC-SHA256.
+      Setelah login, middleware memeriksa tanda tangan itu pada setiap request.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Menjelaskan isi token sesi dan mengapa tanda tangan cukup.</li>
+        <li>Membaca <code>Seal</code> dan <code>Open</code> di modul auth.</li>
+        <li>Menjelaskan respons berbeda untuk request HTMX dan non-HTMX saat sesi tidak valid.</li>
+        <li>Menjelaskan peran CSRF di samping cookie sesi.</li>
+      </ul>
+    </div>
+
+    <h2>Isi cookie</h2>
+    <p>
+      Token berbentuk <code>payload.signature</code>. Keduanya base64url. Payload adalah JSON kecil:
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/auth/session.go — bentuk data</span><span class="lang">Go</span></div>
+      <pre><code>type AdminSession struct {
+    Username  string    `json:"sub"`
+    ExpiresAt time.Time `json:"exp"`
+}</code></pre>
+    </div>
+
+    <div class="callout analogy">
+      <span class="callout-title">Analogi: amplop kaca</span>
+      Isi amplopnya terlihat oleh siapa pun yang memegangnya. Tapi di tutupnya ada segel
+      yang hanya bisa dibuat server. Kalau isi diganti, segelnya tidak cocok dan amplop ditolak.
+      Ini bukan kerahasiaan, melainkan keutuhan.
+    </div>
+
+    <h2>Menandatangani dan memeriksa</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/auth/session.go</span><span class="lang">Go</span></div>
+      <pre><code>func Seal(s AdminSession, now time.Time, secret []byte) string {
+    if s.ExpiresAt.IsZero() {
+        s.ExpiresAt = now.Add(SessionTTL)
+    }
+    payload, _ := json.Marshal(s)
+
+    mac := hmac.New(sha256.New, secret)
+    mac.Write(payload)
+    sig := mac.Sum(nil)
+
+    return base64.RawURLEncoding.EncodeToString(payload) + "." +
+        base64.RawURLEncoding.EncodeToString(sig)
+}</code></pre>
+    </div>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/auth/session.go — inti pemeriksaan</span><span class="lang">Go</span></div>
+      <pre><code>mac := hmac.New(sha256.New, secret)
+mac.Write(payload)
+if !hmac.Equal(sig, mac.Sum(nil)) {
+    return AdminSession{}, fmt.Errorf("%w: tanda tangan tidak cocok", ErrSessionInvalid)
+}
+
+var s AdminSession
+if err := json.Unmarshal(payload, &amp;s); err != nil {
+    return AdminSession{}, fmt.Errorf("%w: payload tidak terbaca", ErrSessionInvalid)
+}
+if now.After(s.ExpiresAt) {
+    return AdminSession{}, fmt.Errorf("%w: sesi kedaluwarsa", ErrSessionInvalid)
+}</code></pre>
+    </div>
+
+    <div class="callout why">
+      <span class="callout-title">Kenapa <code>hmac.Equal</code>, bukan <code>==</code>?</span>
+      Perbandingan biasa berhenti pada byte pertama yang berbeda. Waktu berhentinya bisa
+      membocorkan seberapa banyak byte awal yang benar. <code>hmac.Equal</code> membandingkan
+      dalam waktu yang konstan, sehingga penyerang tidak bisa menebak tanda tangan lewat pengukuran waktu.
+    </div>
+
+    <h2>Atribut cookie</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Atribut</th><th>Nilai di repo</th><th>Mencegah</th></tr></thead>
+        <tbody>
+          <tr><td><code>HttpOnly</code></td><td>selalu</td><td>JavaScript membaca cookie (XSS mencuri sesi).</td></tr>
+          <tr><td><code>SameSite</code></td><td><code>Lax</code></td><td>Cookie ikut pada navigasi lintas situs yang berbahaya.</td></tr>
+          <tr><td><code>Secure</code></td><td>saat produksi</td><td>Cookie terkirim lewat HTTP biasa.</td></tr>
+          <tr><td><code>MaxAge</code></td><td>1 jam (<code>SessionTTL</code>)</td><td>Sesi hidup terlalu lama.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Middleware: satu pintu untuk semua halaman admin</h2>
+    <p>
+      Router memasang <code>web.Auth</code> pada grup <code>/admin</code>, kecuali halaman login.
+      Middleware memverifikasi cookie lewat interface <code>SessionVerifier</code>, sehingga paket
+      <code>web</code> tidak perlu mengimpor modul <code>auth</code>.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/web/auth.go — ringkas</span><span class="lang">Go</span></div>
+      <pre><code>if info, ok := verifySession(c, verifier, cookieName); ok {
+    c.Set(string(contextKeyAdmin), &amp;info)
+    return next(c)
+}
+
+if isHTMXRequest(c) {
+    c.Response().Header().Set(HeaderHXRedirect, AdminLoginPath)
+    return c.NoContent(http.StatusUnauthorized)
+}
+return c.Redirect(http.StatusSeeOther, AdminLoginPath)</code></pre>
+    </div>
+
+    <p>
+      Dua bentuk respons itu penting. Navigasi biasa tidak bisa mengikuti header HTMX, jadi ia
+      mendapat <strong>303 ke halaman login</strong>. Request HTMX mendapat <strong>401 +
+      HX-Redirect</strong>; HTMX lalu memindahkan browser ke login tanpa menukar sebagian halaman
+      dengan konten yang salah.
+    </p>
+
+    <h2>CSRF: melengkapi cookie</h2>
+    <p>
+      Cookie sesi membuktikan siapa kamu, tetapi browser otomatis mengirim cookie pada request
+      dari situs lain. CSRF memastikan request ubah-data benar-benar datang dari halaman aplikasi:
+      token dikirim lewat header <code>X-CSRF-Token</code> (HTMX) atau field <code>_csrf</code>
+      (form tanpa JavaScript).
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/web/csrf.go — konfigurasi inti</span><span class="lang">Go</span></div>
+      <pre><code>TokenLookup:  "header:" + echo.HeaderXCSRFToken + ",form:_csrf",
+CookieName:   "_csrf",
+CookiePath:   "/",
+CookieSameSite: http.SameSiteLaxMode,
+CookieHTTPOnly: true,
+CookieSecure: production,
+Skipper: func(c *echo.Context) bool {
+    return strings.HasPrefix(c.Request().URL.Path, WebhookPrefix)
+},</code></pre>
+    </div>
+
+    <p>
+      Webhook dikecualikan karena pemanggilnya bukan browser, melainkan penyedia layanan yang
+      memverifikasi keaslian lewat tanda tangan sendiri.
+    </p>
+
+    <h2>Trade-off yang harus kamu tahu</h2>
+    <div class="callout warn">
+      <span class="callout-title">Tidak ada tabel sesi, jadi tidak ada pencabutan sesi</span>
+      Sesi disimpan sepenuhnya di cookie. Logout menghapus cookie di browser, tetapi token yang
+      sudah dicuri tetap sah sampai <code>ExpiresAt</code> (maksimal 1 jam). Kalau nanti butuh
+      logout paksa di semua perangkat atau daftar sesi aktif, repo harus menambah penyimpanan sesi
+      di server. Untuk satu instance dan satu admin, trade-off ini diterima dan dicatat.
+    </div>
+
+    <h2>Prediksi dulu</h2>
+    <div class="exercise">
+      <h3>Penyerang mengubah <code>sub</code></h3>
+      <p>
+        Cookie berisi <code>{"sub":"budi","exp":...}</code>. Penyerang mengubah <code>sub</code>
+        menjadi <code>admin</code>, lalu mengirimkannya. Apa yang terjadi?
+      </p>
+      <details class="reveal">
+        <summary>Lihat jawaban</summary>
+        <div>
+          <p>Server menghitung ulang HMAC atas payload baru. Tanda tangan lama tidak cocok,
+          sehingga <code>Open</code> mengembalikan <code>ErrSessionInvalid</code>. Middleware
+          menganggap sesi tidak ada dan mengarahkan ke login.</p>
+          <p class="muted">Perhatikan: payload tetap bisa dibaca. Yang dicegah adalah perubahan
+          tanpa diketahui. Jangan pernah menaruh data rahasia di payload sesi.</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>Cek pemahaman</h2>
+
+    <div class="mcq" data-question="cookie-baca">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Bisakah pengguna membaca username di dalam cookie sesi?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="true" data-why="Payload hanya base64url, bukan enkripsi. Siapa pun yang memegang cookie bisa membacanya; yang dicegah adalah mengubahnya karena tanda tangan tidak akan cocok."><span class="letter">A</span>Bisa, karena payload hanya di-encode, bukan dienkripsi</button>
+        <button type="button" class="option" data-correct="false" data-why="HMAC bukan enkripsi. Ia menjamin keutuhan, bukan kerahasiaan."><span class="letter">B</span>Tidak bisa, karena HMAC mengenkripsi payload</button>
+        <button type="button" class="option" data-correct="false" data-why="HttpOnly mencegah JavaScript membaca cookie, tetapi pengguna tetap bisa melihatnya lewat devtools atau penyimpanan browser."><span class="letter">C</span>Tidak bisa, karena HttpOnly mengenkripsi isinya</button>
+        <button type="button" class="option" data-correct="false" data-why="Cookie tidak dienkripsi dengan SESSION_SECRET; secret dipakai sebagai kunci HMAC untuk tanda tangan."><span class="letter">D</span>Bisa, tetapi hanya setelah didekripsi dengan SESSION_SECRET</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="mcq" data-question="hmac-equal">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa perbandingan tanda tangan memakai <code>hmac.Equal</code>?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="false" data-why="Kecepatan bukan alasan utama, dan perbandingan constant-time justru tidak lebih cepat."><span class="letter">A</span>Agar verifikasi lebih cepat</button>
+        <button type="button" class="option" data-correct="true" data-why="Perbandingan byte demi byte bisa berhenti di posisi berbeda dan membocorkan informasi lewat waktu. hmac.Equal membandingkan tanpa membocorkan posisi perbedaan."><span class="letter">B</span>Agar waktu perbandingan tidak membocorkan informasi</button>
+        <button type="button" class="option" data-correct="false" data-why="Panjang tanda tangan selalu sama, jadi bukan soal panjang."><span class="letter">C</span>Agar tanda tangan dengan panjang berbeda bisa dibandingkan</button>
+        <button type="button" class="option" data-correct="false" data-why="Base64 sudah mengubah byte menjadi teks. hmac.Equal tetap membandingkan byte tanda tangan asli."><span class="letter">D</span>Agar base64 tidak perlu didekode</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="mcq" data-question="htmx-401">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Sesi kedaluwarsa, lalu pengguna mengklik tombol yang dikirim lewat HTMX. Respons apa yang tepat?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="false" data-why="303 akan membuat HTMX mengikuti redirect dan menukar target dengan halaman login, bukan memindahkan seluruh browser."><span class="letter">A</span>303 ke <code>/admin/login</code></button>
+        <button type="button" class="option" data-correct="true" data-why="401 + HX-Redirect memberi tahu HTMX untuk memindahkan browser ke login. Ini yang dipakai web.Auth."><span class="letter">B</span>401 + <code>HX-Redirect: /admin/login</code></button>
+        <button type="button" class="option" data-correct="false" data-why="Menampilkan form login di dalam target tombol akan merusak halaman dan membingungkan pengguna."><span class="letter">C</span>200 berisi form login</button>
+        <button type="button" class="option" data-correct="false" data-why="403 dipakai untuk CSRF atau akses terlarang; sesi yang tidak valid adalah urusan autentikasi."><span class="letter">D</span>403 tanpa header</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="exercise">
+      <h3>Latihan: audit satu halaman</h3>
+      <p>
+        Buka <span class="path-badge">templates/admin/course/index.html</span>. Cari dua hal:
+        field tersembunyi untuk CSRF, dan atribut HTMX pada form hapus. Jelaskan apa yang terjadi
+        bila token CSRF dihapus dari form.
+      </p>
+      <details class="reveal">
+        <summary>Lihat jawaban</summary>
+        <div>
+          <p>Form berisi <code>&lt;input type="hidden" name="_csrf" value="{{$.CSRFToken}}"&gt;</code>,
+          dan form hapus memakai <code>hx-post</code>, <code>hx-target="closest tr"</code>,
+          <code>hx-swap="outerHTML"</code>, serta <code>hx-confirm</code>.</p>
+          <p>Tanpa token, middleware CSRF menolak request ubah-data (403) dan mengarahkan pesan
+          ke <code>#flash</code>. Data tidak berubah.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="06"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="05-database.html"><span class="dir">Sebelumnya</span>05 · Database &amp; migrasi</a>
+      <a class="next" href="07-template-htmx.html"><span class="dir">Berikutnya</span>07 · Template &amp; HTMX</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

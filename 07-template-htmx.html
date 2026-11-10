@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Template &amp; HTMX — Paham Backend Go</title>
+<meta name="description" content="Cara repo Website-Go merender halaman penuh dan fragment HTMX: layout, flash, redirect, dan error.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="07">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">bagian 07 · template &amp; HTMX</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Materi</p>
+    <nav class="side-nav">
+      <a href="index.html" data-nav="index">Mulai di sini</a>
+      <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+      <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+      <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+      <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+      <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+      <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+      <a href="07-template-htmx.html" data-nav="07" class="is-active" aria-current="page"><span class="num">07</span> Template &amp; HTMX</a>
+      <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+      <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+      <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+      <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 10 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Bagian 07</span>
+    <h1>Template &amp; HTMX: satu rute, dua bentuk respons</h1>
+    <p class="lead">
+      Rute yang sama melayani navigasi biasa dan permintaan HTMX. Navigasi biasa mendapat halaman
+      penuh dengan layout; HTMX mendapat potongan HTML yang ditukar di tempat. Handler memilih
+      bentuknya lewat header <code>HX-Request</code>.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Menjelaskan konvensi layout dan fragment di <code>internal/render</code>.</li>
+        <li>Memilih halaman penuh atau fragment berdasarkan <code>HX-Request</code>.</li>
+        <li>Membaca alur flash, <code>HX-Redirect</code>, <code>HX-Retarget</code>, dan <code>HX-Trigger</code>.</li>
+      </ul>
+    </div>
+
+    <h2>Mesin template tidak tahu Echo</h2>
+    <p>
+      <span class="path-badge">internal/render/engine.go</span> hanya memakai <code>html/template</code>
+      dan <code>io.Writer</code>. Echo disambungkan lewat adapter kecil
+      <span class="path-badge">internal/web/renderer.go</span>. Pemisahan ini membuat mesin template
+      bisa diuji tanpa server.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nama template</th><th>Perlakuan</th></tr></thead>
+        <tbody>
+          <tr><td><code>public/home.html</code></td><td>Dibungkus <code>layouts/base.html</code>.</td></tr>
+          <tr><td><code>admin/course/index.html</code></td><td>Dibungkus <code>layouts/admin.html</code>.</td></tr>
+          <tr><td><code>admin/partials/course-form.html</code></td><td>Dirender apa adanya, tanpa layout.</td></tr>
+          <tr><td><code>error.html</code></td><td>Halaman akar, tanpa layout.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">templates/admin/course/index.html — kerangka</span><span class="lang">HTML</span></div>
+      <pre><code>{{define "content"}}
+&lt;section class="page-head"&gt;
+  &lt;h2&gt;Course&lt;/h2&gt;
+  &lt;p&gt;Course adalah jenis kursus per level.&lt;/p&gt;
+&lt;/section&gt;
+{{end}}</code></pre>
+    </div>
+
+    <p>
+      Halaman yang dibungkus wajib mendefinisikan <code>content</code>. Layout memanggilnya dengan
+      <code>{{template "content" .}}</code>. Nama template memakai path penuh agar
+      <code>content</code> dari halaman lain tidak saling menimpa.
+    </p>
+
+    <h2>Satu handler, dua respons</h2>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 230" role="img" aria-labelledby="d7-title d7-desc">
+        <title id="d7-title">Percabangan halaman penuh dan fragment</title>
+        <desc id="d7-desc">Request tanpa HX-Request mendapat halaman penuh berlayout. Request dengan HX-Request true mendapat fragment untuk target HTMX.</desc>
+        <defs>
+          <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#646b75"/>
+          </marker>
+        </defs>
+        <g font-family="Inter, system-ui, sans-serif" font-size="12.5">
+          <rect x="22" y="84" width="140" height="62" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
+          <text x="92" y="108" text-anchor="middle" font-weight="700" fill="#1d2025">Handler</text>
+          <text x="92" y="126" text-anchor="middle" fill="#646b75" font-size="11">c.Render(...)</text>
+
+          <rect x="230" y="44" width="150" height="58" rx="8" fill="#e8eef8" stroke="#1f4e8c"/>
+          <text x="305" y="68" text-anchor="middle" font-weight="700" fill="#1f4e8c">HX-Request: true</text>
+          <text x="305" y="85" text-anchor="middle" fill="#3d434c" font-size="11">fragment</text>
+
+          <rect x="230" y="140" width="150" height="58" rx="8" fill="#f4f8f4" stroke="#176b45"/>
+          <text x="305" y="164" text-anchor="middle" font-weight="700" fill="#176b45">tanpa header</text>
+          <text x="305" y="181" text-anchor="middle" fill="#3d434c" font-size="11">halaman penuh</text>
+
+          <rect x="450" y="30" width="286" height="86" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
+          <text x="593" y="52" text-anchor="middle" font-weight="700" fill="#1d2025">ditukar ke target</text>
+          <text x="593" y="70" text-anchor="middle" fill="#646b75" font-size="11">hx-target · hx-swap</text>
+          <text x="593" y="87" text-anchor="middle" fill="#646b75" font-size="11">form, baris tabel, #flash</text>
+          <text x="593" y="104" text-anchor="middle" fill="#646b75" font-size="11">tanpa layout, tanpa &lt;html&gt;</text>
+
+          <rect x="450" y="126" width="286" height="86" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
+          <text x="593" y="148" text-anchor="middle" font-weight="700" fill="#1d2025">layout + content</text>
+          <text x="593" y="166" text-anchor="middle" fill="#646b75" font-size="11">layouts/base.html</text>
+          <text x="593" y="183" text-anchor="middle" fill="#646b75" font-size="11">atau layouts/admin.html</text>
+          <text x="593" y="200" text-anchor="middle" fill="#646b75" font-size="11">navigasi penuh dari browser</text>
+
+          <line x1="162" y1="105" x2="226" y2="75" stroke="#646b75" stroke-width="1.5" marker-end="url(#a7)"/>
+          <line x1="162" y1="125" x2="226" y2="165" stroke="#646b75" stroke-width="1.5" marker-end="url(#a7)"/>
+          <line x1="380" y1="73" x2="446" y2="73" stroke="#646b75" stroke-width="1.5" marker-end="url(#a7)"/>
+          <line x1="380" y1="169" x2="446" y2="169" stroke="#646b75" stroke-width="1.5" marker-end="url(#a7)"/>
+        </g>
+      </svg>
+      <figcaption>Header yang sama juga memengaruhi redirect dan penanganan error.</figcaption>
+    </figure>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/web/redirect.go</span><span class="lang">Go</span></div>
+      <pre><code>func RedirectOrHX(c *echo.Context, target string) error {
+    if isHTMXRequest(c) {
+        c.Response().Header().Set(HeaderHXRedirect, target)
+        return c.NoContent(http.StatusOK)
+    }
+    return c.Redirect(http.StatusSeeOther, target)
+}</code></pre>
+    </div>
+
+    <p>
+      Sukses membuat data biasanya berakhir dengan redirect. Untuk HTMX, redirect biasa tidak
+      berguna karena ia hanya mengikuti URL dan menukar target dengan halaman penuh. Karena itu
+      repo memakai <code>HX-Redirect</code>: HTMX memindahkan seluruh browser ke URL tujuan.
+    </p>
+
+    <h2>Mengapa 422 bisa menukar form?</h2>
+    <p>
+      Bawaan HTMX tidak menukar respons 4xx. Repo mengubah perilaku itu lewat
+      <code>htmx-config</code> di layout, sehingga fragment validasi tetap masuk ke target:
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">templates/layouts/base.html — htmx-config</span><span class="lang">HTML</span></div>
+      <pre><code>&lt;meta name="htmx-config" content='{
+  "allowEval": false,
+  "selfRequestsOnly": true,
+  "responseHandling": [
+    {"code": "204", "swap": false},
+    {"code": "[23]..", "swap": true},
+    {"code": "40[39]|422|429", "swap": true, "error": false},
+    {"code": "[45]..", "swap": false, "error": true}
+  ]
+}'&gt;</code></pre>
+    </div>
+
+    <p>
+      Baris <code>40[39]|422|429</code> membuat 403, 409, 422, dan 429 ditukar tanpa dianggap
+      error global. Respons 500 tetap tidak ditukar. Tanpa konfigurasi ini, fragment error yang
+      dikirim server tidak akan muncul di halaman.
+    </p>
+
+    <h2>Flash: pesan yang bertahan melewati redirect</h2>
+    <p>
+      Setelah redirect, handler berikutnya perlu tahu bahwa aksi sebelumnya berhasil. Repo
+      menyimpan pesan singkat di cookie <code>flash</code>, lalu menghapusnya saat dibaca.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/web/page.go — pola flash</span><span class="lang">Go</span></div>
+      <pre><code>func SetFlash(c *echo.Context, kind, message string) {
+    value := base64.RawURLEncoding.EncodeToString([]byte(kind + "\n" + message))
+    c.SetCookie(&amp;http.Cookie{
+        Name: flashCookieName, Value: value, Path: "/",
+        MaxAge: 60, HttpOnly: true, SameSite: http.SameSiteLaxMode,
+    })
+}
+
+func TakeFlash(c *echo.Context) *Flash {
+    // baca cookie, hapus dengan MaxAge -1, lalu decode
+}</code></pre>
+    </div>
+
+    <p>
+      <code>BuildPage</code> memanggil <code>TakeFlash</code>, jadi setiap halaman penuh otomatis
+      membawa pesan yang menunggu. Template layout menampilkannya di elemen <code>#flash</code>.
+    </p>
+
+    <div class="callout why">
+      <span class="callout-title">Kenapa cookie, bukan variabel global?</span>
+      HTTP tidak menyimpan state antar-request. Cookie flash mengikuti browser, bukan proses server,
+      sehingga tetap bekerja walau aplikasi dijalankan ulang. <code>MaxAge</code> 60 detik dan
+      penghapusan saat dibaca mencegah pesan muncul dua kali.
+    </div>
+
+    <h2>Error dan aksi tanpa form</h2>
+    <p>
+      Untuk aksi seperti hapus baris, handler tidak ingin menimpa baris dengan pesan error.
+      <code>web.ErrorToFlash</code> mengarahkan pertukaran ke <code>#flash</code> lewat
+      <code>HX-Retarget</code> dan <code>HX-Reswap</code>.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/web/redirect.go</span><span class="lang">Go</span></div>
+      <pre><code>func ErrorToFlash(c *echo.Context, status int, message string) error {
+    retargetToFlash(c)
+    return c.HTML(status, failedFragment(message))
+}
+
+func Toast(c *echo.Context, kind, message string) {
+    payload, _ := json.Marshal(map[string]any{
+        "toast": map[string]string{"type": kind, "message": message},
+    })
+    c.Response().Header().Set(HeaderHXTrigger, string(payload))
+}</code></pre>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-title">Fragment error memakai teks statis</span>
+      Pesan di <code>failedFragment</code> tidak boleh memuat data pengguna. Fragment dibentuk
+      sebagai string HTML, sehingga data yang tidak di-escape bisa menjadi celah XSS. Pesan error
+      yang berasal dari database harus tetap di-escape oleh template, bukan dirangkai manual.
+    </div>
+
+    <h2>Contoh nyata di template</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">templates/admin/course/index.html — form hapus</span><span class="lang">HTML</span></div>
+      <pre><code>&lt;form method="post" action="/admin/course/{{.ID}}/hapus"
+      hx-post="/admin/course/{{.ID}}/hapus"
+      hx-target="closest tr" hx-swap="outerHTML"
+      hx-confirm="Hapus course {{.Title}}?"
+      hx-disabled-elt="find button[type=submit]"&gt;
+  &lt;input type="hidden" name="_csrf" value="{{$.CSRFToken}}"&gt;
+  &lt;button class="btn btn-danger btn-sm" type="submit"&gt;Hapus&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+    </div>
+
+    <p>
+      Karena ada <code>method</code> dan <code>action</code>, form tetap bisa dikirim tanpa
+      JavaScript. Atribut <code>hx-*</code> meningkatkan pengalaman bila JavaScript tersedia:
+      baris hilang tanpa memuat ulang halaman, dengan konfirmasi dan tombol nonaktif saat menunggu.
+    </p>
+
+    <h2>Cek pemahaman</h2>
+
+    <div class="mcq" data-question="layout-admin">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Template <code>admin/course/form.html</code> dirender dengan apa?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="false" data-why="layouts/base.html dipakai untuk halaman public/. Memakainya untuk halaman admin akan memberi navigasi yang salah."><span class="letter">A</span><code>layouts/base.html</code></button>
+        <button type="button" class="option" data-correct="true" data-why="Awalan admin/ membuat engine membungkusnya dengan layouts/admin.html, lalu mengeksekusi blok content dari halaman."><span class="letter">B</span><code>layouts/admin.html</code></button>
+        <button type="button" class="option" data-correct="false" data-why="Hanya partial yang dirender apa adanya. Halaman di admin/ selalu dibungkus layout."><span class="letter">C</span>Tanpa layout</button>
+        <button type="button" class="option" data-correct="false" data-why="Layout adalah kerangka, bukan halaman. Ia tidak dieksekusi sebagai halaman akhir."><span class="letter">D</span>Langsung file layout saja</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="mcq" data-question="fragment-422">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Validasi gagal pada form yang dikirim HTMX. Apa yang dilakukan HTMX dengan respons 422?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="true" data-why="Handler merender fragment form dengan status 422. Atribut hx-target=this dan hx-swap=outerHTML mengganti form di tempat, lengkap dengan pesan per field."><span class="letter">A</span>Menukar form dengan fragment yang memuat error</button>
+        <button type="button" class="option" data-correct="false" data-why="HTMX tidak otomatis memuat ulang halaman; itu justru yang ingin dihindari."><span class="letter">B</span>Memuat ulang halaman penuh</button>
+        <button type="button" class="option" data-correct="false" data-why="Status 422 tidak membuat HTMX menampilkan dialog browser. Pesan datang dari fragment."><span class="letter">C</span>Menampilkan alert JavaScript</button>
+        <button type="button" class="option" data-correct="false" data-why="Respons tidak diabaikan. Bawaan HTMX memang tidak menukar respons 4xx, tetapi repo mengonfigurasi 422 agar ditukar. Jadi fragment tetap masuk ke target."><span class="letter">D</span>Mengabaikan respons karena status bukan 200</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="mcq" data-question="vary">
+      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa middleware HTMX menambahkan <code>Vary: HX-Request</code>?</p>
+      <div class="options">
+        <button type="button" class="option" data-correct="false" data-why="Vary bukan header keamanan dan tidak mengubah token CSRF."><span class="letter">A</span>Untuk mengamankan token CSRF</button>
+        <button type="button" class="option" data-correct="true" data-why="Respons berbeda bergantung pada header. Tanpa Vary, cache bisa menyajikan fragment ke navigasi biasa atau sebaliknya."><span class="letter">B</span>Agar cache tidak mencampur respons fragment dan halaman penuh</button>
+        <button type="button" class="option" data-correct="false" data-why="Vary tidak mengatur redirect; itu tugas HX-Redirect dan 303."><span class="letter">C</span>Agar redirect HTMX berfungsi</button>
+        <button type="button" class="option" data-correct="false" data-why="Vary tidak menambah token; token ditangani middleware CSRF."><span class="letter">D</span>Untuk menambahkan token CSRF ke respons</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="exercise">
+      <h3>Latihan: prediksi respons</h3>
+      <p>
+        <code>POST /admin/course</code> sukses, lalu handler memanggil
+        <code>SetFlash</code> dan <code>RedirectOrHX(c, "/admin/course")</code>.
+        Jelaskan respons untuk (a) form tanpa JavaScript, (b) form HTMX.
+      </p>
+      <details class="reveal">
+        <summary>Lihat jawaban</summary>
+        <div>
+          <p><strong>(a)</strong> 303 + <code>Location: /admin/course</code>. Browser mengikuti redirect,
+          halaman penuh berikutnya membaca cookie flash dan menampilkannya sekali.</p>
+          <p><strong>(b)</strong> 200 tanpa body + <code>HX-Redirect: /admin/course</code>. HTMX
+          memindahkan browser ke URL itu, lalu GET berikutnya juga membaca flash. Pesan tetap muncul
+          karena flash disimpan di cookie, bukan di body respons.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="07"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="06-auth.html"><span class="dir">Sebelumnya</span>06 · Auth &amp; sesi</a>
+      <a class="next" href="08-testing.html"><span class="dir">Berikutnya</span>08 · Testing</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
