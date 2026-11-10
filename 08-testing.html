@@ -228,38 +228,13 @@ task ci</code></pre>
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="fake-repo">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa tes service memakai repository palsu, bukan PostgreSQL?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="true" data-why="Tes aturan bisnis tidak perlu membuktikan SQL. Dengan fake, tes cepat, deterministik, dan bisa memaksa skenario error yang sulit dibuat di database nyata."><span class="letter">A</span>Karena yang diuji keputusan service, bukan SQL</button>
-        <button type="button" class="option" data-correct="false" data-why="Repository palsu bukan tiruan PostgreSQL yang lebih akurat. Ia justru menyederhanakan interaksi."><span class="letter">B</span>Karena fake lebih mirip database asli</button>
-        <button type="button" class="option" data-correct="false" data-why="Menghindari import bukan tujuan. Bahkan tes handler mengimpor Echo dan web."><span class="letter">C</span>Karena file tes tidak boleh mengimpor database</button>
-        <button type="button" class="option" data-correct="false" data-why="Kalau service bergantung pada *PostgresRepository, fake tidak bisa dipasang. Interface-lah yang memungkinkan penggantian."><span class="letter">D</span>Karena service tidak bisa menerima implementasi lain</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="guard-test">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa harness integrasi menolak nama database yang tidak mengandung <code>_test</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Nama bukan keharusan PostgreSQL; ini aturan buatan repo untuk keselamatan."><span class="letter">A</span>PostgreSQL hanya mengizinkan nama berakhiran _test</button>
-        <button type="button" class="option" data-correct="true" data-why="Harness menghapus dan membuat ulang database. Pengaman nama mencegah salah konfigurasi menghapus database development atau produksi."><span class="letter">B</span>Untuk mencegah database non-test terhapus</button>
-        <button type="button" class="option" data-correct="false" data-why="Nama database tidak memengaruhi kecepatan tes."><span class="letter">C</span>Agar tes berjalan lebih cepat</button>
-        <button type="button" class="option" data-correct="false" data-why="Migrasi tetap dijalankan; nama tidak menentukan validitas migrasi."><span class="letter">D</span>Agar migrasi tidak perlu dijalankan</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="08" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="skip-db">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Apa akibatnya bila integration test di-skip saat <code>TEST_DATABASE_URL</code> kosong?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="true" data-why="go test tetap hijau di mesin tanpa PostgreSQL, sementara CI menjalankan job integrasi dengan database. Tes yang di-skip bukan bukti lulus, jadi job terpisah tetap penting."><span class="letter">A</span>Suite unit tetap bisa dijalankan; integrasi hanya berjalan saat database tersedia</button>
-        <button type="button" class="option" data-correct="false" data-why="Skip tidak membuat tes otomatis lulus selamanya. Ia hanya tidak dijalankan pada konfigurasi itu."><span class="letter">B</span>Semua tes dianggap lulus dan tidak perlu dijalankan lagi</button>
-        <button type="button" class="option" data-correct="false" data-why="Skip bukan kegagalan; go test melaporkan tes dilewati."><span class="letter">C</span>go test gagal karena database tidak ada</button>
-        <button type="button" class="option" data-correct="false" data-why="Skip tidak mengubah kode migrasi atau menghapusnya."><span class="letter">D</span>Migrasi otomatis dihapus dari repo</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: tulis satu kasus uji</h3>
@@ -308,6 +283,7 @@ task ci</code></pre>
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

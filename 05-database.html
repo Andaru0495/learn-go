@@ -190,38 +190,13 @@ DROP TABLE courses;</code></pre>
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="migrasi-salah">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Kamu menemukan salah ketik pada migrasi yang sudah ter-merge dan sudah dijalankan di mesin lain. Apa yang dilakukan?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Mengedit file lama tidak akan dijalankan ulang oleh Goose di database yang sudah melewatinya. Skema antar-mesin jadi berbeda diam-diam."><span class="letter">A</span>Edit file migrasi lama</button>
-        <button type="button" class="option" data-correct="true" data-why="Migrasi baru berlaku untuk semua orang, termasuk database yang sudah menjalankan versi lama. Perubahan skema selalu bergerak maju."><span class="letter">B</span>Buat migrasi baru yang memperbaiki</button>
-        <button type="button" class="option" data-correct="false" data-why="Perbaikan manual tidak tercatat, tidak bisa diulang di CI, dan akan hilang saat database dibangun ulang."><span class="letter">C</span>Perbaiki langsung lewat psql</button>
-        <button type="button" class="option" data-correct="false" data-why="Menghapus database menghilangkan data dan tidak menyelesaikan masalah skema di mesin lain."><span class="letter">D</span>Hapus database lalu buat ulang</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="defer-rollback">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa <code>defer tx.Rollback(ctx)</code> tetap ditulis padahal fungsi diakhiri <code>Commit</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Rollback setelah commit bukan rollback kedua; ia tidak membatalkan data yang sudah di-commit. Ia hanya no-op."><span class="letter">A</span>Untuk membatalkan commit yang sudah terjadi</button>
-        <button type="button" class="option" data-correct="true" data-why="Kalau callback mengembalikan error atau panic sebelum commit, rollback tetap dijalankan. Setelah commit, panggilan itu aman dan tidak berefek."><span class="letter">B</span>Untuk memastikan rollback saat ada error di tengah jalan</button>
-        <button type="button" class="option" data-correct="false" data-why="Menutup pool bukan tugas rollback. Pool milik aplikasi dan ditutup di main."><span class="letter">C</span>Untuk menutup pool koneksi</button>
-        <button type="button" class="option" data-correct="false" data-why="Commit tidak dijalankan dua kali. defer hanya menyiapkan rollback, bukan commit kedua."><span class="letter">D</span>Untuk menjalankan commit dua kali</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="05" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="tipe-waktu">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Kolom <code>created_at</code> sebaiknya bertipe apa?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="true" data-why="created_at adalah titik waktu, jadi TIMESTAMPTZ. Nilainya disimpan sebagai instant dan ditampilkan dalam WIB oleh helper template."><span class="letter">A</span><code>TIMESTAMPTZ</code></button>
-        <button type="button" class="option" data-correct="false" data-why="DATE hanya tanggal tanpa jam. Kamu kehilangan urutan kejadian dalam hari yang sama."><span class="letter">B</span><code>DATE</code></button>
-        <button type="button" class="option" data-correct="false" data-why="TEXT memaksa parsing sendiri dan membuka banyak format tidak konsisten."><span class="letter">C</span><code>TEXT</code></button>
-        <button type="button" class="option" data-correct="false" data-why="INTEGER detik sejak epoch menghilangkan tipe waktu asli dan membuat query tanggal lebih rumit."><span class="letter">D</span><code>INTEGER</code> epoch</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: baca constraint</h3>
@@ -259,6 +234,7 @@ DROP TABLE courses;</code></pre>
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

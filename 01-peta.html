@@ -196,6 +196,38 @@ if d.Course != nil {
       (<span class="path-badge">internal/web/error.go</span>) menjadi halaman error atau fragment.
     </p>
 
+    <h2>Cara membaca kode di repo ini</h2>
+    <p>
+      Kode repo ini pendek, tetapi padat singkatan. Sebelum membuka file asli, kenali dulu
+      notasi yang muncul berulang. Huruf pendek di sini bukan nama acak: ia selalu berarti
+      hal yang sama.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Yang kamu lihat</th><th>Artinya</th></tr></thead>
+        <tbody>
+          <tr><td><code>func (h *Handler) Index(...)</code></td><td><code>h</code> adalah penerima method (receiver): nilai <code>*Handler</code> yang dipakai di dalam method. Bukan nama paket dan bukan variabel global.</td></tr>
+          <tr><td><code>h.svc</code></td><td>Field <code>svc</code> milik struct <code>Handler</code>, bertipe <code>*Service</code>. Jadi <code>h.svc.List(...)</code> berarti “panggil <code>List</code> pada service yang dipegang handler ini”.</td></tr>
+          <tr><td><code>type Handler struct { svc *Service }</code></td><td>Handler menyimpan dependensinya sebagai field. <code>NewHandler(svc)</code> mengisi field itu saat aplikasi dirakit di <code>cmd/server</code>.</td></tr>
+          <tr><td><code>c *echo.Context</code></td><td>Pegangan ke request dan response. <code>c.Request()</code> memberi request HTTP, <code>c.Render(...)</code> menulis HTML, dan <code>c.NoContent(...)</code> mengirim status tanpa body.</td></tr>
+          <tr><td><code>c.Request().Context()</code></td><td>Context milik request. Diteruskan ke service dan repository agar pekerjaan database berhenti bila browser membatalkan request.</td></tr>
+          <tr><td><code>ctx context.Context</code></td><td>Context yang sama, tetapi diberi nama <code>ctx</code> di service dan repository. Isinya tetap context dari request.</td></tr>
+          <tr><td><code>inputFrom(c)</code></td><td>Fungsi lokal di paket handler yang mengubah form HTTP menjadi tipe <code>Input</code> milik service. Service tidak pernah melihat <code>c</code>.</td></tr>
+          <tr><td><code>web.BuildPage(c, ...)</code></td><td>Menyiapkan data halaman: token CSRF, admin yang sedang login, dan flash.</td></tr>
+          <tr><td><code>r.q.GetCourse(...)</code></td><td><code>r</code> adalah <code>*PostgresRepository</code>, dan <code>q</code> adalah field <code>*db.Queries</code> hasil sqlc. Repository memanggil query lewat field itu.</td></tr>
+          <tr><td><code>d.AdminAuth</code></td><td><code>d</code> adalah struct dependensi router; <code>AdminAuth</code> adalah middleware yang dipasang pada grup rute.</td></tr>
+          <tr><td><code>g := e.Group("/admin", ...)</code></td><td><code>e</code> adalah instance Echo, dan <code>g</code> adalah grup rute dengan middleware bersama. Nama pendek ini hanya konvensi lokal.</td></tr>
+          <tr><td><code>err</code>, <code>in</code>, <code>out</code></td><td>Nama variabel biasa: <code>err</code> untuk error, <code>in</code> untuk data masukan, <code>out</code> untuk data hasil. Ketiganya bukan tipe khusus.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout tip">
+      <span class="callout-title">Pola yang bisa kamu pegang</span>
+      Titik berarti “milik”: <code>h.svc</code> adalah field <code>svc</code> milik <code>h</code>,
+      dan <code>h.svc.List</code> adalah method <code>List</code> milik service itu. Kalau kamu
+      menemukan singkatan lain, cari deklarasinya di file yang sama sebelum menyimpulkan artinya.
+    </div>
+
     <h2>Peta folder</h2>
     <div class="table-wrap">
       <table>
@@ -216,38 +248,13 @@ if d.Course != nil {
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="lapisan-import">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Lapisan mana yang boleh mengimpor <code>generated/db</code> dan <code>pgx</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Handler harus tetap di level HTTP. Kalau ia mengimpor generated/db, aturan bisnis dan detail database akan bocor ke lapisan respons."><span class="letter">A</span>Handler</button>
-        <button type="button" class="option" data-correct="false" data-why="Service boleh memanggil repository lewat interface, tetapi tidak menyentuh tipe database. Itu yang membuat service mudah diuji dengan implementasi palsu."><span class="letter">B</span>Service</button>
-        <button type="button" class="option" data-correct="true" data-why="Repository adalah satu-satunya lapisan yang membungkus kode sqlc. Service cukup melihat interface, dan handler tidak tahu database sama sekali."><span class="letter">C</span>Repository</button>
-        <button type="button" class="option" data-correct="false" data-why="Router hanya merakit rute. Ia tidak menyentuh query maupun tipe database."><span class="letter">D</span>Router</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="status-http">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Validasi gagal. Di lapisan mana keputusan “kirim 422” dibuat?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Service memang menemukan pelanggaran, tetapi ia tidak boleh tahu HTTP. Ia mengembalikan error domain seperti apperr.ErrValidation."><span class="letter">A</span>Service, karena ia yang menemukan error</button>
-        <button type="button" class="option" data-correct="true" data-why="Service mengembalikan error domain; handler memakai web.StatusFromError untuk memetakannya ke 422. Pemisahan ini membuat aturan bisnis bisa dipakai ulang di CLI atau tes tanpa HTTP."><span class="letter">B</span>Handler, lewat pemetaan error domain</button>
-        <button type="button" class="option" data-correct="false" data-why="Repository hanya memetakan error driver (mis. baris tidak ada, unique violation) ke error domain. Ia tidak tahu apa itu 422."><span class="letter">C</span>Repository</button>
-        <button type="button" class="option" data-correct="false" data-why="Template hanya menampilkan pesan yang sudah disiapkan. Ia tidak memilih status HTTP."><span class="letter">D</span>Template</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="01" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="aturan-exam">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Aturan “<code>exam_body</code> hanya untuk tipe <code>exam_prep</code>” sebaiknya ditegakkan di mana?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Handler hanya membaca form. Kalau aturan ditaruh di sini, CLI, seed, atau tes yang memanggil service bisa melewatinya."><span class="letter">A</span>Hanya di handler</button>
-        <button type="button" class="option" data-correct="true" data-why="Repo ini menaruhnya di service (pesan ramah per field) sekaligus CHECK constraint di database (benteng terakhir). Dua lapis, bukan salah satu."><span class="letter">B</span>Di service, dengan constraint database sebagai cadangan</button>
-        <button type="button" class="option" data-correct="false" data-why="Repository bukan tempat aturan bisnis. Tugasnya menerjemahkan query dan error driver, bukan memutuskan kombinasi field yang sah."><span class="letter">C</span>Hanya di repository</button>
-        <button type="button" class="option" data-correct="false" data-why="Template bisa menyembunyikan field, tetapi itu bukan penegakan aturan. Data tetap bisa dikirim langsung lewat HTTP."><span class="letter">D</span>Di template HTML</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: lacak satu request</h3>
@@ -286,6 +293,7 @@ if d.Course != nil {
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

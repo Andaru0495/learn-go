@@ -49,6 +49,58 @@
       latihan ulang-ingat: baca istilahnya, coba jelaskan sendiri, baru buka jawabannya.
     </p>
 
+    <h2>Notasi kode</h2>
+
+    <details class="flash">
+      <summary><code>h</code></summary>
+      <div><p>Penerima method (receiver) pada <code>*Handler</code>. Di dalam <code>func (h *Handler) Index(...)</code>, <code>h</code> menunjuk ke handler yang sedang menjalankan method itu.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>svc</code> / <code>h.svc</code></summary>
+      <div><p>Field <code>svc *Service</code> pada struct <code>Handler</code>. <code>h.svc.List(...)</code> berarti memanggil method <code>List</code> pada service yang dipegang handler itu, bukan memanggil paket.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>c</code></summary>
+      <div><p>Parameter <code>*echo.Context</code> di handler. Memberi akses ke request, response, dan helper seperti <code>c.Render</code>, <code>c.NoContent</code>, dan <code>c.Redirect</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>ctx</code></summary>
+      <div><p><code>context.Context</code> yang diteruskan ke service dan repository. Asalnya dari <code>c.Request().Context()</code>; dipakai agar pekerjaan berhenti saat request dibatalkan.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>r</code></summary>
+      <div><p>Penerima method pada <code>*PostgresRepository</code>. Dipakai untuk mengakses field <code>q</code> dan memanggil query hasil sqlc.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>q</code> / <code>r.q</code></summary>
+      <div><p>Field <code>*db.Queries</code> pada repository. Ini pegangan ke fungsi hasil generate sqlc, mis. <code>r.q.GetCourse(ctx, id)</code>.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>d</code></summary>
+      <div><p>Struct dependensi router. Field seperti <code>d.Course</code> dan <code>d.AdminAuth</code> berisi modul serta middleware yang dirakit di titik masuk aplikasi.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>e</code> dan <code>g</code></summary>
+      <div><p><code>e</code> adalah instance Echo; <code>g</code> adalah grup rute hasil <code>e.Group(...)</code> yang membawa middleware bersama.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>inputFrom(c)</code></summary>
+      <div><p>Fungsi lokal paket handler yang mengubah form HTTP menjadi tipe <code>Input</code> service. Membaca <code>c.FormValue</code> hanya boleh dilakukan di lapisan handler.</p></div>
+    </details>
+
+    <details class="flash">
+      <summary><code>in</code>, <code>out</code>, <code>err</code></summary>
+      <div><p>Nama variabel biasa: <code>in</code> data masukan, <code>out</code> data hasil, <code>err</code> error. Tidak ada makna khusus di baliknya.</p></div>
+    </details>
+
     <h2>Arsitektur</h2>
 
     <details class="flash">

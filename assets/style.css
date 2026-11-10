@@ -714,6 +714,15 @@ details.flash > div > :last-child { margin-bottom: 0; }
 .quiz-bar strong { font-family: var(--mono); font-size: 13px; }
 .quiz-bar .btn { margin-left: auto; }
 
+.quiz-reroll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: -6px 0 30px;
+}
+.quiz-reroll .small { margin: 0; }
+
 .btn {
   display: inline-block;
   padding: 8px 14px;

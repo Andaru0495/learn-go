@@ -181,38 +181,13 @@ task seed:admin -- -username budi -password 'kata-sandi-panjang'</code></pre>
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="migrasi-start">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Siapa yang menerapkan migrasi saat stack development dinyalakan?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Kode aplikasi tidak menjalankan migrasi. Ia hanya memakai skema yang sudah ada."><span class="letter">A</span>Fungsi <code>main</code> di Go</button>
-        <button type="button" class="option" data-correct="true" data-why="Perintah start di docker-compose menjalankan goose up sebelum air. Jadi skema siap sebelum server melayani request."><span class="letter">B</span>Perintah <code>goose up</code> di <code>docker-compose.yml</code></button>
-        <button type="button" class="option" data-correct="false" data-why="sqlc hanya menghasilkan kode; ia tidak menyentuh database."><span class="letter">C</span>sqlc saat generate</button>
-        <button type="button" class="option" data-correct="false" data-why="PostgreSQL tidak tahu file migrasi repo secara otomatis."><span class="letter">D</span>PostgreSQL saat container start</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="tanpa-go">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Go tidak terpasang di host. Bagaimana menjalankan tes?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="true" data-why="Semua tool ada di container. task test menjalankan go test lewat docker compose exec app; hasilnya sama di semua mesin."><span class="letter">A</span>Lewat <code>task test</code> atau <code>docker compose exec app go test ./...</code></button>
-        <button type="button" class="option" data-correct="false" data-why="Tanpa Go di host, perintah go test langsung akan gagal."><span class="letter">B</span>Jalankan <code>go test ./...</code> di host</button>
-        <button type="button" class="option" data-correct="false" data-why="Menjalankan aplikasi tidak menjalankan tes. Server dan tes adalah dua hal berbeda."><span class="letter">C</span>Cukup buka <code>/health</code></button>
-        <button type="button" class="option" data-correct="false" data-why="sqlc bukan test runner dan tidak menjalankan kode Go."><span class="letter">D</span>Jalankan <code>task sqlc</code></button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="09" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="sqlc-diff">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Apa yang dibuktikan <code>task sqlc:diff</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="sqlc diff tidak menjalankan query ke database. Ia membandingkan kode generated dengan hasil generate saat ini."><span class="letter">A</span>Bahwa semua query berjalan tanpa error di database</button>
-        <button type="button" class="option" data-correct="true" data-why="Kalau ada perbedaan, berarti generated/db tidak sinkron dengan query dan skema. CI memakainya untuk mencegah kode generated yang ketinggalan."><span class="letter">B</span>Bahwa hasil generate sudah mutakhir</button>
-        <button type="button" class="option" data-correct="false" data-why="Constraint dan migrasi tidak diperiksa oleh sqlc diff."><span class="letter">C</span>Bahwa migrasi sudah diterapkan</button>
-        <button type="button" class="option" data-correct="false" data-why="sqlc diff bukan test runner dan tidak menjalankan tes Go."><span class="letter">D</span>Bahwa seluruh tes lulus</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: jalankan sendiri</h3>
@@ -248,6 +223,7 @@ docker compose exec db psql -U app -d accord_academy</code></pre>
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

@@ -121,8 +121,126 @@
     }
   }
 
-  function bindMCQ() {
-    document.querySelectorAll(".mcq").forEach(function (mcq) {
+  function shuffle(list) {
+    var out = list.slice();
+    for (var i = out.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function sample(list, count) {
+    return shuffle(list).slice(0, count);
+  }
+
+  function bankSize(key) {
+    var banks = window.PAHAM_BANKS || {};
+    if (key === "all") {
+      return Object.keys(banks).reduce(function (total, name) {
+        return total + banks[name].length;
+      }, 0);
+    }
+    return (banks[key] || []).length;
+  }
+
+  function renderBankQuiz(container) {
+    var key = container.getAttribute("data-quiz-bank");
+    var banks = window.PAHAM_BANKS || {};
+    var pool = key === "all"
+      ? Object.keys(banks).reduce(function (all, name) {
+          return all.concat(banks[name]);
+        }, [])
+      : (banks[key] || []);
+    if (!pool.length) return;
+
+    var requested = parseInt(container.getAttribute("data-quiz-count"), 10) || 5;
+    var picked = sample(pool, Math.min(requested, pool.length));
+
+    container.textContent = "";
+
+    picked.forEach(function (item, index) {
+      var mcq = document.createElement("div");
+      mcq.className = "mcq";
+      mcq.setAttribute("data-question", key + "-" + index);
+
+      var question = document.createElement("p");
+      question.className = "mcq-q";
+
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "Soal " + (index + 1);
+      question.appendChild(tag);
+
+      var text = document.createElement("span");
+      text.innerHTML = item.q;
+      question.appendChild(text);
+
+      var options = document.createElement("div");
+      options.className = "options";
+
+      shuffle(item.options).forEach(function (opt, optIndex) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.setAttribute("data-correct", opt.correct ? "true" : "false");
+        button.setAttribute("data-why", opt.why);
+
+        var letter = document.createElement("span");
+        letter.className = "letter";
+        letter.textContent = "ABCD".charAt(optIndex);
+        button.appendChild(letter);
+
+        var label = document.createElement("span");
+        label.innerHTML = opt.text;
+        button.appendChild(label);
+
+        options.appendChild(button);
+      });
+
+      var feedback = document.createElement("p");
+      feedback.className = "feedback";
+      feedback.setAttribute("aria-live", "polite");
+
+      mcq.appendChild(question);
+      mcq.appendChild(options);
+      mcq.appendChild(feedback);
+      container.appendChild(mcq);
+    });
+  }
+
+  function renderBankQuizzes() {
+    document.querySelectorAll("[data-quiz-bank]").forEach(function (container) {
+      renderBankQuiz(container);
+      if (!container.querySelector(".mcq")) return;
+      if (container.id === "quiz") return;
+
+      var tools = document.createElement("p");
+      tools.className = "quiz-reroll";
+
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.textContent = "Ganti soal";
+      button.addEventListener("click", function () {
+        renderBankQuiz(container);
+        bindMCQ(container);
+      });
+
+      var note = document.createElement("span");
+      note.className = "small";
+      note.textContent = " Soal dipilih acak dari bank " + bankSize(container.getAttribute("data-quiz-bank")) + " soal. Muat ulang untuk set lain.";
+
+      tools.appendChild(button);
+      tools.appendChild(note);
+      container.parentNode.insertBefore(tools, container.nextSibling);
+    });
+  }
+
+  function bindMCQ(root) {
+    (root || document).querySelectorAll(".mcq").forEach(function (mcq) {
       var options = mcq.querySelectorAll(".option");
       var feedback = mcq.querySelector(".feedback");
 
@@ -155,10 +273,18 @@
         });
       });
     });
+  }
 
+  function bindQuizReset() {
     var reset = document.getElementById("quiz-reset");
-    if (reset) {
-      reset.addEventListener("click", function () {
+    if (!reset) return;
+
+    reset.addEventListener("click", function () {
+      var quiz = document.getElementById("quiz");
+      if (quiz && quiz.hasAttribute("data-quiz-bank")) {
+        renderBankQuiz(quiz);
+        bindMCQ(quiz);
+      } else {
         document.querySelectorAll("#quiz .mcq").forEach(function (mcq) {
           mcq.removeAttribute("data-answered");
           mcq.removeAttribute("data-correct");
@@ -172,9 +298,9 @@
             feedback.textContent = "";
           }
         });
-        updateQuizSummary();
-      });
-    }
+      }
+      updateQuizSummary();
+    });
   }
 
   /* ---------- Parsons ---------- */
@@ -244,7 +370,9 @@
   document.addEventListener("DOMContentLoaded", function () {
     bindMenu();
     bindDoneToggles();
+    renderBankQuizzes();
     bindMCQ();
+    bindQuizReset();
     bindParsons();
     updateProgress();
     updateQuizSummary();

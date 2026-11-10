@@ -265,38 +265,13 @@ func Toast(c *echo.Context, kind, message string) {
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="layout-admin">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Template <code>admin/course/form.html</code> dirender dengan apa?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="layouts/base.html dipakai untuk halaman public/. Memakainya untuk halaman admin akan memberi navigasi yang salah."><span class="letter">A</span><code>layouts/base.html</code></button>
-        <button type="button" class="option" data-correct="true" data-why="Awalan admin/ membuat engine membungkusnya dengan layouts/admin.html, lalu mengeksekusi blok content dari halaman."><span class="letter">B</span><code>layouts/admin.html</code></button>
-        <button type="button" class="option" data-correct="false" data-why="Hanya partial yang dirender apa adanya. Halaman di admin/ selalu dibungkus layout."><span class="letter">C</span>Tanpa layout</button>
-        <button type="button" class="option" data-correct="false" data-why="Layout adalah kerangka, bukan halaman. Ia tidak dieksekusi sebagai halaman akhir."><span class="letter">D</span>Langsung file layout saja</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="fragment-422">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Validasi gagal pada form yang dikirim HTMX. Apa yang dilakukan HTMX dengan respons 422?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="true" data-why="Handler merender fragment form dengan status 422. Atribut hx-target=this dan hx-swap=outerHTML mengganti form di tempat, lengkap dengan pesan per field."><span class="letter">A</span>Menukar form dengan fragment yang memuat error</button>
-        <button type="button" class="option" data-correct="false" data-why="HTMX tidak otomatis memuat ulang halaman; itu justru yang ingin dihindari."><span class="letter">B</span>Memuat ulang halaman penuh</button>
-        <button type="button" class="option" data-correct="false" data-why="Status 422 tidak membuat HTMX menampilkan dialog browser. Pesan datang dari fragment."><span class="letter">C</span>Menampilkan alert JavaScript</button>
-        <button type="button" class="option" data-correct="false" data-why="Respons tidak diabaikan. Bawaan HTMX memang tidak menukar respons 4xx, tetapi repo mengonfigurasi 422 agar ditukar. Jadi fragment tetap masuk ke target."><span class="letter">D</span>Mengabaikan respons karena status bukan 200</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="07" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="vary">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa middleware HTMX menambahkan <code>Vary: HX-Request</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Vary bukan header keamanan dan tidak mengubah token CSRF."><span class="letter">A</span>Untuk mengamankan token CSRF</button>
-        <button type="button" class="option" data-correct="true" data-why="Respons berbeda bergantung pada header. Tanpa Vary, cache bisa menyajikan fragment ke navigasi biasa atau sebaliknya."><span class="letter">B</span>Agar cache tidak mencampur respons fragment dan halaman penuh</button>
-        <button type="button" class="option" data-correct="false" data-why="Vary tidak mengatur redirect; itu tugas HX-Redirect dan 303."><span class="letter">C</span>Agar redirect HTMX berfungsi</button>
-        <button type="button" class="option" data-correct="false" data-why="Vary tidak menambah token; token ditangani middleware CSRF."><span class="letter">D</span>Untuk menambahkan token CSRF ke respons</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: prediksi respons</h3>
@@ -332,6 +307,7 @@ func Toast(c *echo.Context, kind, message string) {
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

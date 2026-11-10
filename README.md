@@ -21,6 +21,7 @@ halaman tetap berfungsi.
 ## Struktur
 
 ```
+AGENTS.md             konteks tetap untuk agen: peta folder & aturan
 index.html            mulai di sini: tujuan, cara pakai, jalur belajar
 01-peta.html          model mental + alur request
 02-handler.html       handler, Echo v5, status HTTP
@@ -31,10 +32,11 @@ index.html            mulai di sini: tujuan, cara pakai, jalur belajar
 07-template-htmx.html halaman penuh vs fragment, flash
 08-testing.html       unit, handler, dan integration test
 09-jalankan.html      Docker, perintah harian, alur menambah fitur
-kuis.html             12 soal + latihan bonus
-glosarium.html        istilah, sebagai kartu ulang-ingat
+kuis.html             12 soal acak dari bank + latihan bonus
+glosarium.html        istilah dan notasi kode, sebagai kartu ulang-ingat
+assets/questions.js   bank soal: 20 per halaman, 5 diacak setiap kali dibuka
 assets/style.css      seluruh tampilan
-assets/app.js         progres, MCQ, dan latihan urutan
+assets/app.js         progres, render kuis acak, MCQ, dan latihan urutan
 ```
 
 ## Dasar penyusunan
@@ -60,9 +62,11 @@ Pendekatan belajarnya mengikuti:
 2. Isi satu ide besar per halaman. Tambahkan satu diagram, satu contoh kode asli,
    satu “Cek pemahaman”, dan satu latihan.
 3. Perbarui daftar navigasi di **semua** halaman bila menambah halaman baru.
-4. Untuk soal pilihan ganda, isi `data-correct` dan `data-why` pada setiap
-   pilihan. Penjelasan pada pilihan salah adalah bagian dari pembelajaran.
-5. Buka halaman di browser, jawab soal, dan pastikan progres serta skor berubah.
+4. Untuk soal, tambahkan ke bank halaman terkait di `assets/questions.js`
+   (20 soal per halaman). Tiap soal memakai `Q(pertanyaan, jawabanBenar, alasan,
+   daftarSalah)`; setiap pilihan wajib punya alasan, termasuk yang salah.
+5. Buka halaman di browser, pastikan 5 soal tampil acak, jawab soal, dan cek
+   progres serta skor.
 
 ## Catatan
 

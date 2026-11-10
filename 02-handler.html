@@ -92,6 +92,15 @@ func NewHandler(svc *Service) *Handler {
 }</code></pre>
     </div>
 
+    <div class="callout tip">
+      <span class="callout-title">Membaca <code>h.svc</code></span>
+      <code>h</code> adalah penerima method (<code>*Handler</code>), sedangkan <code>svc</code>
+      adalah field bertipe <code>*Service</code>. Jadi <code>h.svc.List(...)</code> berarti
+      “panggil <code>List</code> pada service yang dipegang handler ini”. Titik tidak berarti
+      paket atau pemanggilan statis — ia hanya mengakses field. Saat <code>NewHandler(courseSvc)</code>
+      dijalankan di <code>cmd/server</code>, field itu diisi dengan service yang sebenarnya.
+    </div>
+
     <h2>Contoh utuh: menampilkan daftar</h2>
     <div class="code-card">
       <div class="code-head"><span class="path">internal/course/handler.go</span><span class="lang">Go</span></div>
@@ -218,38 +227,13 @@ return c.Render(http.StatusUnprocessableEntity, loginFormTemplate, form)</code><
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="status-conflict">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Service mengembalikan <code>apperr.ErrConflict</code>. Status apa yang dihasilkan <code>web.StatusFromError</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="422 dipakai untuk input yang tidak valid. Konflik berarti permintaan sah, tetapi bertabrakan dengan data yang sudah ada."><span class="letter">A</span>422</button>
-        <button type="button" class="option" data-correct="true" data-why="ErrConflict dan ErrQuotaFull dipetakan ke 409. Contohnya course yang masih dipakai batch tidak boleh dihapus."><span class="letter">B</span>409</button>
-        <button type="button" class="option" data-correct="false" data-why="404 khusus untuk data yang tidak ditemukan (ErrNotFound)."><span class="letter">C</span>404</button>
-        <button type="button" class="option" data-correct="false" data-why="500 hanya untuk error yang tidak dikenal. Error domain yang jelas tidak boleh jatuh ke sana."><span class="letter">D</span>500</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="inputfrom">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Fungsi <code>inputFrom(c)</code> yang mengubah form menjadi <code>Input</code> service sebaiknya berada di lapisan mana?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="true" data-why="Ia membaca c.FormValue, yang hanya dikenal handler. Service menerima tipe Input yang sudah bersih, sehingga bisa dipanggil dari tes atau CLI."><span class="letter">A</span>Handler</button>
-        <button type="button" class="option" data-correct="false" data-why="Service tidak boleh mengimpor Echo atau membaca form HTTP. Kalau ia tahu c.FormValue, service tidak lagi bisa dipakai di luar HTTP."><span class="letter">B</span>Service</button>
-        <button type="button" class="option" data-correct="false" data-why="Repository hanya berurusan dengan query dan tipe database, bukan parsing form."><span class="letter">C</span>Repository</button>
-        <button type="button" class="option" data-correct="false" data-why="Template hanya merender data; ia tidak membaca request."><span class="letter">D</span>Template</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="02" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="login-seragam">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa pesan gagal login dibuat sama untuk username salah dan password salah?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Bukan soal hash. Pesan yang berbeda bisa memberi tahu penyerang bahwa sebuah username terdaftar (user enumeration)."><span class="letter">A</span>Karena hash password tidak bisa dibandingkan</button>
-        <button type="button" class="option" data-correct="true" data-why="Pesan seragam tidak membocorkan apakah username ada. Penyerang tidak bisa mempersempit tebakan ke akun yang benar-benar terdaftar."><span class="letter">B</span>Agar tidak membocorkan username yang terdaftar</button>
-        <button type="button" class="option" data-correct="false" data-why="Pesan berbeda tidak membuat login lebih cepat atau lebih lambat secara berarti; masalahnya adalah informasi yang bocor."><span class="letter">C</span>Supaya proses login lebih cepat</button>
-        <button type="button" class="option" data-correct="false" data-why="Template tidak memaksa pesan seragam. Keputusan itu diambil handler bersama service."><span class="letter">D</span>Karena template hanya punya satu slot error</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: baca satu handler sendiri</h3>
@@ -288,6 +272,7 @@ return c.Render(http.StatusUnprocessableEntity, loginFormTemplate, form)</code><
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

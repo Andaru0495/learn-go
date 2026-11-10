@@ -219,38 +219,13 @@ Skipper: func(c *echo.Context) bool {
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="cookie-baca">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Bisakah pengguna membaca username di dalam cookie sesi?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="true" data-why="Payload hanya base64url, bukan enkripsi. Siapa pun yang memegang cookie bisa membacanya; yang dicegah adalah mengubahnya karena tanda tangan tidak akan cocok."><span class="letter">A</span>Bisa, karena payload hanya di-encode, bukan dienkripsi</button>
-        <button type="button" class="option" data-correct="false" data-why="HMAC bukan enkripsi. Ia menjamin keutuhan, bukan kerahasiaan."><span class="letter">B</span>Tidak bisa, karena HMAC mengenkripsi payload</button>
-        <button type="button" class="option" data-correct="false" data-why="HttpOnly mencegah JavaScript membaca cookie, tetapi pengguna tetap bisa melihatnya lewat devtools atau penyimpanan browser."><span class="letter">C</span>Tidak bisa, karena HttpOnly mengenkripsi isinya</button>
-        <button type="button" class="option" data-correct="false" data-why="Cookie tidak dienkripsi dengan SESSION_SECRET; secret dipakai sebagai kunci HMAC untuk tanda tangan."><span class="letter">D</span>Bisa, tetapi hanya setelah didekripsi dengan SESSION_SECRET</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="hmac-equal">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Mengapa perbandingan tanda tangan memakai <code>hmac.Equal</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Kecepatan bukan alasan utama, dan perbandingan constant-time justru tidak lebih cepat."><span class="letter">A</span>Agar verifikasi lebih cepat</button>
-        <button type="button" class="option" data-correct="true" data-why="Perbandingan byte demi byte bisa berhenti di posisi berbeda dan membocorkan informasi lewat waktu. hmac.Equal membandingkan tanpa membocorkan posisi perbedaan."><span class="letter">B</span>Agar waktu perbandingan tidak membocorkan informasi</button>
-        <button type="button" class="option" data-correct="false" data-why="Panjang tanda tangan selalu sama, jadi bukan soal panjang."><span class="letter">C</span>Agar tanda tangan dengan panjang berbeda bisa dibandingkan</button>
-        <button type="button" class="option" data-correct="false" data-why="Base64 sudah mengubah byte menjadi teks. hmac.Equal tetap membandingkan byte tanda tangan asli."><span class="letter">D</span>Agar base64 tidak perlu didekode</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="06" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="htmx-401">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Sesi kedaluwarsa, lalu pengguna mengklik tombol yang dikirim lewat HTMX. Respons apa yang tepat?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="303 akan membuat HTMX mengikuti redirect dan menukar target dengan halaman login, bukan memindahkan seluruh browser."><span class="letter">A</span>303 ke <code>/admin/login</code></button>
-        <button type="button" class="option" data-correct="true" data-why="401 + HX-Redirect memberi tahu HTMX untuk memindahkan browser ke login. Ini yang dipakai web.Auth."><span class="letter">B</span>401 + <code>HX-Redirect: /admin/login</code></button>
-        <button type="button" class="option" data-correct="false" data-why="Menampilkan form login di dalam target tombol akan merusak halaman dan membingungkan pengguna."><span class="letter">C</span>200 berisi form login</button>
-        <button type="button" class="option" data-correct="false" data-why="403 dipakai untuk CSRF atau akses terlarang; sesi yang tidak valid adalah urusan autentikasi."><span class="letter">D</span>403 tanpa header</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: audit satu halaman</h3>
@@ -286,6 +261,7 @@ Skipper: func(c *echo.Context) bool {
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

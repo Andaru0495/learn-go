@@ -280,38 +280,13 @@ func isForeignKeyViolation(err error) bool {
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="sqlc-butuh">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Apa yang dibaca sqlc untuk menghasilkan kode bertipe?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Hanya query tidak cukup. sqlc tidak akan tahu tipe kolom, nullable, atau foreign key tanpa skema."><span class="letter">A</span>Cukup berkas di <code>queries/</code></button>
-        <button type="button" class="option" data-correct="false" data-why="Skema saja hanya menghasilkan struct dasar; tidak ada fungsi query tanpa berkas query."><span class="letter">B</span>Cukup berkas di <code>migrations/</code></button>
-        <button type="button" class="option" data-correct="true" data-why="sqlc memakai query untuk nama dan bentuk fungsi, serta migrasi untuk tipe kolom dan nullable. Keduanya harus sinkron."><span class="letter">C</span><code>queries/</code> dan skema di <code>migrations/</code></button>
-        <button type="button" class="option" data-correct="false" data-why="Kode generated bukan sumber; justru hasil. Kalau ia menjadi sumber, regenerate akan menimpanya."><span class="letter">D</span><code>generated/db/</code> yang sudah ada</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="no-rows">
-      <p class="mcq-q"><span class="tag">Pilih satu</span><code>GetCourse</code> tidak menemukan baris. Mengapa repository mengubah <code>pgx.ErrNoRows</code> menjadi <code>apperr.ErrNotFound</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Bukan soal performa. Konversi ini soal makna: layer atas tidak perlu tahu detail driver."><span class="letter">A</span>Agar query lebih cepat</button>
-        <button type="button" class="option" data-correct="true" data-why="Dengan error domain, handler bisa memetakan ke 404 tanpa mengimpor pgx. Service dan handler tetap bebas dari detail PostgreSQL."><span class="letter">B</span>Agar lapisan atas tidak bergantung pada driver database</button>
-        <button type="button" class="option" data-correct="false" data-why="Error tidak hilang. Ia diganti dengan error domain yang lebih bermakna."><span class="letter">C</span>Agar error tidak perlu ditangani sama sekali</button>
-        <button type="button" class="option" data-correct="false" data-why="Template tidak menangani error database; handler dan web yang memetakannya."><span class="letter">D</span>Agar template bisa menampilkan detail SQL</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="04" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="generated-edit">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Kamu ingin mengubah perilaku query. Apa yang dilakukan pada <code>generated/db/</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Mengedit hasil generate akan hilang pada generate berikutnya dan membuat kode tidak sinkron dengan SQL."><span class="letter">A</span>Edit langsung fungsi hasil generate</button>
-        <button type="button" class="option" data-correct="true" data-why="Ubah SQL di queries/ (dan migrasi bila perlu), lalu regenerate. Salinan generated/db ikut di-commit agar build tidak bergantung pada sqlc saat runtime."><span class="letter">B</span>Ubah query, jalankan sqlc generate, commit hasilnya</button>
-        <button type="button" class="option" data-correct="false" data-why="Menyalin generated/db ke tempat lain hanya menggandakan kode mati."><span class="letter">C</span>Salin fungsi ke repository lalu edit salinannya</button>
-        <button type="button" class="option" data-correct="false" data-why="Menghapus generated/db membuat build gagal. Hasil generate adalah bagian dari repo."><span class="letter">D</span>Hapus folder generated agar dibuat ulang saat start</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: lacak satu error</h3>
@@ -348,6 +323,7 @@ func isForeignKeyViolation(err error) bool {
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

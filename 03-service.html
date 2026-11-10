@@ -242,38 +242,13 @@ case len(title) &lt; 3:
 
     <h2>Cek pemahaman</h2>
 
-    <div class="mcq" data-question="interface-repo">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Apa keuntungan utama service bergantung pada <code>Repository</code> interface?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Interface tidak membuat query lebih cepat. Kalau ada biaya, justru satu lapisan tambahan — tetapi manfaatnya di desain dan tes."><span class="letter">A</span>Query database menjadi lebih cepat</button>
-        <button type="button" class="option" data-correct="true" data-why="Service bisa diuji dengan repository palsu di memori, tanpa PostgreSQL. Implementasi asli tetap dipasang di main.go."><span class="letter">B</span>Service bisa diuji tanpa database dan tanpa mengubah kode produksi</button>
-        <button type="button" class="option" data-correct="false" data-why="Interface tidak menghilangkan SQL. SQL tetap ada di queries/ dan repository."><span class="letter">C</span>SQL tidak perlu ditulis lagi</button>
-        <button type="button" class="option" data-correct="false" data-why="Interface tidak mengubah status HTTP; pemetaan status tetap di handler."><span class="letter">D</span>Service bisa langsung memilih status HTTP</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
 
-    <div class="mcq" data-question="errors-is">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Apa yang membuat <code>errors.Is(err, apperr.ErrValidation)</code> bernilai benar untuk <code>*ValidationError</code>?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Isi string tidak dipakai untuk pencocokan. Kalau mengandalkan string, pesan yang berubah akan mematahkan logika."><span class="letter">A</span>Karena pesan error mengandung kata “validasi”</button>
-        <button type="button" class="option" data-correct="true" data-why="ValidationError punya method Unwrap yang mengembalikan ErrValidation. errors.Is mengikuti rantai itu sampai menemukan target."><span class="letter">B</span>Karena <code>ValidationError.Unwrap()</code> mengembalikan <code>ErrValidation</code></button>
-        <button type="button" class="option" data-correct="false" data-why="ValidationError selalu pointer baru, jadi tidak akan pernah sama dengan variabel ErrValidation."><span class="letter">C</span>Karena keduanya menunjuk alamat memori yang sama</button>
-        <button type="button" class="option" data-correct="false" data-why="Method Error() hanya menyusun teks. Ia tidak membuat errors.Is berhasil."><span class="letter">D</span>Karena <code>ValidationError</code> mengimplementasikan <code>error</code></button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <div class="quiz-bank" data-quiz-bank="03" data-quiz-count="5"></div>
 
-    <div class="mcq" data-question="prasyarat">
-      <p class="mcq-q"><span class="tag">Pilih satu</span>Siapa yang memutuskan bahwa course prasyarat harus ada?</p>
-      <div class="options">
-        <button type="button" class="option" data-correct="false" data-why="Handler hanya membaca ID dari form. Ia tidak tahu apakah ID itu menunjuk course yang ada."><span class="letter">A</span>Handler, sebelum memanggil service</button>
-        <button type="button" class="option" data-correct="true" data-why="Service memanggil repository.GetCourse untuk memberi pesan per field. Foreign key di database tetap menjadi benteng terakhir, tetapi tidak bisa memberi pesan ramah."><span class="letter">B</span>Service, dengan bertanya ke repository</button>
-        <button type="button" class="option" data-correct="false" data-why="Repository bisa memetakan error foreign key, tetapi tidak boleh memutuskan aturan bisnis atau menyusun pesan field."><span class="letter">C</span>Repository, karena ia yang tahu SQL</button>
-        <button type="button" class="option" data-correct="false" data-why="Foreign key memang menjaga integritas, tetapi pesan error database tidak cocok langsung ditampilkan ke pengguna."><span class="letter">D</span>Hanya foreign key di database</button>
-      </div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
 
     <div class="exercise">
       <h3>Latihan: prediksi hasil validasi</h3>
@@ -308,6 +283,7 @@ case len(title) &lt; 3:
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

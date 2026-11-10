@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kuis campuran — Paham Backend Go</title>
-<meta name="description" content="Kuis 12 soal tentang handler, service, repository, sqlc, migrasi, auth, HTMX, dan testing di repo Website-Go.">
+<meta name="description" content="Kuis acak 12 soal dari bank 180 soal tentang handler, service, repository, sqlc, migrasi, auth, HTMX, dan testing di repo Website-Go.">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="kuis">
@@ -45,153 +45,20 @@
     <span class="eyebrow">Uji diri</span>
     <h1>Kuis campuran</h1>
     <p class="lead">
-      Dua belas soal dari seluruh materi. Jawab tanpa membuka halaman lain dulu.
+      Dua belas soal acak dari bank 180 soal lintas materi. Jawab tanpa membuka halaman lain dulu.
       Setiap pilihan punya penjelasan — termasuk pilihan yang salah, supaya kamu tahu
-      miskonsepsi apa yang sedang diuji.
+      miskonsepsi apa yang sedang diuji. Setiap muat ulang atau tekan “Soal baru”,
+      undian soalnya berubah.
     </p>
 
     <div class="quiz-bar">
       <span>Terjawab <strong id="quiz-answered">0</strong>/<strong id="quiz-total">12</strong></span>
       <span>Benar <strong id="quiz-correct">0</strong></span>
-      <button type="button" class="btn" id="quiz-reset">Ulangi kuis</button>
+      <button type="button" class="btn" id="quiz-reset">Soal baru</button>
     </div>
     <p id="quiz-note" class="small" aria-live="polite"></p>
 
-    <div id="quiz">
-
-      <div class="mcq" data-question="q1">
-        <p class="mcq-q"><span class="tag">1</span>Bagaimana tanda tangan handler di Echo v5?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="true" data-why="Echo v5 memakai pointer ke Context. Kalau kamu menulis nilai biasa, method-nya tidak cocok dengan echo.HandlerFunc."><span class="letter">A</span><code>func(c *echo.Context) error</code></button>
-          <button type="button" class="option" data-correct="false" data-why="Ini bentuk Echo v4. Di v5 Context dioper sebagai pointer."><span class="letter">B</span><code>func(c echo.Context) error</code></button>
-          <button type="button" class="option" data-correct="false" data-why="Handler Echo tidak menerima http.ResponseWriter dan *http.Request secara langsung; keduanya diakses lewat Context."><span class="letter">C</span><code>func(w http.ResponseWriter, r *http.Request)</code></button>
-          <button type="button" class="option" data-correct="false" data-why="Handler mengembalikan error agar error handler pusat bisa memilih respons. Tanpa return error, penanganan error akan tersebar."><span class="letter">D</span><code>func(c *echo.Context)</code> tanpa nilai balik</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q2">
-        <p class="mcq-q"><span class="tag">2</span>Siapa yang memetakan <code>apperr.ErrValidation</code> menjadi status 422?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="Service tidak boleh tahu HTTP. Ia mengembalikan error domain saja."><span class="letter">A</span>Service</button>
-          <button type="button" class="option" data-correct="false" data-why="Repository memetakan error driver ke error domain, bukan ke status HTTP."><span class="letter">B</span>Repository</button>
-          <button type="button" class="option" data-correct="true" data-why="Handler memakai web.StatusFromError. Dengan begitu aturan bisnis tetap bebas HTTP dan pemetaan status terkumpul di satu tempat."><span class="letter">C</span>Handler, lewat <code>web.StatusFromError</code></button>
-          <button type="button" class="option" data-correct="false" data-why="Template hanya menampilkan pesan; ia tidak memilih status."><span class="letter">D</span>Template</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q3">
-        <p class="mcq-q"><span class="tag">3</span>Apa fungsi <code>Unwrap()</code> pada <code>ValidationError</code>?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="Unwrap tidak mengubah error menjadi string; Error() yang menyusun teks."><span class="letter">A</span>Mengubah error menjadi teks pesan</button>
-          <button type="button" class="option" data-correct="true" data-why="Unwrap membuat errors.Is(err, apperr.ErrValidation) bernilai benar, sehingga handler bisa mendeteksi jenis error tanpa memeriksa string."><span class="letter">B</span>Menghubungkan error detail ke error kategori untuk <code>errors.Is</code></button>
-          <button type="button" class="option" data-correct="false" data-why="Unwrap tidak menghapus field. Map Fields tetap tersedia lewat errors.As."><span class="letter">C</span>Menghapus detail field agar aman ditampilkan</button>
-          <button type="button" class="option" data-correct="false" data-why="Unwrap tidak menulis log. Logging dilakukan handler error pusat."><span class="letter">D</span>Mencatat error ke log</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q4">
-        <p class="mcq-q"><span class="tag">4</span>Berkas apa yang dibaca sqlc untuk menghasilkan fungsi bertipe?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="Query saja tidak cukup; tipe kolom dan nullable berasal dari skema."><span class="letter">A</span>Hanya <code>queries/*.sql</code></button>
-          <button type="button" class="option" data-correct="false" data-why="Skema saja tidak menghasilkan fungsi query."><span class="letter">B</span>Hanya <code>migrations/*.sql</code></button>
-          <button type="button" class="option" data-correct="true" data-why="Query memberi bentuk fungsi; migrasi memberi tipe kolom. Keduanya harus sinkron agar hasil generate benar."><span class="letter">C</span><code>queries/*.sql</code> dan skema di <code>migrations/</code></button>
-          <button type="button" class="option" data-correct="false" data-why="generated/db adalah hasil, bukan masukan. Mengeditnya akan tertimpa."><span class="letter">D</span>Kode yang sudah ada di <code>generated/db/</code></button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q5">
-        <p class="mcq-q"><span class="tag">5</span>Query <code>DeleteCourse :exec</code> dijalankan dengan ID yang tidak ada. Apa yang dikembalikan method hasil sqlc?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="true" data-why=":exec tidak mengembalikan baris, jadi tidak ada pgx.ErrNoRows. Karena itu service memeriksa keberadaan data lewat GetCourse lebih dulu."><span class="letter">A</span><code>nil</code>, seolah-olah berhasil</button>
-          <button type="button" class="option" data-correct="false" data-why="ErrNoRows muncul pada query yang memindai baris (:one), bukan pada :exec."><span class="letter">B</span><code>pgx.ErrNoRows</code></button>
-          <button type="button" class="option" data-correct="false" data-why="Tidak ada pelanggaran foreign key karena tidak ada baris yang dihapus."><span class="letter">C</span>Error foreign key 23503</button>
-          <button type="button" class="option" data-correct="false" data-why="PostgreSQL menganggap DELETE tanpa baris sebagai sukses, bukan error."><span class="letter">D</span>Error SQLSTATE 02000</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q6">
-        <p class="mcq-q"><span class="tag">6</span>Migrasi lama yang sudah ter-merge mengandung kesalahan. Apa langkah yang benar?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="Database yang sudah menjalankan migrasi itu tidak akan menjalankannya lagi. Mengedit file lama membuat skema antar-mesin berbeda."><span class="letter">A</span>Edit file migrasi lama</button>
-          <button type="button" class="option" data-correct="true" data-why="Migrasi baru adalah satu-satunya cara yang tercatat dan bisa diulang di semua mesin, termasuk CI."><span class="letter">B</span>Buat migrasi baru untuk memperbaiki</button>
-          <button type="button" class="option" data-correct="false" data-why="Perbaikan manual tidak tercatat dan hilang saat database dibangun ulang."><span class="letter">C</span>Perbaiki lewat psql lalu lanjut</button>
-          <button type="button" class="option" data-correct="false" data-why="Menghapus database menghilangkan data dan tidak memperbaiki riwayat migrasi."><span class="letter">D</span>Hapus database dan mulai dari nol</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q7">
-        <p class="mcq-q"><span class="tag">7</span>Dalam <code>database.WithTx</code>, apa yang terjadi setelah <code>Commit</code> sukses lalu fungsi selesai?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="Commit sukses tidak dibatalkan oleh Rollback setelahnya. Rollback menjadi no-op."><span class="letter">A</span>Data yang sudah di-commit dibatalkan</button>
-          <button type="button" class="option" data-correct="true" data-why="defer menjalankan Rollback, tetapi setelah commit ia tidak berefek. Efeknya hanya ada bila fungsi kembali sebelum commit."><span class="letter">B</span><code>defer tx.Rollback</code> berjalan tetapi tidak berefek</button>
-          <button type="button" class="option" data-correct="false" data-why="Commit hanya sekali. Rollback bukan commit kedua."><span class="letter">C</span>Commit dijalankan dua kali</button>
-          <button type="button" class="option" data-correct="false" data-why="Pool tidak ditutup oleh WithTx; pool dimiliki main dan ditutup di sana."><span class="letter">D</span>Pool koneksi ditutup</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q8">
-        <p class="mcq-q"><span class="tag">8</span>Apa yang bisa dilakukan pengguna terhadap cookie sesi admin?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="true" data-why="Payload hanya base64url. Pengguna bisa membacanya, tetapi tidak bisa mengubahnya tanpa membuat tanda tangan tidak cocok."><span class="letter">A</span>Membaca isinya, tetapi tidak bisa mengubahnya tanpa merusak tanda tangan</button>
-          <button type="button" class="option" data-correct="false" data-why="Tidak ada enkripsi payload. HMAC hanya menjamin keutuhan."><span class="letter">B</span>Membaca dan mengubah isinya sesuka hati</button>
-          <button type="button" class="option" data-correct="false" data-why="HttpOnly mencegah JavaScript membacanya, bukan pengguna atau devtools."><span class="letter">C</span>Tidak bisa melihatnya sama sekali karena HttpOnly</button>
-          <button type="button" class="option" data-correct="false" data-why="Secret tidak dikirim ke browser, jadi pengguna tidak bisa membuat tanda tangan baru."><span class="letter">D</span>Membuat tanda tangan baru dengan SESSION_SECRET</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q9">
-        <p class="mcq-q"><span class="tag">9</span>Mengapa verifikasi tanda tangan memakai <code>hmac.Equal</code>?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="Tujuannya keamanan, bukan performa. Perbandingan constant-time tidak lebih cepat."><span class="letter">A</span>Agar login lebih cepat</button>
-          <button type="button" class="option" data-correct="true" data-why="Perbandingan biasa bisa berhenti lebih awal pada byte yang berbeda, membocorkan informasi lewat waktu. hmac.Equal menghindari kebocoran itu."><span class="letter">B</span>Agar waktu perbandingan tidak membocorkan posisi perbedaan</button>
-          <button type="button" class="option" data-correct="false" data-why="Tanda tangan selalu berukuran sama; masalahnya bukan panjang."><span class="letter">C</span>Agar tanda tangan berbeda panjang bisa dibandingkan</button>
-          <button type="button" class="option" data-correct="false" data-why="Base64 tetap didekode sebelum perbandingan; hmac.Equal membandingkan byte tanda tangan."><span class="letter">D</span>Agar base64 tidak perlu didekode</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q10">
-        <p class="mcq-q"><span class="tag">10</span>Sesi kedaluwarsa pada request HTMX. Respons yang benar?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="303 membuat HTMX mengikuti redirect dan menukar target dengan halaman login, bukan memindahkan browser."><span class="letter">A</span>303 + <code>Location</code></button>
-          <button type="button" class="option" data-correct="true" data-why="web.Auth mengirim 401 + HX-Redirect agar HTMX memindahkan seluruh browser ke halaman login."><span class="letter">B</span>401 + <code>HX-Redirect: /admin/login</code></button>
-          <button type="button" class="option" data-correct="false" data-why="200 dengan form login akan menyisipkan halaman login ke target yang salah."><span class="letter">C</span>200 berisi form login</button>
-          <button type="button" class="option" data-correct="false" data-why="403 untuk CSRF atau akses terlarang; sesi tidak valid adalah urusan autentikasi."><span class="letter">D</span>403 tanpa header</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q11">
-        <p class="mcq-q"><span class="tag">11</span>Template <code>admin/partials/course-form.html</code> dirender bagaimana?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="Layout admin dipakai halaman admin/ yang bukan partial."><span class="letter">A</span>Dibungkus <code>layouts/admin.html</code></button>
-          <button type="button" class="option" data-correct="false" data-why="Layout base dipakai halaman public/."><span class="letter">B</span>Dibungkus <code>layouts/base.html</code></button>
-          <button type="button" class="option" data-correct="true" data-why="Semua yang berada di folder partials dirender apa adanya, tanpa layout. Itu yang membuatnya cocok untuk respons HTMX."><span class="letter">C</span>Dirender apa adanya, tanpa layout</button>
-          <button type="button" class="option" data-correct="false" data-why="Partial bukan layout; ia tidak membungkus halaman lain."><span class="letter">D</span>Sebagai layout untuk halaman lain</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-      <div class="mcq" data-question="q12">
-        <p class="mcq-q"><span class="tag">12</span>Mengapa integration test di <code>tests/integration</code> memakai repository asli, bukan fake?</p>
-        <div class="options">
-          <button type="button" class="option" data-correct="false" data-why="Integration test justru lebih lambat dan butuh PostgreSQL. Itu trade-off yang diterima untuk menguji SQL nyata."><span class="letter">A</span>Karena fake tidak bisa mengembalikan error</button>
-          <button type="button" class="option" data-correct="true" data-why="Yang diuji adalah SQL, constraint, transaksi, dan pemetaan error driver. Fake tidak bisa membuktikan semua itu."><span class="letter">B</span>Karena SQL dan constraint hanya terbukti dengan database sungguhan</button>
-          <button type="button" class="option" data-correct="false" data-why="Handler test sudah menguji status dan template tanpa database."><span class="letter">C</span>Karena handler tidak bisa diuji tanpa database</button>
-          <button type="button" class="option" data-correct="false" data-why="Unit test tetap berguna dan lebih cepat. Integration test melengkapi, bukan menggantikan."><span class="letter">D</span>Karena unit test tidak diperlukan lagi</button>
-        </div>
-        <p class="feedback" aria-live="polite"></p>
-      </div>
-
-    </div>
+    <div id="quiz" data-quiz-bank="all" data-quiz-count="12"></div>
 
     <h2>Bonus: lacak tanpa melihat</h2>
     <div class="exercise">
@@ -216,7 +83,8 @@
 
     <p class="muted">
       Skor tidak disimpan permanen. Kalau ingin mengulang besok, cukup muat ulang halaman dan
-      tekan “Ulangi kuis”. Mengulang setelah jeda lebih berguna daripada mengulang langsung.
+      tekan “Soal baru”. Mengulang setelah jeda lebih berguna daripada mengulang langsung, dan
+      soal yang berbeda memaksa kamu mengambil ulang dari ingatan, bukan menghafal urutan.
     </p>
 
     <div class="page-tools">
@@ -234,6 +102,7 @@
   <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
 </footer>
 
+<script src="assets/questions.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
