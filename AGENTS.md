@@ -54,6 +54,9 @@ Di `/home/andaru/Website-Go`:
 - Setiap halaman materi menampilkan 5 soal acak dari bank 20 soal; `kuis.html`
   menampilkan 12 soal acak dari gabungan semua bank. Jangan mengembalikan MCQ statis
   ke HTML halaman.
+- Opsi harus seimbang panjangnya dan paralel. Jangan menjadikan jawaban benar sebagai
+  opsi terpanjang: `tools/check-questions.js` menolak bila >35% soal melakukannya
+  atau rasio panjang benar/salah >1,25. Kata absolut pada pengecoh hanya peringatan.
 - Kunci progres: `01`–`09` dan `kuis` (localStorage `paham-go.done.v1`).
 - Jaga mobile: uji lebar 390px. `.layout` harus tetap `minmax(0, 1fr)` agar blok kode
   tidak melebarkan halaman.
@@ -62,6 +65,7 @@ Di `/home/andaru/Website-Go`:
 
 - `node --check assets/app.js`
 - `node --check assets/questions.js`
+- `node tools/check-questions.js`
 - Cek keseimbangan tag HTML dan tautan internal (bisa dengan `html.parser` Python).
 - Uji MCQ, Parsons, dan progres (jsdom atau browser).
 - Render desktop dan 390px bila mengubah CSS/layout.

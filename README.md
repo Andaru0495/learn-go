@@ -37,6 +37,7 @@ glosarium.html        istilah, notasi kode, dan OOP Go, sebagai kartu ulang-inga
 assets/questions.js   bank soal: 20 per halaman, 5 diacak setiap kali dibuka
 assets/style.css      seluruh tampilan
 assets/app.js         progres, render kuis acak, MCQ, dan latihan urutan
+tools/check-questions.js  pemeriksa struktur dan bias panjang opsi
 ```
 
 ## Dasar penyusunan
@@ -65,7 +66,11 @@ Pendekatan belajarnya mengikuti:
 4. Untuk soal, tambahkan ke bank halaman terkait di `assets/questions.js`
    (20 soal per halaman). Tiap soal memakai `Q(pertanyaan, jawabanBenar, alasan,
    daftarSalah)`; setiap pilihan wajib punya alasan, termasuk yang salah.
-5. Buka halaman di browser, pastikan 5 soal tampil acak, jawab soal, dan cek
+5. Jalankan `node tools/check-questions.js`. Skrip menolak bank dengan jawaban benar
+   terlalu sering menjadi opsi terpanjang (ambang 35%) atau rasio panjang benar/salah
+   >1,25, sehingga panjang teks tidak membocorkan jawaban. Kata absolut pada pengecoh
+   dan opsi yang jauh lebih pendek dilaporkan sebagai peringatan.
+6. Buka halaman di browser, pastikan 5 soal tampil acak, jawab soal, dan cek
    progres serta skor.
 
 ## Catatan

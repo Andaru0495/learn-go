@@ -68,29 +68,29 @@
       `RequestID → Recover → Logger → Secure → HTMX → CSRF`,
       `Urutan ini memastikan request punya ID, panic ditangkap, request dicatat, header keamanan dipasang, lalu HTMX dan CSRF ditangani.`,
       [
-        [`CSRF → Auth → Logger → Recover`, `CSRF bukan middleware pertama, dan daftar ini melewatkan beberapa lapisan.`],
-        [`Logger → CSRF → Auth → Recover`, `Recover justru dipasang lebih awal agar panic di middleware berikutnya tertangkap.`],
-        [`Auth → CSRF → RequestID → Secure`, `RequestID dipasang paling awal supaya semua log punya ID yang sama.`]
+        [`CSRF → Auth → Logger → Recover → RequestID`, `CSRF bukan middleware pertama, dan daftar ini melewatkan beberapa lapisan.`],
+        [`Logger → Recover → Secure → RequestID → CSRF`, `Recover justru dipasang lebih awal agar panic di middleware berikutnya tertangkap.`],
+        [`Auth → CSRF → RequestID → Secure → Logger`, `RequestID dipasang paling awal supaya semua log punya ID yang sama.`]
       ]
     ),
     Q(
       `Apa tugas <code>internal/router/router.go</code>?`,
-      `Menyusun rute dan memasang middleware, tanpa logika bisnis`,
+      `Menyusun rute dan middleware, tanpa logika bisnis`,
       `Router hanya merakit: grup rute, middleware, dan modul yang mendaftarkan rutenya sendiri.`,
       [
-        [`Menjalankan query yang dibutuhkan rute`, `Query ada di repository, bukan router.`],
-        [`Merender template halaman`, `Render dilakukan handler lewat mesin template.`],
-        [`Menyimpan konfigurasi database`, `Konfigurasi dibaca di cmd/server, bukan router.`]
+        [`Menjalankan query yang dibutuhkan setiap rute`, `Query ada di repository, bukan router.`],
+        [`Merender template dan mengirim halaman ke browser`, `Render dilakukan handler lewat mesin template.`],
+        [`Menyimpan konfigurasi database dan kredensial`, `Konfigurasi dibaca di cmd/server, bukan router.`]
       ]
     ),
     Q(
       `Di mana HTML respons sebenarnya dibentuk?`,
-      `Di mesin template, dipanggil handler`,
+      `Di mesin template, yang dipanggil handler`,
       `Handler memilih template dan data; engine di <code>internal/render</code> mengeksekusinya.`,
       [
-        [`Di service`, `Service tidak tahu template dan tidak boleh menghasilkan HTML.`],
-        [`Di repository`, `Repository hanya berurusan dengan data.`],
-        [`Di PostgreSQL`, `Database mengembalikan baris, bukan HTML.`]
+        [`Di service, saat aturan bisnis selesai`, `Service tidak tahu template dan tidak boleh menghasilkan HTML.`],
+        [`Di repository, saat baris database dipetakan`, `Repository hanya berurusan dengan data.`],
+        [`Di PostgreSQL, saat query mengembalikan baris`, `Database mengembalikan baris, bukan HTML.`]
       ]
     ),
     Q(
@@ -105,12 +105,12 @@
     ),
     Q(
       `Apa yang kembali ke browser setelah request selesai?`,
-      `HTML penuh atau fragment, hasil render template`,
+      `HTML penuh atau fragment hasil render`,
       `Backend ini menyajikan HTML. JSON hanya dipakai untuk hal khusus seperti health check dan webhook.`,
       [
-        [`Selalu JSON`, `Hanya rute tertentu yang mengembalikan JSON, misalnya health check.`],
-        [`Data mentah dari PostgreSQL`, `Baris database dipetakan dan dirender lebih dulu.`],
-        [`Kode Go hasil sqlc`, `Kode generated tidak dikirim ke browser.`]
+        [`Selalu JSON dari setiap rute aplikasi`, `Hanya rute tertentu yang mengembalikan JSON, misalnya health check.`],
+        [`Data mentah PostgreSQL tanpa dipetakan`, `Baris database dipetakan dan dirender lebih dulu.`],
+        [`Kode Go hasil sqlc yang siap dijalankan`, `Kode generated tidak dikirim ke browser.`]
       ]
     ),
     Q(
@@ -125,22 +125,22 @@
     ),
     Q(
       `Handler mengembalikan <code>error</code>. Siapa yang mengubahnya menjadi halaman atau fragment error?`,
-      `Error handler pusat di <code>internal/web</code>`,
+      `Error handler pusat di internal/web aplikasi`,
       `Satu tempat memilih bentuk respons, mencatat detail ke log, dan tidak membocorkan pesan internal.`,
       [
-        [`Service`, `Service hanya mengembalikan error domain.`],
-        [`Template`, `Template menampilkan data yang diberikan, bukan memilih jenis error.`],
-        [`Middleware CSRF`, `CSRF tidak menangani error bisnis.`]
+        [`Service, lewat error domain yang dikembalikan`, `Service hanya mengembalikan error domain.`],
+        [`Template, lewat pesan yang sudah disiapkan`, `Template menampilkan data yang diberikan, bukan memilih jenis error.`],
+        [`Middleware CSRF, lewat token yang tidak cocok`, `CSRF tidak menangani error bisnis.`]
       ]
     ),
     Q(
       `Selain memanggil query, apa tugas penting repository?`,
-      `Memetakan tipe baris dan error driver ke tipe serta error domain`,
+      `Memetakan tipe baris dan error driver ke tipe domain`,
       `Dengan begitu service dan handler tidak perlu mengimpor pgx atau mengenal SQLSTATE.`,
       [
-        [`Menentukan status HTTP`, `Status HTTP ditentukan handler.`],
-        [`Menyusun pesan validasi per field`, `Pesan validasi disusun service.`],
-        [`Memilih layout template`, `Layout dipilih mesin render berdasarkan path template.`]
+        [`Menentukan status HTTP dan memilih template respons akhir`, `Status HTTP ditentukan handler.`],
+        [`Menyusun pesan validasi dan error per field form`, `Pesan validasi disusun service.`],
+        [`Memilih layout halaman dan mengisi data flash`, `Layout dipilih mesin render berdasarkan path template.`]
       ]
     ),
     Q(
@@ -155,12 +155,12 @@
     ),
     Q(
       `Mengapa service tidak boleh merender template?`,
-      `Karena service tidak boleh bergantung pada bentuk respons HTTP`,
+      `Karena service tidak terikat bentuk respons HTTP`,
       `Service harus tetap bisa dipakai dari tes, CLI, atau pekerjaan lain tanpa template.`,
       [
         [`Karena template hanya bisa dipanggil handler`, `Secara teknis bisa, tetapi itu melanggar pemisahan lapisan.`],
         [`Karena render terlalu lambat untuk service`, `Kecepatan bukan alasan utamanya; ketergantungan lapisan yang jadi masalah.`],
-        [`Karena template butuh database`, `Template tidak mengakses database sama sekali.`]
+        [`Karena template membutuhkan akses database`, `Template tidak mengakses database sama sekali.`]
       ]
     ),
     Q(
@@ -199,18 +199,18 @@
       `Tes ini membuktikan SQL, constraint, dan transaksi dengan database sungguhan.`,
       [
         [`internal/<modul>/`, `Di sana ada unit dan handler test yang tidak butuh database.`],
-        [`queries/`, `Itu kumpulan SQL, bukan tes.`],
-        [`cmd/server/`, `Itu titik masuk aplikasi.`]
+        [`queries/*.sql`, `Itu kumpulan SQL, bukan tes.`],
+        [`cmd/server/main.go`, `Itu titik masuk aplikasi.`]
       ]
     ),
     Q(
       `Dalam analogi restoran, repository berperan sebagai apa?`,
-      `Gudang bahan`,
+      `Gudang bahan mentah restoran`,
       `Hanya gudang yang mengambil bahan mentah; pelayan dan koki tidak masuk ke rak gudang.`,
       [
-        [`Pelayan`, `Pelayan adalah handler: menerima pesanan dan membawa hasil.`],
-        [`Koki`, `Koki adalah service: tahu resep dan aturan.`],
-        [`Meja tamu`, `Meja adalah browser yang menerima hasil.`]
+        [`Pelayan yang menerima pesanan`, `Pelayan adalah handler: menerima pesanan dan membawa hasil.`],
+        [`Koki yang mengatur resep`, `Koki adalah service: tahu resep dan aturan.`],
+        [`Meja tamu yang menerima hasil`, `Meja adalah browser yang menerima hasil.`]
       ]
     )
   ];
@@ -231,19 +231,19 @@
       `Karena echo.HandlerFunc di v5 memakai pointer`,
       `Kalau kamu menulis nilai biasa, method tidak cocok dengan tipe handler yang didaftarkan Echo.`,
       [
-        [`Agar Context bisa disalin ke goroutine lain`, `Context tidak dirancang untuk disalin sembarangan; alasannya adalah kecocokan tipe.`],
+        [`Agar Context bisa disalin ke goroutine lain dengan aman`, `Context tidak dirancang untuk disalin sembarangan; alasannya adalah kecocokan tipe.`],
         [`Agar ukuran memori lebih kecil`, `Pointer bukan soal ukuran di sini, melainkan kontrak tipe.`],
         [`Agar Context bisa diubah menjadi JSON`, `Context bukan payload JSON.`]
       ]
     ),
     Q(
       `Apa isi field <code>svc</code> pada struct <code>Handler</code>?`,
-      `Pointer ke <code>Service</code> modul tersebut`,
+      `Pointer ke Service modul tersebut`,
       `Handler menyimpan dependensi yang dibutuhkannya, lalu memanggilnya lewat <code>h.svc</code>.`,
       [
-        [`Koneksi database langsung`, `Koneksi dipegang repository, bukan handler.`],
-        [`Daftar rute Echo`, `Rute didaftarkan di method Register, bukan disimpan di field svc.`],
-        [`Konfigurasi template`, `Template dipilih lewat nama dan dirender oleh engine.`]
+        [`Koneksi database langsung ke server`, `Koneksi dipegang repository, bukan handler.`],
+        [`Daftar rute Echo yang terdaftar`, `Rute didaftarkan di method Register, bukan disimpan di field svc.`],
+        [`Konfigurasi template dan layout`, `Template dipilih lewat nama dan dirender oleh engine.`]
       ]
     ),
     Q(
@@ -311,7 +311,7 @@
       `Agar tidak membocorkan username yang terdaftar`,
       `Pesan berbeda memungkinkan penyerang mempersempit tebakan ke akun yang benar-benar ada.`,
       [
-        [`Karena hash password tidak bisa dibandingkan`, `Hash tetap bisa dibandingkan; masalahnya informasi yang bocor.`],
+        [`Karena hash password tidak bisa dibandingkan langsung`, `Hash tetap bisa dibandingkan; masalahnya informasi yang bocor.`],
         [`Supaya login lebih cepat`, `Kecepatan bukan alasan; pesan seragam soal keamanan informasi.`],
         [`Karena template hanya punya satu slot error`, `Template bisa menampilkan pesan berbeda; keputusannya ada di handler dan service.`]
       ]
@@ -338,12 +338,12 @@
     ),
     Q(
       `Setelah <code>Delete</code> sukses, respons apa yang disebut materi?`,
-      `200 tanpa body + <code>HX-Trigger</code> berisi toast`,
+      `200 tanpa body + HX-Trigger berisi toast`,
       `HTMX menghapus baris di sisi klien, lalu menampilkan notifikasi dari header.`,
       [
-        [`303 ke halaman daftar`, `Materi menyebut respons tanpa body dan toast untuk aksi hapus.`],
-        [`200 berisi halaman penuh`, `Itu menukar baris dengan seluruh halaman.`],
-        [`204 tanpa header apa pun`, `Tanpa HX-Trigger, toast tidak muncul.`]
+        [`303 ke halaman daftar course`, `Materi menyebut respons tanpa body dan toast untuk aksi hapus.`],
+        [`200 dengan halaman penuh hasil render`, `Itu menukar baris dengan seluruh halaman.`],
+        [`204 tanpa body dan tanpa header tambahan`, `Tanpa HX-Trigger, toast tidak muncul.`]
       ]
     ),
     Q(
@@ -358,12 +358,12 @@
     ),
     Q(
       `Apa fungsi <code>web.AdminID(c)</code>?`,
-      `Mengambil ID dari URL dan memastikan bentuknya valid`,
+      `Mengambil ID dari URL lalu memvalidasinya`,
       `ID yang bukan angka atau tidak ada dipetakan ke 404 sebelum service dipanggil.`,
       [
-        [`Membuat ID baru untuk data`, `ID dibuat database, bukan helper ini.`],
-        [`Menyimpan ID ke cookie sesi`, `Sesi menyimpan username dan waktu kedaluwarsa.`],
-        [`Mengubah ID menjadi nama course`, `Itu tugas service dan repository.`]
+        [`Membuat ID baru untuk data yang disimpan`, `ID dibuat database, bukan helper ini.`],
+        [`Menyimpan ID ke dalam cookie sesi admin`, `Sesi menyimpan username dan waktu kedaluwarsa.`],
+        [`Mengubah ID menjadi nama course untuk URL`, `Itu tugas service dan repository.`]
       ]
     ),
     Q(
@@ -378,32 +378,32 @@
     ),
     Q(
       `Mengapa handler mudah diuji tanpa server sungguhan?`,
-      `Karena dependensinya bisa diganti: service palsu dan renderer perekam`,
+      `Karena service dan renderer bisa diganti tiruan`,
       `Tes memakai <code>httptest</code> dan renderer yang mencatat nama template serta data.`,
       [
-        [`Karena handler tidak memakai HTTP`, `Handler justru satu-satunya lapisan yang tahu HTTP.`],
-        [`Karena handler tidak pernah gagal`, `Handler tetap bisa gagal; yang mudah adalah mengisolasi dependensinya.`],
-        [`Karena handler tidak butuh data`, `Handler butuh data dari service, tetapi service bisa dipalsukan.`]
+        [`Karena handler tidak memakai HTTP sama sekali`, `Handler justru satu-satunya lapisan yang tahu HTTP.`],
+        [`Karena handler tidak pernah mengembalikan error`, `Handler tetap bisa gagal; yang mudah adalah mengisolasi dependensinya.`],
+        [`Karena handler tidak membutuhkan data service`, `Handler butuh data dari service, tetapi service bisa dipalsukan.`]
       ]
     ),
     Q(
       `Apa yang dihasilkan <code>web.FormFromValidation</code>?`,
-      `Form dengan <code>Errors</code> per field dari <code>ValidationError</code>`,
-      `Pesan muncul di bawah input yang salah, bukan sebagai satu pesan umum.` ,
+      `Form dengan Errors per field validasi`,
+      `Pesan muncul di bawah input yang salah, bukan sebagai satu pesan umum.`,
       [
-        [`Status HTTP untuk error`, `Status dipilih <code>web.StatusFromError</code>.`],
-        [`Halaman error penuh`, `FormFromValidation menyiapkan data form, bukan halaman error.`],
-        [`Query untuk membaca ulang data`, `Repository yang menjalankan query.`]
+        [`Status HTTP yang dipilih dari error`, `Status dipilih <code>web.StatusFromError</code>.`],
+        [`Halaman error penuh yang siap dirender`, `FormFromValidation menyiapkan data form, bukan halaman error.`],
+        [`Query untuk membaca ulang data form`, `Repository yang menjalankan query.`]
       ]
     ),
     Q(
       `Apa yang dilakukan <code>h.gagal</code> pada contoh <code>Create</code>?`,
-      `Merender fragment form dengan status dari error`,
+      `Merender fragment form dengan status error`,
       `Status diambil lewat <code>web.StatusFromError</code>, lalu form dirender sebagai fragment agar bisa ditukar HTMX.`,
       [
-        [`Mengulang pemanggilan service`, `Mengulang tidak menyelesaikan validasi.`],
-        [`Menulis pesan error ke log saja`, `Log bukan respons ke pengguna.`],
-        [`Mengarahkan browser ke halaman login`, `Itu perilaku middleware auth, bukan kegagalan validasi.`]
+        [`Mengulang pemanggilan service yang gagal`, `Mengulang tidak menyelesaikan validasi.`],
+        [`Menulis pesan error ke log aplikasi saja`, `Log bukan respons ke pengguna.`],
+        [`Mengarahkan browser ke halaman login admin`, `Itu perilaku middleware auth, bukan kegagalan validasi.`]
       ]
     ),
     Q(
@@ -411,9 +411,9 @@
       `Handler, dibantu middleware`,
       `Service, repository, dan template tetap bebas dari detail protokol HTTP.`,
       [
-        [`Service`, `Service mengembalikan error domain tanpa status.`],
-        [`Repository`, `Repository hanya mengenal driver dan tipe data.`],
-        [`Database`, `Database tidak tahu HTTP sama sekali.`]
+        [`Service, lewat error domain`, `Service mengembalikan error domain tanpa status.`],
+        [`Repository, lewat error driver`, `Repository hanya mengenal driver dan tipe data.`],
+        [`Database, lewat constraint tabel`, `Database tidak tahu HTTP sama sekali.`]
       ]
     )
   ];
@@ -424,9 +424,9 @@
       `context, errors, slices, strings, dan apperr`,
       `Tidak ada <code>echo</code> di daftar impor. Itu yang menjaga service tetap bebas HTTP.`,
       [
-        [`echo, net/http, dan template`, `Itu impor handler, bukan service.`],
-        [`pgx dan generated/db`, `Itu impor repository.`],
-        [`html/template dan io`, `Itu impor mesin render.`]
+        [`echo, net/http, html/template, dan io`, `Itu impor handler, bukan service.`],
+        [`pgx, pgxpool, generated/db, dan database`, `Itu impor repository.`],
+        [`html/template, io, dan internal/render`, `Itu impor mesin render.`]
       ]
     ),
     Q(
@@ -444,18 +444,18 @@
       `normalize → validate → simpan lewat repository`,
       `Normalisasi merapikan input, validasi menilai hasilnya, lalu data disimpan.`,
       [
-        [`validate → normalize → simpan`, `Validasi sebelum normalisasi bisa memberi error palsu.`],
-        [`simpan → validate → normalize`, `Menyimpan sebelum validasi melanggar aturan.`],
-        [`normalize → simpan → validate`, `Validasi harus lolos sebelum data disimpan.`]
+        [`validate → normalize → simpan lewat repository`, `Validasi sebelum normalisasi bisa memberi error palsu.`],
+        [`simpan → validate → normalize lewat repository`, `Menyimpan sebelum validasi melanggar aturan.`],
+        [`normalize → simpan → validate lewat repository`, `Validasi harus lolos sebelum data disimpan.`]
       ]
     ),
     Q(
       `Mengapa normalisasi dijalankan sebelum validasi?`,
-      `Agar validasi menilai nilai final yang benar-benar akan disimpan`,
+      `Agar validasi menilai nilai final yang disimpan`,
       `Contohnya spasi dipangkas lebih dulu, sehingga judul berisi spasi saja terdeteksi kosong.`,
       [
-        [`Agar validasi berjalan lebih cepat`, `Kecepatan bukan alasan utamanya; urutan ini soal kebenaran.`],
-        [`Agar pesan error lebih singkat`, `Pesan error tidak bergantung pada urutan ini.`],
+        [`Agar proses validasi berjalan lebih cepat`, `Kecepatan bukan alasan utamanya; urutan ini soal kebenaran.`],
+        [`Agar pesan error menjadi lebih singkat`, `Pesan error tidak bergantung pada urutan ini.`],
         [`Agar repository tidak perlu memangkas spasi`, `Repository tetap tidak memangkas; normalisasi adalah aturan service.`]
       ]
     ),
@@ -471,32 +471,32 @@
     ),
     Q(
       `Bagaimana <code>validate</code> menangani banyak kesalahan sekaligus?`,
-      `Mengumpulkan semuanya ke map, lalu mengembalikan satu ValidationError`,
+      `Mengumpulkan semua ke map lalu satu ValidationError`,
       `Pengguna melihat semua kesalahan form dalam satu kali kirim, bukan satu per satu.`,
       [
-        [`Berhenti pada kesalahan pertama`, `Itu justru membuat pengguna mengirim form berulang kali.`],
-        [`Mengembalikan satu error per field secara terpisah`, `Service mengembalikan satu ValidationError berisi map field.`],
-        [`Mencatat kesalahan ke log dan melanjutkan`, `Kesalahan validasi harus menghentikan penyimpanan.`]
+        [`Berhenti pada kesalahan pertama yang ditemukan`, `Itu justru membuat pengguna mengirim form berulang kali.`],
+        [`Mengembalikan satu error terpisah untuk setiap field`, `Service mengembalikan satu ValidationError berisi map field.`],
+        [`Mencatat setiap kesalahan ke log lalu melanjutkan`, `Kesalahan validasi harus menghentikan penyimpanan.`]
       ]
     ),
     Q(
       `Kunci map <code>Fields</code> harus cocok dengan apa?`,
-      `Atribut <code>name</code> pada field form`,
+      `Atribut name pada field form`,
       `Dengan begitu handler dan template bisa menempelkan pesan tepat di bawah input yang salah.`,
       [
-        [`Nama kolom database`, `Kolom database bisa berbeda dari nama field form.`],
-        [`Nama method repository`, `Itu tidak berhubungan dengan tampilan error.`],
-        [`Nama template`, `Template dipilih terpisah dari validasi.`]
+        [`Nama kolom pada tabel database`, `Kolom database bisa berbeda dari nama field form.`],
+        [`Nama method pada repository`, `Itu tidak berhubungan dengan tampilan error.`],
+        [`Nama template yang dirender`, `Template dipilih terpisah dari validasi.`]
       ]
     ),
     Q(
       `Apa fungsi <code>Unwrap()</code> pada <code>ValidationError</code>?`,
-      `Mengembalikan <code>ErrValidation</code> agar <code>errors.Is</code> bernilai benar`,
+      `Mengembalikan ErrValidation agar errors.Is benar`,
       `Tanpa Unwrap, ValidationError bukan variabel yang sama dengan ErrValidation.`,
       [
-        [`Mengubah error menjadi teks pesan`, `Itu tugas method <code>Error()</code>.`],
-        [`Menghapus detail field`, `Field tetap tersedia dan bisa diambil lewat <code>errors.As</code>.`],
-        [`Mencatat error ke log`, `Logging dilakukan handler error pusat.`]
+        [`Mengubah error menjadi teks pesan yang rapi`, `Itu tugas method <code>Error()</code>.`],
+        [`Menghapus detail field agar aman ditampilkan`, `Field tetap tersedia dan bisa diambil lewat <code>errors.As</code>.`],
+        [`Mencatat setiap error ke log aplikasi secara otomatis`, `Logging dilakukan handler error pusat.`]
       ]
     ),
     Q(
@@ -515,18 +515,18 @@
       `Service memutuskan aturan, tetapi membutuhkan data; repository yang menjalankan query.`,
       [
         [`Handler, sebelum memanggil service`, `Handler tidak tahu apakah ID prasyarat valid.`],
-        [`Repository, karena ia yang tahu SQL`, `Repository boleh memetakan error, tetapi tidak boleh memutuskan aturan.`],
+        [`Repository, karena ia yang paling tahu SQL`, `Repository boleh memetakan error, tetapi tidak boleh memutuskan aturan.`],
         [`Hanya foreign key di database`, `Foreign key menjaga integritas, tetapi tidak bisa memberi pesan per field.`]
       ]
     ),
     Q(
       `Jika pengecekan course prasyarat mengembalikan “tidak ditemukan”, apa yang terjadi?`,
-      `Pesan masuk ke <code>Fields["prerequisite_course_id"]</code>`,
+      `Pesan masuk ke Fields[prerequisite_course_id]`,
       `Itu kesalahan input yang bisa diperbaiki pengguna, jadi disajikan sebagai pesan field.`,
       [
-        [`Service mengembalikan 404`, `Service tidak tahu status HTTP.`],
-        [`Data tetap disimpan`, `Prasyarat yang tidak ada melanggar aturan.`],
-        [`Seluruh request dianggap error 500`, `Not found adalah kasus yang sudah diperkirakan.`]
+        [`Service mengembalikan status 404 ke browser`, `Service tidak tahu status HTTP.`],
+        [`Data tetap disimpan tanpa perubahan apa pun`, `Prasyarat yang tidak ada melanggar aturan.`],
+        [`Seluruh request dianggap error 500 oleh app`, `Not found adalah kasus yang sudah diperkirakan.`]
       ]
     ),
     Q(
@@ -541,42 +541,42 @@
     ),
     Q(
       `Mengapa semua error tidak boleh diubah menjadi pesan validasi?`,
-      `Karena masalah asli tersembunyi dan pengguna mendapat informasi menyesatkan`,
+      `Masalah asli tersembunyi dan pesan menyesatkan`,
       `Hanya error yang memang soal input yang layak menjadi pesan field.`,
       [
-        [`Karena pesan validasi terlalu panjang`, `Panjang pesan bukan masalah utamanya.`],
-        [`Karena database tidak mengizinkannya`, `Database tidak terlibat dalam keputusan ini.`],
-        [`Karena handler tidak bisa merender pesan`, `Handler bisa; yang salah adalah maknanya.`]
+        [`Pesan validasi menjadi terlalu panjang untuk form`, `Panjang pesan bukan masalah utamanya.`],
+        [`Database menolak pesan validasi yang dikirim`, `Database tidak terlibat dalam keputusan ini.`],
+        [`Handler tidak bisa merender pesan per field`, `Handler bisa; yang salah adalah maknanya.`]
       ]
     ),
     Q(
       `Bagaimana service diuji tanpa PostgreSQL?`,
-      `Dengan memasang fake repository yang berjalan di memori`,
+      `Dengan fake repository yang berjalan di memori`,
       `Tes mengganti interface Repository dengan struct palsu, sehingga cepat dan deterministik.`,
       [
         [`Dengan menjalankan service di dalam Docker`, `Itu tetap butuh container dan database.`],
-        [`Dengan mematikan validasi`, `Mematikan validasi justru menghilangkan yang ingin diuji.`],
-        [`Dengan menguji handler saja`, `Itu tidak membuktikan aturan bisnis di service.`]
+        [`Dengan mematikan seluruh validasi service`, `Mematikan validasi justru menghilangkan yang ingin diuji.`],
+        [`Dengan menguji handler saja tanpa service`, `Itu tidak membuktikan aturan bisnis di service.`]
       ]
     ),
     Q(
       `Apa yang dikembalikan service saat <code>Create</code> berhasil?`,
-      `Course hasil simpan dan <code>nil</code> untuk error`,
+      `Course hasil simpan dan nil untuk error`,
       `Repository mengembalikan data yang sudah dibuat, lalu service meneruskannya ke handler.`,
       [
-        [`Hanya <code>nil</code> error`, `Service juga mengembalikan data course.`],
-        [`Status HTTP 201`, `Service tidak mengenal status HTTP.`],
-        [`Template yang siap dirender`, `Render adalah tugas handler.`]
+        [`Hanya nil error tanpa data course`, `Service juga mengembalikan data course.`],
+        [`Status HTTP 201 tanpa body respons`, `Service tidak mengenal status HTTP.`],
+        [`Template yang siap dirender handler`, `Render adalah tugas handler.`]
       ]
     ),
     Q(
       `Apa yang dikembalikan service saat validasi gagal?`,
-      `<code>*apperr.ValidationError</code> berisi <code>Fields</code>`,
+      `*apperr.ValidationError berisi Fields`,
       `Handler mengubahnya menjadi error per field di form.`,
       [
-        [`Error string biasa`, `Pesan per field butuh struktur, bukan string.`],
-        [`<code>apperr.ErrNotFound</code>`, `Itu untuk data yang tidak ada, bukan input salah.`],
-        [`<code>nil</code> dan data kosong`, `Validasi gagal harus dilaporkan sebagai error.`]
+        [`Error string biasa berisi pesan pertama`, `Pesan per field butuh struktur, bukan string.`],
+        [`apperr.ErrNotFound tanpa detail field`, `Itu untuk data yang tidak ada, bukan input salah.`],
+        [`nil dan data kosong tanpa pesan error`, `Validasi gagal harus dilaporkan sebagai error.`]
       ]
     ),
     Q(
@@ -611,12 +611,12 @@
     ),
     Q(
       `Mengapa service tidak boleh tahu template?`,
-      `Agar aturan bisnis tidak terikat pada bentuk respons`,
+      `Agar aturan bisnis tidak terikat bentuk respons`,
       `Service yang bersih bisa dipakai dari tes, CLI, atau antarmuka lain tanpa membawa HTML.`,
       [
-        [`Karena template tidak bisa diuji`, `Template bisa diuji; masalahnya adalah ketergantungan lapisan.`],
-        [`Karena template butuh Echo`, `Mesin template justru tidak tahu Echo.`],
-        [`Karena service berjalan di database`, `Service berjalan di aplikasi, bukan di database.`]
+        [`Karena template tidak bisa diuji sama sekali oleh service`, `Template bisa diuji; masalahnya adalah ketergantungan lapisan.`],
+        [`Karena template membutuhkan paket Echo`, `Mesin template justru tidak tahu Echo.`],
+        [`Karena service berjalan di dalam database`, `Service berjalan di aplikasi, bukan di database.`]
       ]
     )
   ];
@@ -639,7 +639,7 @@
       [
         [`Query mengembalikan banyak baris`, `Itu <code>:many</code>.`],
         [`Query tidak mengembalikan baris`, `Itu <code>:exec</code>.`],
-        [`Query hanya boleh dijalankan sekali`, `Penanda ini soal bentuk hasil, bukan frekuensi.`]
+        [`Query hanya boleh dijalankan satu kali saja`, `Penanda ini soal bentuk hasil, bukan frekuensi.`]
       ]
     ),
     Q(
@@ -648,7 +648,7 @@
       `Hasilnya berupa slice yang dipindai baris demi baris.`,
       [
         [`Query mengembalikan satu baris`, `Itu <code>:one</code>.`],
-        [`Query tidak mengembalikan baris`, `Itu <code>:exec</code>.`],
+        [`Query sama sekali tidak mengembalikan baris`, `Itu <code>:exec</code>.`],
         [`Query mengembalikan JSON`, `sqlc menghasilkan tipe Go, bukan JSON.`]
       ]
     ),
@@ -664,12 +664,12 @@
     ),
     Q(
       `Bolehkah mengedit file di <code>generated/db/</code>?`,
-      `Tidak, file itu akan tertimpa saat generate berikutnya`,
+      `Tidak, file itu tertimpa saat generate berikutnya`,
       `Perubahan harus dilakukan di query atau migrasi, lalu di-generate ulang.`,
       [
-        [`Boleh, asal diberi komentar`, `Komentar tidak mencegah file tertimpa.`],
-        [`Boleh, kalau hanya mengubah nama fungsi`, `Nama dan tanda tangan berasal dari SQL, bukan diedit manual.`],
-        [`Boleh, selama tidak di-commit`, `File generated tetap bagian repo dan akan tertimpa.`]
+        [`Boleh, asal setiap perubahan diberi komentar`, `Komentar tidak mencegah file tertimpa.`],
+        [`Boleh, kalau hanya mengubah nama fungsi saja`, `Nama dan tanda tangan berasal dari SQL, bukan diedit manual.`],
+        [`Boleh, selama tidak di-commit ke repositori`, `File generated tetap bagian repo dan akan tertimpa.`]
       ]
     ),
     Q(
@@ -724,12 +724,12 @@
     ),
     Q(
       `Mengapa service memanggil <code>GetCourse</code> sebelum menghapus?`,
-      `Karena <code>:exec</code> tidak membedakan “tidak ada” dan “sukses”`,
+      `Karena :exec tidak membedakan tidak ada dan sukses`,
       `Pengecekan lebih dulu membuat service bisa mengembalikan ErrNotFound dengan benar.`,
       [
-        [`Agar query hapus lebih cepat`, `Pengecekan menambah satu query; tujuannya kebenaran, bukan kecepatan.`],
-        [`Agar foreign key tidak aktif`, `Foreign key tetap aktif; pengecekan hanya membedakan kasus.`],
-        [`Agar data di-cache`, `Repo tidak menyebut cache untuk alur ini.`]
+        [`Agar query hapus berjalan lebih cepat di database utama`, `Pengecekan menambah satu query; tujuannya kebenaran, bukan kecepatan.`],
+        [`Agar foreign key tidak aktif selama penghapusan`, `Foreign key tetap aktif; pengecekan hanya membedakan kasus.`],
+        [`Agar data course tersimpan di cache aplikasi`, `Repo tidak menyebut cache untuk alur ini.`]
       ]
     ),
     Q(
@@ -764,22 +764,22 @@
     ),
     Q(
       `Kapan <code>sqlc generate</code> dijalankan?`,
-      `Saat pengembangan, atau lewat docker compose sebelum aplikasi start`,
+      `Saat pengembangan, atau lewat docker compose`,
       `Hasilnya di-commit, jadi build tidak bergantung pada sqlc saat runtime.`,
       [
-        [`Setiap kali ada request masuk`, `Itu akan sangat lambat dan tidak perlu.`],
-        [`Saat aplikasi pertama kali di-deploy`, `Hasil generate sudah ada di repo.`],
-        [`Saat migrasi Goose gagal`, `sqlc dan Goose punya tugas berbeda.`]
+        [`Setiap kali ada request masuk ke aplikasi`, `Itu akan sangat lambat dan tidak perlu.`],
+        [`Saat aplikasi pertama kali di-deploy ke server`, `Hasil generate sudah ada di repo.`],
+        [`Saat migrasi Goose gagal dijalankan di database`, `sqlc dan Goose punya tugas berbeda.`]
       ]
     ),
     Q(
       `Apa yang harus di-commit bersama perubahan query?`,
-      `Hasil generate di <code>generated/db/</code>`,
+      `Hasil generate di folder generated/db`,
       `Supaya build dan CI memakai kode yang sinkron dengan query dan skema.`,
       [
-        [`Hanya file query`, `Tanpa hasil generate, build memakai kode lama.`],
-        [`Hanya file migrasi`, `Query tidak ikut berubah.`],
-        [`Database development`, `Isi database bukan bagian repo.`]
+        [`Hanya file query di queries/`, `Tanpa hasil generate, build memakai kode lama.`],
+        [`Hanya file migrasi di migrations/`, `Query tidak ikut berubah.`],
+        [`Isi database development yang dipakai`, `Isi database bukan bagian repo.`]
       ]
     ),
     Q(
@@ -794,12 +794,12 @@
     ),
     Q(
       `Apa isi interface <code>Repository</code> pada modul course?`,
-      `Method domain seperti <code>CreateCourse</code>, <code>ListCourses</code>, <code>GetCourse</code>`,
+      `Method domain seperti CreateCourse dan ListCourses`,
       `Service hanya melihat perilaku yang dibutuhkannya, bukan implementasi SQL.`,
       [
-        [`Method SQL mentah seperti <code>QueryRow</code>`, `Itu detail driver yang tidak boleh bocor ke service.`],
-        [`Status HTTP dan header`, `Itu urusan handler.`],
-        [`Nama template dan layout`, `Itu urusan mesin render.`]
+        [`Method SQL mentah seperti QueryRow dan Exec`, `Itu detail driver yang tidak boleh bocor ke service.`],
+        [`Status HTTP, header, dan body respons`, `Itu urusan handler.`],
+        [`Nama template, layout, dan data halaman`, `Itu urusan mesin render.`]
       ]
     ),
     Q(
@@ -814,12 +814,12 @@
     ),
     Q(
       `Apa yang diatur <code>sqlc.yaml</code>?`,
-      `Engine, folder query dan skema, package, serta folder output`,
+      `Engine, folder query dan skema, package, output`,
       `Konfigurasi ini menghubungkan sumber SQL dengan hasil generate.`,
       [
-        [`Daftar rute HTTP`, `Rute diatur di router.`],
-        [`Kredensial database`, `Itu berasal dari environment, bukan sqlc.yaml.`],
-        [`Aturan bisnis service`, `Aturan bisnis ada di kode service.`]
+        [`Daftar rute HTTP dan middleware aplikasi`, `Rute diatur di router.`],
+        [`Kredensial database dan secret produksi`, `Itu berasal dari environment, bukan sqlc.yaml.`],
+        [`Aturan bisnis service dan validasi form`, `Aturan bisnis ada di kode service.`]
       ]
     )
   ];
@@ -827,12 +827,12 @@
   banks["05"] = [
     Q(
       `Mengapa nama file migrasi memakai timestamp, bukan nomor urut?`,
-      `Agar dua orang yang membuat migrasi di hari yang sama tidak bentrok`,
+      `Agar dua orang di hari yang sama tidak bentrok`,
       `Goose menjalankan file sesuai urutan nama, dan timestamp memberi ruang tanpa perlu membagi nomor.`,
       [
-        [`Agar file lebih kecil`, `Panjang nama tidak mengurangi ukuran isi.`],
+        [`Agar ukuran setiap file migrasi lebih kecil`, `Panjang nama tidak mengurangi ukuran isi.`],
         [`Agar PostgreSQL mengenali file migrasi`, `PostgreSQL tidak membaca file; Goose yang menjalankannya.`],
-        [`Agar migrasi bisa diedit setelah ter-merge`, `Justru migrasi yang sudah ter-merge tidak boleh diedit.`]
+        [`Agar migrasi lama boleh diedit setelah di-merge`, `Justru migrasi yang sudah ter-merge tidak boleh diedit.`]
       ]
     ),
     Q(
@@ -857,12 +857,12 @@
     ),
     Q(
       `Mengapa database masih memerlukan constraint walau service sudah memvalidasi?`,
-      `Karena ada jalur tulis lain dan dua request bisa lolos bersamaan`,
+      `Karena ada jalur tulis lain dan dua request bersamaan`,
       `Seed, CLI, perbaikan manual, atau race condition tetap bisa memasukkan data buruk.`,
       [
         [`Karena validasi service tidak pernah dijalankan`, `Validasi tetap dijalankan; constraint adalah lapisan tambahan.`],
-        [`Karena constraint lebih ramah pengguna`, `Pesan constraint justru tidak dirancang untuk pengguna.`],
-        [`Karena service tidak boleh menyentuh data`, `Service justru memutuskan aturan sebelum data disimpan.`]
+        [`Karena constraint jauh lebih ramah pengguna`, `Pesan constraint justru tidak dirancang untuk pengguna.`],
+        [`Karena service tidak boleh menyentuh data secara langsung`, `Service justru memutuskan aturan sebelum data disimpan.`]
       ]
     ),
     Q(
@@ -907,22 +907,22 @@
     ),
     Q(
       `Bagaimana constraint menjaga hubungan <code>type</code> dan <code>exam_body</code>?`,
-      `exam_prep wajib punya exam_body goethe/telc; regular harus NULL`,
+      `exam_prep wajib goethe/telc; regular harus NULL`,
       `Satu CHECK gabungan memastikan kedua tipe tidak bisa saling bertukar aturan.`,
       [
-        [`Semua tipe wajib punya exam_body`, `Regular justru harus kosong.`],
-        [`Semua tipe boleh punya exam_body`, `Itu akan melanggar aturan bisnis.`],
-        [`exam_body hanya dicek panjangnya`, `Nilainya dibatasi goethe atau telc.`]
+        [`Semua tipe wajib punya exam_body yang valid`, `Regular justru harus kosong.`],
+        [`Semua tipe boleh punya exam_body apa saja`, `Itu akan melanggar aturan bisnis.`],
+        [`exam_body hanya dicek panjang teksnya saja`, `Nilainya dibatasi goethe atau telc.`]
       ]
     ),
     Q(
       `Apa fungsi <code>REFERENCES courses (id)</code> pada <code>prerequisite_course_id</code>?`,
-      `Memastikan prasyarat menunjuk course yang ada dan menolak hapus course yang masih dirujuk`,
+      `Menjaga prasyarat valid dan menolak hapus yang dirujuk`,
       `Inilah yang memunculkan SQLSTATE 23503 saat penghapusan melanggar relasi.`,
       [
-        [`Membuat kolom otomatis terisi`, `Kolom tetap harus diisi aplikasi; REFERENCES hanya menjaga validitas.`],
-        [`Mengurutkan course berdasarkan ID`, `Urutan bukan urusan foreign key.`],
-        [`Menghapus prasyarat saat course dihapus`, `Referensi default menolak penghapusan, bukan ikut menghapus.`]
+        [`Membuat kolom prasyarat terisi otomatis oleh database utama`, `Kolom tetap harus diisi aplikasi; REFERENCES hanya menjaga validitas.`],
+        [`Mengurutkan course berdasarkan ID prasyaratnya`, `Urutan bukan urusan foreign key.`],
+        [`Menghapus baris prasyarat saat course dihapus`, `Referensi default menolak penghapusan, bukan ikut menghapus.`]
       ]
     ),
     Q(
@@ -947,22 +947,22 @@
     ),
     Q(
       `Mengapa uang disimpan sebagai <code>BIGINT</code>?`,
-      `Agar rupiah utuh tersimpan tanpa pembulatan floating point`,
+      `Agar rupiah utuh tanpa pembulatan floating point`,
       `Nilai uang tidak boleh terkena galat pembulatan bilangan pecahan.`,
       [
-        [`Agar bisa diurutkan sebagai teks`, `BIGINT diurutkan sebagai angka, bukan teks.`],
-        [`Agar bisa menyimpan desimal`, `BIGINT justru bilangan bulat.`],
-        [`Agar kompatibel dengan JSON`, `Banyak tipe kompatibel dengan JSON; alasan utamanya presisi.`]
+        [`Agar nilai uang bisa diurutkan sebagai teks`, `BIGINT diurutkan sebagai angka, bukan teks.`],
+        [`Agar nilai uang bisa menyimpan angka desimal`, `BIGINT justru bilangan bulat.`],
+        [`Agar nilai uang tetap kompatibel dengan format JSON`, `Banyak tipe kompatibel dengan JSON; alasan utamanya presisi.`]
       ]
     ),
     Q(
       `Langkah apa yang dilakukan <code>database.WithTx</code>?`,
-      `Begin, pasang defer Rollback, jalankan callback, lalu Commit`,
+      `Begin, defer Rollback, jalankan callback, lalu Commit`,
       `Rollback yang dipasang lebih dulu menjamin pembatalan bila callback gagal di tengah jalan.`,
       [
-        [`Commit lebih dulu, lalu jalankan callback`, `Itu akan menyimpan perubahan sebelum pekerjaan selesai.`],
-        [`Rollback lebih dulu, lalu Begin`, `Rollback butuh transaksi yang sudah dimulai.`],
-        [`Hanya menjalankan callback tanpa transaksi`, `Itu menghilangkan jaminan semua-atau-tidak-sama-sekali.`]
+        [`Commit lebih dulu, baru jalankan callback fungsi`, `Itu akan menyimpan perubahan sebelum pekerjaan selesai.`],
+        [`Rollback lebih dulu, baru Begin transaksi database`, `Rollback butuh transaksi yang sudah dimulai.`],
+        [`Hanya menjalankan callback tanpa transaksi apa pun`, `Itu menghilangkan jaminan semua-atau-tidak-sama-sekali.`]
       ]
     ),
     Q(
@@ -970,9 +970,9 @@
       `Rollback berjalan tetapi tidak berefek (no-op)`,
       `Data yang sudah di-commit tidak dibatalkan oleh rollback berikutnya.`,
       [
-        [`Data yang di-commit dibatalkan`, `Itu tidak benar; rollback setelah commit tidak membatalkan apa pun.`],
-        [`Commit dijalankan dua kali`, `defer hanya menyiapkan rollback, bukan commit kedua.`],
-        [`Pool koneksi ditutup`, `Pool dimiliki aplikasi dan ditutup di main.`]
+        [`Data yang sudah di-commit ikut dibatalkan`, `Itu tidak benar; rollback setelah commit tidak membatalkan apa pun.`],
+        [`Commit dijalankan dua kali oleh defer tersebut`, `defer hanya menyiapkan rollback, bukan commit kedua.`],
+        [`Pool koneksi database ditutup setelah rollback`, `Pool dimiliki aplikasi dan ditutup di main.`]
       ]
     ),
     Q(
@@ -997,22 +997,22 @@
     ),
     Q(
       `Urutan menambah tabel yang benar adalah?`,
-      `Migrasi → query → generate sqlc → repository → service dan handler`,
+      `Migrasi → query → generate → repository → service → handler`,
       `Database dan query disiapkan lebih dulu, baru kode aplikasi memakainya.`,
       [
-        [`Handler → service → migrasi → query`, `Itu melompat ke lapisan atas sebelum data siap.`],
-        [`Query → handler → migrasi → generate`, `Migrasi harus ada sebelum query divalidasi sqlc.`],
-        [`Generate → migrasi → query → repository`, `Generate butuh query dan migrasi lebih dulu.`]
+        [`Handler → service → migrasi → query → generate → repository`, `Itu melompat ke lapisan atas sebelum data siap.`],
+        [`Query → handler → migrasi → generate → service → repository`, `Migrasi harus ada sebelum query divalidasi sqlc.`],
+        [`Generate → migrasi → query → repository → handler → service`, `Generate butuh query dan migrasi lebih dulu.`]
       ]
     ),
     Q(
       `Mengapa <code>IF NOT EXISTS</code> bukan pengganti desain migrasi yang benar?`,
-      `Karena ia menyembunyikan keadaan skema yang tidak sesuai, bukan memperbaikinya`,
+      `Menyembunyikan skema yang tidak sesuai, bukan memperbaiki`,
       `Migrasi harus menjelaskan perubahan yang disengaja, bukan menutupi selisih diam-diam.`,
       [
-        [`Karena PostgreSQL tidak mendukungnya`, `PostgreSQL mendukung IF NOT EXISTS untuk beberapa objek.`],
-        [`Karena Goose melarangnya`, `Larangan ini keputusan desain repo, bukan aturan Goose.`],
-        [`Karena membuat migrasi lebih lambat`, `Kecepatan bukan alasan utamanya.`]
+        [`Karena PostgreSQL tidak mendukung sintaks itu sama sekali`, `PostgreSQL mendukung IF NOT EXISTS untuk beberapa objek.`],
+        [`Karena Goose melarangnya di semua file migrasi`, `Larangan ini keputusan desain repo, bukan aturan Goose.`],
+        [`Karena membuat proses migrasi berjalan lebih lambat`, `Kecepatan bukan alasan utamanya.`]
       ]
     ),
     Q(
@@ -1030,22 +1030,22 @@
   banks["06"] = [
     Q(
       `Apa bentuk token sesi admin?`,
-      `<code>payload.signature</code>, keduanya base64url`,
+      `payload.signature, keduanya base64url`,
       `Payload dan tanda tangan dipisahkan titik, lalu masing-masing di-encode base64url.`,
       [
-        [`JSON polos tanpa tanda tangan`, `Payload selalu disertai tanda tangan HMAC.`],
-        [`Nilai terenkripsi AES`, `Repo memakai HMAC, bukan enkripsi payload.`],
-        [`Hanya hash password`, `Sesi tidak menyimpan atau mengirim hash password.`]
+        [`JSON polos tanpa tanda tangan HMAC`, `Payload selalu disertai tanda tangan HMAC.`],
+        [`Nilai terenkripsi penuh dengan AES`, `Repo memakai HMAC, bukan enkripsi payload.`],
+        [`Hanya hash password admin saja`, `Sesi tidak menyimpan atau mengirim hash password.`]
       ]
     ),
     Q(
       `Apa isi payload sesi?`,
-      `JSON dengan <code>sub</code> (username) dan <code>exp</code> (kedaluwarsa)`,
+      `JSON dengan sub (username) dan exp (kedaluwarsa)`,
       `Dua field itu cukup untuk mengenali admin dan membatasi umur sesi.`,
       [
-        [`Nama, alamat, dan nomor telepon`, `Payload sesi sengaja minimal.`],
-        [`Hash password`, `Hash password tidak boleh ada di cookie.`],
-        [`Daftar semua rute yang boleh diakses`, `Akses admin ditentukan middleware, bukan isi cookie.`]
+        [`Nama, alamat, dan nomor telepon pengguna`, `Payload sesi sengaja minimal.`],
+        [`Hash password akun admin yang login`, `Hash password tidak boleh ada di cookie.`],
+        [`Daftar semua rute yang boleh diakses admin`, `Akses admin ditentukan middleware, bukan isi cookie.`]
       ]
     ),
     Q(
@@ -1053,9 +1053,9 @@
       `Keutuhan payload, bukan kerahasiaannya`,
       `Isi tetap bisa dibaca; yang dicegah adalah perubahan tanpa diketahui.`,
       [
-        [`Kerahasiaan payload`, `Payload hanya di-encode, bukan dienkripsi.`],
-        [`Kecepatan verifikasi`, `HMAC soal keutuhan, bukan performa.`],
-        [`Masa berlaku sesi`, `Kedaluwarsa diperiksa dari field <code>exp</code>.`]
+        [`Kerahasiaan payload dari pembacaan`, `Payload hanya di-encode, bukan dienkripsi.`],
+        [`Kecepatan verifikasi setiap tanda tangan`, `HMAC soal keutuhan, bukan performa.`],
+        [`Masa berlaku sesi setelah admin login`, `Kedaluwarsa diperiksa dari field <code>exp</code>.`]
       ]
     ),
     Q(
@@ -1074,18 +1074,18 @@
       `Server menghitung ulang HMAC atas payload baru dan menolaknya.`,
       [
         [`Bisa, karena payload tidak dienkripsi`, `Bisa dibaca bukan berarti bisa diubah tanpa terdeteksi.`],
-        [`Bisa, kalau memakai base64url`, `Mengubah encoding tidak memalsukan tanda tangan.`],
-        [`Bisa, kalau cookie dikirim ulang`, `Pengiriman ulang tidak mengubah hasil verifikasi.`]
+        [`Bisa, kalau memakai encoding base64url`, `Mengubah encoding tidak memalsukan tanda tangan.`],
+        [`Bisa, kalau cookie dikirim ulang ke server`, `Pengiriman ulang tidak mengubah hasil verifikasi.`]
       ]
     ),
     Q(
       `Mengapa verifikasi memakai <code>hmac.Equal</code>, bukan <code>==</code>?`,
-      `Agar waktu perbandingan tidak membocorkan posisi perbedaan`,
+      `Agar waktu perbandingan tidak membocorkan posisi`,
       `Perbandingan biasa bisa berhenti lebih awal pada byte yang berbeda.`,
       [
-        [`Agar login lebih cepat`, `Perbandingan constant-time justru tidak lebih cepat.`],
-        [`Agar panjang tanda tangan bisa berbeda`, `Panjang tanda tangan selalu sama.`],
-        [`Agar base64 tidak perlu didekode`, `Byte tanda tangan tetap dibandingkan setelah decode.`]
+        [`Agar proses login terasa lebih cepat bagi admin mana pun`, `Perbandingan constant-time justru tidak lebih cepat.`],
+        [`Agar panjang tanda tangan boleh berbeda-beda`, `Panjang tanda tangan selalu sama.`],
+        [`Agar teks base64 tidak perlu didekode lagi`, `Byte tanda tangan tetap dibandingkan setelah decode.`]
       ]
     ),
     Q(
@@ -1100,12 +1100,12 @@
     ),
     Q(
       `Apa fungsi <code>SameSite=Lax</code>?`,
-      `Membatasi cookie ikut pada navigasi lintas situs yang berbahaya`,
+      `Membatasi cookie pada navigasi lintas situs berbahaya`,
       `Cookie tetap bisa dipakai pada navigasi wajar, tetapi tidak sesuka hati dari situs lain.`,
       [
-        [`Mengenkripsi cookie`, `SameSite bukan enkripsi.`],
-        [`Menghapus cookie saat browser ditutup`, `Itu perilaku cookie sesi, bukan SameSite.`],
-        [`Mewajibkan HTTPS`, `Itu tugas atribut Secure.`]
+        [`Mengenkripsi isi cookie sesi admin di browser`, `SameSite bukan enkripsi.`],
+        [`Menghapus cookie sesi saat browser ditutup`, `Itu perilaku cookie sesi, bukan SameSite.`],
+        [`Mewajibkan cookie hanya dikirim lewat HTTPS`, `Itu tugas atribut Secure.`]
       ]
     ),
     Q(
@@ -1130,32 +1130,32 @@
     ),
     Q(
       `Di mana middleware auth dipasang?`,
-      `Pada grup rute <code>/admin</code>, kecuali halaman login`,
+      `Pada grup rute /admin, kecuali halaman login`,
       `Satu pintu melindungi semua halaman admin tanpa mengulang pengecekan di tiap handler.`,
       [
-        [`Pada setiap handler satu per satu`, `Itu mudah terlewat dan berulang.`],
-        [`Di dalam service`, `Service tidak boleh tahu HTTP.`],
-        [`Di template`, `Template tidak memutuskan autentikasi.`]
+        [`Pada setiap handler satu per satu secara manual`, `Itu mudah terlewat dan berulang.`],
+        [`Di dalam service saat memvalidasi input`, `Service tidak boleh tahu HTTP.`],
+        [`Di template saat merender halaman`, `Template tidak memutuskan autentikasi.`]
       ]
     ),
     Q(
       `Mengapa middleware memakai interface <code>SessionVerifier</code>?`,
-      `Agar paket <code>web</code> tidak perlu mengimpor modul auth`,
+      `Agar paket web tidak mengimpor modul auth`,
       `Middleware hanya butuh perilaku verifikasi, bukan implementasi auth secara utuh.`,
       [
-        [`Agar verifikasi lebih cepat`, `Kecepatan bukan alasan utama; ini soal ketergantungan paket.`],
-        [`Agar cookie bisa dihapus`, `Penghapusan cookie bukan urusan interface ini.`],
-        [`Agar CSRF tidak diperlukan`, `CSRF tetap dipasang terpisah.`]
+        [`Agar verifikasi sesi berjalan lebih cepat`, `Kecepatan bukan alasan utama; ini soal ketergantungan paket.`],
+        [`Agar cookie sesi bisa dihapus kapan saja`, `Penghapusan cookie bukan urusan interface ini.`],
+        [`Agar middleware CSRF tidak diperlukan lagi`, `CSRF tetap dipasang terpisah.`]
       ]
     ),
     Q(
       `Sesi tidak valid pada request HTMX. Respons yang benar?`,
-      `401 + <code>HX-Redirect: /admin/login</code>`,
+      `401 + HX-Redirect: /admin/login`,
       `HTMX memindahkan seluruh browser ke login, bukan menukar target dengan halaman yang salah.`,
       [
-        [`303 ke halaman login`, `HTMX akan mengikuti redirect dan menukar target, bukan memindahkan browser.`],
-        [`200 berisi form login`, `Form login akan masuk ke target yang salah.`],
-        [`403 tanpa header`, `403 untuk CSRF atau akses terlarang.`]
+        [`303 ke halaman login admin`, `HTMX akan mengikuti redirect dan menukar target, bukan memindahkan browser.`],
+        [`200 berisi form login di target`, `Form login akan masuk ke target yang salah.`],
+        [`403 tanpa header tambahan`, `403 untuk CSRF atau akses terlarang.`]
       ]
     ),
     Q(
@@ -1170,52 +1170,52 @@
     ),
     Q(
       `Token CSRF dikirim lewat apa?`,
-      `Header <code>X-CSRF-Token</code> untuk HTMX, atau field <code>_csrf</code> untuk form biasa`,
+      `Header X-CSRF-Token atau field _csrf`,
       `Dua jalur itu memastikan form tetap aman dengan atau tanpa JavaScript.`,
       [
-        [`Query string pada URL`, `Token di URL mudah bocor lewat log dan referer.`],
-        [`Cookie saja tanpa header`, `Cookie otomatis ikut lintas situs, jadi tidak cukup.`],
-        [`Header <code>Authorization</code>`, `Itu untuk kredensial lain, bukan token CSRF.`]
+        [`Query string pada URL setiap request`, `Token di URL mudah bocor lewat log dan referer.`],
+        [`Cookie saja tanpa header atau field`, `Cookie otomatis ikut lintas situs, jadi tidak cukup.`],
+        [`Header Authorization berisi token akses`, `Itu untuk kredensial lain, bukan token CSRF.`]
       ]
     ),
     Q(
       `Mengapa webhook dikecualikan dari CSRF?`,
-      `Karena pemanggilnya bukan browser dan memverifikasi lewat tanda tangan sendiri`,
+      `Pemanggilnya bukan browser dan memverifikasi tanda tangan`,
       `CSRF melindungi request yang membawa cookie browser; webhook tidak memakai jalur itu.`,
       [
-        [`Karena webhook tidak mengubah data`, `Webhook justru sering mengubah data.`],
-        [`Karena webhook tidak punya cookie`, `Alasan utamanya bukan ketiadaan cookie, tetapi model verifikasinya.`],
-        [`Karena webhook selalu dari localhost`, `Pemanggilnya layanan eksternal.`]
+        [`Karena webhook tidak pernah mengubah data apa pun`, `Webhook justru sering mengubah data.`],
+        [`Karena webhook tidak membawa cookie dari browser`, `Alasan utamanya bukan ketiadaan cookie, tetapi model verifikasinya.`],
+        [`Karena webhook selalu berasal dari localhost server`, `Pemanggilnya layanan eksternal.`]
       ]
     ),
     Q(
       `Apa konsekuensi tidak adanya tabel sesi?`,
-      `Sesi tidak bisa dicabut paksa sebelum kedaluwarsa`,
+      `Sesi tidak bisa dicabut sebelum kedaluwarsa`,
       `Token yang sudah dicuri tetap sah sampai <code>ExpiresAt</code>.`,
       [
-        [`Sesi tidak bisa diverifikasi`, `Verifikasi tetap dilakukan lewat tanda tangan.`],
-        [`Cookie tidak bisa dikirim`, `Cookie tetap dikirim dan dibaca.`],
-        [`Admin tidak bisa logout`, `Logout menghapus cookie di browser, tetapi tidak mencabut token di server.`]
+        [`Sesi tidak bisa diverifikasi saat request masuk`, `Verifikasi tetap dilakukan lewat tanda tangan.`],
+        [`Cookie tidak bisa dikirim oleh browser`, `Cookie tetap dikirim dan dibaca.`],
+        [`Admin tidak bisa logout dari aplikasi`, `Logout menghapus cookie di browser, tetapi tidak mencabut token di server.`]
       ]
     ),
     Q(
       `Apa yang terjadi saat admin logout?`,
-      `Cookie dihapus di browser; token yang sudah dicuri tetap sah sampai kedaluwarsa`,
+      `Cookie dihapus; token curian tetap sah sampai kedaluwarsa`,
       `Tanpa penyimpanan sesi di server, tidak ada daftar token yang bisa dicabut.`,
       [
-        [`Semua token di server langsung dicabut`, `Tidak ada tabel sesi untuk mencabutnya.`],
-        [`Sesi di database dihapus`, `Sesi tidak disimpan di database.`],
-        [`SESSION_SECRET diubah`, `Mengubah secret akan membatalkan semua sesi, bukan hanya satu.`]
+        [`Semua token yang aktif di server langsung dicabut`, `Tidak ada tabel sesi untuk mencabutnya.`],
+        [`Sesi yang tersimpan di tabel database ikut dihapus`, `Sesi tidak disimpan di database.`],
+        [`SESSION_SECRET diganti sehingga semua sesi batal`, `Mengubah secret akan membatalkan semua sesi, bukan hanya satu.`]
       ]
     ),
     Q(
       `Apa yang terjadi bila tanda tangan tidak cocok?`,
-      `Verifikasi mengembalikan <code>ErrSessionInvalid</code>`,
+      `Verifikasi mengembalikan ErrSessionInvalid`,
       `Middleware menganggap sesi tidak ada dan mengarahkan pengguna ke login.`,
       [
-        [`Server tetap menerima payload`, `Justru payload yang berubah ditolak.`],
-        [`Server membuat tanda tangan baru`, `Server tidak menerbitkan tanda tangan untuk payload yang tidak dipercaya.`],
-        [`Cookie dienkripsi ulang`, `Tidak ada enkripsi payload dalam alur ini.`]
+        [`Server tetap menerima payload yang diubah`, `Justru payload yang berubah ditolak.`],
+        [`Server membuat tanda tangan baru untuk payload`, `Server tidak menerbitkan tanda tangan untuk payload yang tidak dipercaya.`],
+        [`Cookie dienkripsi ulang oleh server`, `Tidak ada enkripsi payload dalam alur ini.`]
       ]
     ),
     Q(
@@ -1283,12 +1283,12 @@
     ),
     Q(
       `Apa yang membedakan halaman penuh dan fragment?`,
-      `Header <code>HX-Request</code> pada request`,
+      `Header HX-Request pada request`,
       `Handler memilih bentuk respons berdasarkan header itu.`,
       [
-        [`Panjang URL`, `URL tidak menentukan bentuk respons.`],
-        [`Metode HTTP saja`, `Fragment bisa dipakai pada GET maupun POST.`],
-        [`Nama template saja`, `Handler tetap perlu tahu apakah request datang dari HTMX.`]
+        [`Panjang URL yang diminta browser`, `URL tidak menentukan bentuk respons.`],
+        [`Metode HTTP yang dipakai request`, `Fragment bisa dipakai pada GET maupun POST.`],
+        [`Nama template yang dipilih handler`, `Handler tetap perlu tahu apakah request datang dari HTMX.`]
       ]
     ),
     Q(
@@ -1313,12 +1313,12 @@
     ),
     Q(
       `Mengapa HTMX menukar respons 422 di repo ini?`,
-      `Karena <code>htmx-config</code> mengatur <code>responseHandling</code> agar 422 ditukar`,
+      `Karena htmx-config mengatur responseHandling`,
       `Bawaan HTMX tidak menukar 4xx; konfigurasi repo membuat fragment validasi tetap masuk ke target.`,
       [
         [`Karena semua respons 4xx selalu ditukar HTMX`, `Bawaannya justru tidak ditukar; repo mengubahnya.`],
         [`Karena handler mengubah 422 menjadi 200`, `Handler tetap mengirim 422; konfigurasi klien yang menukarnya.`],
-        [`Karena browser otomatis menukar form`, `Browser tidak tahu atribut HTMX.`]
+        [`Karena browser otomatis menukar form HTML`, `Browser tidak tahu atribut HTMX.`]
       ]
     ),
     Q(
@@ -1373,32 +1373,32 @@
     ),
     Q(
       `Header apa yang dipakai <code>ErrorToFlash</code> agar pesan masuk ke <code>#flash</code>?`,
-      `<code>HX-Retarget</code> dan <code>HX-Reswap</code>`,
+      `HX-Retarget dan HX-Reswap`,
       `Keduanya mengarahkan pertukaran ke elemen flash, bukan ke baris atau form yang memicu aksi.`,
       [
-        [`<code>HX-Redirect</code>`, `Itu memindahkan browser, bukan menukar target.`],
-        [`<code>HX-Trigger</code>`, `Itu untuk event/toast, bukan target pertukaran.`],
-        [`<code>Vary</code>`, `Vary mengatur cache.`]
+        [`HX-Redirect dan Location`, `Itu memindahkan browser, bukan menukar target.`],
+        [`HX-Trigger dan HX-Request`, `Itu untuk event/toast, bukan target pertukaran.`],
+        [`Vary dan Cache-Control`, `Vary mengatur cache.`]
       ]
     ),
     Q(
       `Mengapa <code>failedFragment</code> memakai teks statis?`,
-      `Agar data pengguna tidak dirangkai mentah ke HTML dan menjadi celah XSS`,
+      `Agar data pengguna tidak dirangkai mentah ke HTML`,
       `Fragment dibentuk sebagai string HTML, jadi data dinamis harus tetap di-escape template.`,
       [
-        [`Agar respons lebih kecil`, `Ukuran bukan alasan utamanya.`],
-        [`Agar pesan bisa diterjemahkan`, `Terjemahan bukan fokus peringatan ini.`],
-        [`Agar HTMX tidak menukar respons`, `Justru fragment itu dimaksudkan untuk ditukar.`]
+        [`Agar ukuran respons error menjadi lebih kecil`, `Ukuran bukan alasan utamanya.`],
+        [`Agar pesan error bisa diterjemahkan ke bahasa lain`, `Terjemahan bukan fokus peringatan ini.`],
+        [`Agar HTMX tidak menukar respons error ke target`, `Justru fragment itu dimaksudkan untuk ditukar.`]
       ]
     ),
     Q(
       `Mengapa middleware menambahkan <code>Vary: HX-Request</code>?`,
-      `Agar cache tidak mencampur respons fragment dan halaman penuh`,
+      `Agar cache tidak mencampur fragment dan halaman`,
       `Respons berbeda bergantung pada header, jadi cache harus membedakannya.`,
       [
-        [`Agar token CSRF aman`, `Vary bukan mekanisme keamanan token.`],
-        [`Agar redirect HTMX berfungsi`, `Redirect diatur HX-Redirect.`],
-        [`Agar flash tidak muncul dua kali`, `Itu diatur umur dan penghapusan cookie flash.`]
+        [`Agar token CSRF tidak bocor lewat cache`, `Vary bukan mekanisme keamanan token.`],
+        [`Agar redirect HTMX berfungsi dengan benar`, `Redirect diatur HX-Redirect.`],
+        [`Agar pesan flash tidak muncul dua kali`, `Itu diatur umur dan penghapusan cookie flash.`]
       ]
     ),
     Q(
@@ -1423,12 +1423,12 @@
     ),
     Q(
       `Bagaimana toast dikirim ke klien?`,
-      `Lewat header <code>HX-Trigger</code> berisi JSON`,
+      `Lewat header HX-Trigger berisi JSON`,
       `HTMX membaca header itu dan memicu event/toast di sisi klien.`,
       [
-        [`Lewat cookie flash`, `Flash dipakai untuk pesan setelah redirect.`],
-        [`Lewat body HTML penuh`, `Toast tidak perlu mengganti halaman.`],
-        [`Lewat query string`, `Query string bukan jalur yang dipakai untuk toast.`]
+        [`Lewat cookie flash yang dibaca browser`, `Flash dipakai untuk pesan setelah redirect.`],
+        [`Lewat body HTML halaman penuh baru`, `Toast tidak perlu mengganti halaman.`],
+        [`Lewat query string pada URL tujuan`, `Query string bukan jalur yang dipakai untuk toast.`]
       ]
     )
   ];
@@ -1446,12 +1446,12 @@
     ),
     Q(
       `Handler test memakai apa untuk menangkap respons?`,
-      `<code>httptest</code> dan renderer perekam`,
+      `httptest dan renderer perekam`,
       `Renderer palsu mencatat nama template dan data tanpa perlu file HTML sungguhan.`,
       [
-        [`Browser sungguhan`, `Itu end-to-end test, bukan handler test.`],
-        [`PostgreSQL test`, `Handler test tidak membutuhkan database.`],
-        [`Docker Compose penuh`, `Handler test berjalan tanpa stack.`]
+        [`Browser sungguhan dan server lokal`, `Itu end-to-end test, bukan handler test.`],
+        [`PostgreSQL test beserta migrasinya`, `Handler test tidak membutuhkan database.`],
+        [`Docker Compose dengan semua service`, `Handler test berjalan tanpa stack.`]
       ]
     ),
     Q(
@@ -1476,12 +1476,12 @@
     ),
     Q(
       `Apa yang dilakukan harness integration test?`,
-      `Membuat ulang database, menerapkan migrasi, dan mengosongkan tabel`,
+      `Membuat ulang database, migrasi, dan mengosongkan tabel`,
       `Dengan begitu setiap tes mulai dari keadaan yang sama.`,
       [
-        [`Menjalankan server production`, `Harness menyiapkan database test, bukan server production.`],
-        [`Menghapus file migrasi`, `Migrasi justru diterapkan.`],
-        [`Mengisi data production`, `Data production tidak boleh dipakai di tes.`]
+        [`Menjalankan server production dan memeriksa log`, `Harness menyiapkan database test, bukan server production.`],
+        [`Menghapus file migrasi sebelum tes dijalankan`, `Migrasi justru diterapkan.`],
+        [`Mengisi database tes dengan data production`, `Data production tidak boleh dipakai di tes.`]
       ]
     ),
     Q(
@@ -1519,7 +1519,7 @@
       `Seluruh tes yang tidak butuh database`,
       `Unit dan handler test berjalan cepat tanpa PostgreSQL.`,
       [
-        [`Integration test dengan PostgreSQL`, `Itu <code>task test:integration</code>.`],
+        [`Integration test dengan PostgreSQL test`, `Itu <code>task test:integration</code>.`],
         [`Gate lengkap CI`, `Itu <code>task ci</code>.`],
         [`Server development`, `Itu <code>task up</code>.`]
       ]
@@ -1529,9 +1529,9 @@
       `Integration test dengan PostgreSQL test`,
       `Perintah ini menyediakan URL database test yang dibutuhkan harness.`,
       [
-        [`Hanya unit test`, `Integration test justru yang dijalankan.`],
-        [`Hanya handler test`, `Handler test tidak butuh database.`],
-        [`Seed data production`, `Tes memakai database test, bukan production.`]
+        [`Hanya unit test yang tidak butuh database`, `Integration test justru yang dijalankan.`],
+        [`Hanya handler test yang memakai httptest`, `Handler test tidak butuh database.`],
+        [`Seed data production ke database lokal`, `Tes memakai database test, bukan production.`]
       ]
     ),
     Q(
@@ -1539,9 +1539,9 @@
       `Format, vet, test, sqlc diff, dan build`,
       `Itu gate lengkap yang meniru CI sebelum kode dianggap siap.`,
       [
-        [`Hanya <code>go test</code>`, `Gate CI mencakup lebih dari tes.`],
-        [`Hanya build Docker`, `Build hanyalah salah satu langkah.`],
-        [`Hanya migrasi database`, `Migrasi bukan gate CI utama di sini.`]
+        [`Hanya menjalankan go test di dalam container`, `Gate CI mencakup lebih dari tes.`],
+        [`Hanya membangun image Docker aplikasi`, `Build hanyalah salah satu langkah.`],
+        [`Hanya menerapkan migrasi ke database`, `Migrasi bukan gate CI utama di sini.`]
       ]
     ),
     Q(
@@ -1549,29 +1549,29 @@
       `SQL, constraint, transaksi, dan alur lintas lapisan`,
       `Itu semua baru nyata saat dijalankan terhadap PostgreSQL sungguhan.`,
       [
-        [`Aturan validasi service`, `Itu justru bisa dibuktikan dengan fake.`],
-        [`Pemilihan template`, `Itu diuji handler test.`],
-        [`Format kode Go`, `Itu tugas gofmt.`]
+        [`Aturan validasi service serta pesan error per field`, `Itu justru bisa dibuktikan dengan fake.`],
+        [`Pemilihan template serta data yang dikirim`, `Itu diuji handler test.`],
+        [`Format kode Go serta kebersihan daftar impor`, `Itu tugas gofmt.`]
       ]
     ),
     Q(
       `Unit test service paling tepat dipakai untuk membuktikan?`,
-      `Keputusan dan aturan bisnis`,
+      `Keputusan dan aturan bisnis service`,
       `Ia menjawab apakah input tidak valid ditolak dan error yang benar dikembalikan.`,
       [
-        [`Constraint database`, `Constraint hanya terbukti dengan database sungguhan.`],
-        [`Header HTTP`, `Itu handler test.`],
-        [`Kinerja query`, `Itu bukan fokus unit test service.`]
+        [`Constraint database dan foreign key`, `Constraint hanya terbukti dengan database sungguhan.`],
+        [`Header HTTP dan status respons`, `Itu handler test.`],
+        [`Kinerja query dan penggunaan indeks`, `Itu bukan fokus unit test service.`]
       ]
     ),
     Q(
       `Mengapa fake repository membuat tes lebih baik untuk aturan bisnis?`,
-      `Tes cepat, deterministik, dan bisa memaksa skenario error`,
+      `Tes cepat, deterministik, dan bisa memaksa error`,
       `Tidak perlu database, dan kondisi sulit bisa dibuat dengan mudah.`,
       [
-        [`Karena fake lebih mirip PostgreSQL`, `Fake justru menyederhanakan perilaku database.`],
-        [`Karena fake menjalankan SQL`, `Fake tidak menjalankan SQL sama sekali.`],
-        [`Karena fake menghapus kebutuhan validasi`, `Validasi tetap diuji.`]
+        [`Karena fake jauh lebih mirip PostgreSQL asli`, `Fake justru menyederhanakan perilaku database.`],
+        [`Karena fake juga menjalankan query SQL`, `Fake tidak menjalankan SQL sama sekali.`],
+        [`Karena fake menghapus kebutuhan validasi form sama sekali`, `Validasi tetap diuji.`]
       ]
     ),
     Q(
@@ -1579,9 +1579,9 @@
       `Dengan membaca ulang database setelah operasi ditolak`,
       `Tes tidak cukup memeriksa error; ia memastikan data lama tetap utuh.`,
       [
-        [`Dengan memeriksa panjang kode`, `Panjang kode tidak membuktikan apa pun.`],
-        [`Dengan mematikan constraint`, `Itu justru meniadakan yang ingin diuji.`],
-        [`Dengan menjalankan tes dua kali`, `Membaca ulang data adalah buktinya.`]
+        [`Dengan memeriksa panjang kode yang diuji`, `Panjang kode tidak membuktikan apa pun.`],
+        [`Dengan mematikan constraint selama tes berjalan`, `Itu justru meniadakan yang ingin diuji.`],
+        [`Dengan menjalankan tes yang sama dua kali berturut-turut`, `Membaca ulang data adalah buktinya.`]
       ]
     ),
     Q(
@@ -1591,27 +1591,27 @@
       [
         [`Agar tes berjalan lebih cepat`, `-count=1 justru memaksa eksekusi ulang.`],
         [`Agar database tidak dibuat ulang`, `Harness tetap menyiapkan database.`],
-        [`Agar hanya satu tes yang berjalan`, `Itu bukan arti flag tersebut.`]
+        [`Agar hanya satu tes yang berjalan setiap kali`, `Itu bukan arti flag tersebut.`]
       ]
     ),
     Q(
       `Mengapa tes memeriksa pesan error spesifik, bukan hanya “ada error”?`,
-      `Karena pesan adalah bagian dari kontrak dengan pengguna`,
+      `Karena pesan adalah kontrak dengan pengguna`,
       `Pesan yang berubah tanpa sengaja bisa merusak tampilan form dan pemahaman pengguna.`,
       [
-        [`Karena semua error harus sama`, `Pesan justru berbeda per field.`],
+        [`Karena semua jenis error harus sama`, `Pesan justru berbeda per field.`],
         [`Karena pesan error disimpan di database`, `Pesan disusun service dan ditampilkan template.`],
-        [`Karena Go mewajibkan tes pesan`, `Itu keputusan repo, bukan kewajiban bahasa.`]
+        [`Karena bahasa Go mewajibkan tes pesan`, `Itu keputusan repo, bukan kewajiban bahasa.`]
       ]
     ),
     Q(
       `Handler test tidak membutuhkan apa?`,
-      `File HTML sungguhan atau server yang berjalan`,
+      `File HTML sungguhan atau server berjalan`,
       `Renderer perekam cukup mencatat nama template dan data yang diminta handler.`,
       [
-        [`Data dari service`, `Handler tetap butuh data, tetapi service bisa dipalsukan.`],
-        [`Status HTTP`, `Status justru diperiksa.`],
-        [`Nama template`, `Nama template diperiksa.`]
+        [`Data dari service yang sudah dipalsukan sebelumnya`, `Handler tetap butuh data, tetapi service bisa dipalsukan.`],
+        [`Status HTTP yang harus diperiksa`, `Status justru diperiksa.`],
+        [`Nama template yang dipilih oleh handler`, `Nama template diperiksa.`]
       ]
     ),
     Q(
@@ -1642,9 +1642,9 @@
       `docker compose up -d --build`,
       `Satu perintah menyalakan database, menerapkan migrasi, generate sqlc, dan menjalankan server.`,
       [
-        [`go run ./cmd/server`, `Go tidak perlu dan mungkin tidak terpasang di host.`],
-        [`task seed`, `Itu mengisi data contoh, bukan menyalakan stack.`],
-        [`psql -U app`, `Itu membuka database, bukan menyalakan aplikasi.`]
+        [`go run ./cmd/server langsung`, `Go tidak perlu dan mungkin tidak terpasang di host.`],
+        [`task seed untuk data contoh`, `Itu mengisi data contoh, bukan menyalakan stack.`],
+        [`psql -U app ke database`, `Itu membuka database, bukan menyalakan aplikasi.`]
       ]
     ),
     Q(
@@ -1662,9 +1662,9 @@
       `JSON dengan status ok dan database connected`,
       `Rute ini sengaja mengembalikan JSON; halaman lain dirender sebagai HTML.`,
       [
-        [`HTML halaman status`, `Health check adalah pengecualian JSON.`],
-        [`Hanya kode 200 tanpa body`, `Body berisi JSON status.`],
-        [`Daftar seluruh rute`, `Health check tidak mendaftar rute.`]
+        [`HTML halaman status yang dirender server`, `Health check adalah pengecualian JSON.`],
+        [`Hanya kode 200 tanpa body respons apa pun`, `Body berisi JSON status.`],
+        [`Daftar seluruh rute yang terdaftar di router`, `Health check tidak mendaftar rute.`]
       ]
     ),
     Q(
@@ -1672,9 +1672,9 @@
       `Status 503 dengan database disconnected`,
       `Health check melaporkan keadaan nyata, bukan selalu sukses.`,
       [
-        [`Tetap 200 dengan status ok`, `Itu akan menyembunyikan masalah database.`],
-        [`404`, `Rute tetap ada; yang bermasalah koneksi database.`],
-        [`Redirect ke halaman login`, `Health check tidak memakai autentikasi.`]
+        [`Tetap 200 dengan status dan database ok`, `Itu akan menyembunyikan masalah database.`],
+        [`404 karena rute health tidak ditemukan`, `Rute tetap ada; yang bermasalah koneksi database.`],
+        [`Redirect ke halaman login admin`, `Health check tidak memakai autentikasi.`]
       ]
     ),
     Q(
@@ -1682,19 +1682,19 @@
       `Mengisi data contoh untuk development`,
       `Data seed membantu mencoba aplikasi tanpa mengetik data manual.`,
       [
-        [`Membuat akun admin`, `Itu <code>task seed:admin</code>.`],
-        [`Menerapkan migrasi`, `Itu tugas goose.`],
-        [`Menjalankan tes`, `Itu <code>task test</code>.`]
+        [`Membuat akun admin dari argumen CLI`, `Itu <code>task seed:admin</code>.`],
+        [`Menerapkan migrasi Goose yang tertunda`, `Itu tugas goose.`],
+        [`Menjalankan seluruh tes tanpa database`, `Itu <code>task test</code>.`]
       ]
     ),
     Q(
       `Apa fungsi <code>task seed:admin -- -username budi -password ...</code>?`,
-      `Membuat akun admin dengan nilai dari argumen CLI`,
+      `Membuat akun admin dengan nilai dari argumen`,
       `Kredensial dikirim lewat argumen, bukan ditulis di file konfigurasi yang dibagikan.`,
       [
-        [`Mengubah password semua admin`, `Perintah ini membuat akun dengan nilai yang diberikan.`],
-        [`Menampilkan daftar admin`, `Itu bukan fungsi seed admin.`],
-        [`Menghapus akun admin`, `Perintah ini membuat akun, bukan menghapus.`]
+        [`Mengubah password semua akun admin sekaligus`, `Perintah ini membuat akun dengan nilai yang diberikan.`],
+        [`Menampilkan daftar akun admin yang sudah ada`, `Itu bukan fungsi seed admin.`],
+        [`Menghapus akun admin berdasarkan username`, `Perintah ini membuat akun, bukan menghapus.`]
       ]
     ),
     Q(
@@ -1709,12 +1709,12 @@
     ),
     Q(
       `Variabel environment apa yang disebut materi?`,
-      `DATABASE_URL, SESSION_SECRET, FONNTE_TOKEN, ADMIN_WA_NUMBER, dan kredensial Cloudinary`,
+      `DATABASE_URL, SESSION_SECRET, FONNTE_TOKEN, ADMIN_WA_NUMBER, Cloudinary`,
       `Itu daftar yang perlu diisi bila menyiapkan environment sendiri, tanpa membagikan nilainya.`,
       [
-        [`Hanya DATABASE_URL`, `Ada beberapa variabel lain yang disebut.`],
-        [`Hanya SESSION_SECRET`, `Database dan layanan lain juga butuh konfigurasi.`],
-        [`Semua variabel sistem operasi`, `Hanya variabel yang disebut materi yang relevan.`]
+        [`Hanya DATABASE_URL dan SESSION_SECRET untuk koneksi database aplikasi`, `Ada beberapa variabel lain yang disebut.`],
+        [`Hanya FONNTE_TOKEN dan ADMIN_WA_NUMBER untuk notifikasi WhatsApp admin secara langsung`, `Database dan layanan lain juga butuh konfigurasi.`],
+        [`Semua variabel environment yang terpasang di sistem operasi komputer`, `Hanya variabel yang disebut materi yang relevan.`]
       ]
     ),
     Q(
@@ -1722,9 +1722,9 @@
       `Menghentikan stack; data tetap`,
       `Container berhenti, tetapi volume data tidak dihapus.`,
       [
-        [`Menghapus semua data`, `Data tetap tersimpan.`],
-        [`Membangun ulang image`, `Itu bagian dari <code>task up</code> bila perlu.`],
-        [`Menjalankan migrasi`, `Migrasi dijalankan saat stack start.`]
+        [`Menghapus semua data dan volume`, `Data tetap tersimpan.`],
+        [`Membangun ulang image aplikasi`, `Itu bagian dari <code>task up</code> bila perlu.`],
+        [`Menjalankan migrasi yang tertunda`, `Migrasi dijalankan saat stack start.`]
       ]
     ),
     Q(
@@ -1749,12 +1749,12 @@
     ),
     Q(
       `<code>task sqlc:diff</code> gagal. Apa tindakan yang benar?`,
-      `Jalankan <code>task sqlc</code>, lalu commit hasilnya`,
+      `Jalankan task sqlc, lalu commit hasilnya`,
       `Hasil generate harus ikut berubah bersama query atau migrasi.`,
       [
-        [`Matikan diff di CI`, `Itu menyembunyikan kode generated yang ketinggalan.`],
-        [`Edit file generated langsung`, `File itu akan tertimpa saat generate berikutnya.`],
-        [`Hapus folder generated`, `Build akan gagal.`]
+        [`Matikan pemeriksaan diff di pipeline CI`, `Itu menyembunyikan kode generated yang ketinggalan.`],
+        [`Edit file di generated/db secara langsung`, `File itu akan tertimpa saat generate berikutnya.`],
+        [`Hapus folder generated lalu generate ulang`, `Build akan gagal.`]
       ]
     ),
     Q(
@@ -1782,19 +1782,19 @@
       `Struktur tabel courses, termasuk constraint`,
       `Cara cepat memeriksa apakah skema sesuai migrasi.`,
       [
-        [`Isi semua baris courses`, `Itu query SELECT, bukan perintah meta psql.`],
-        [`Daftar semua tabel`, `Itu <code>\\dt</code>.`],
-        [`Keluar dari psql`, `Itu <code>\\q</code>.`]
+        [`Isi semua baris yang ada di dalam tabel courses`, `Itu query SELECT, bukan perintah meta psql.`],
+        [`Daftar semua tabel yang ada di database`, `Itu <code>\\dt</code>.`],
+        [`Keluar dari sesi psql yang sedang aktif`, `Itu <code>\\q</code>.`]
       ]
     ),
     Q(
       `Port 8080 atau 5432 sudah dipakai. Tindakan yang tepat?`,
-      `Hentikan stack lain, atau ubah port di konfigurasi lokal`,
+      `Hentikan stack lain, atau ubah port konfigurasi lokal`,
       `Port bentrok bukan alasan mengubah kode aplikasi.`,
       [
-        [`Hapus volume database`, `Itu tidak menyelesaikan port bentrok dan menghilangkan data.`],
-        [`Matikan tes`, `Tes bukan penyebab port bentrok.`],
-        [`Edit generated/db`, `Itu tidak berhubungan dengan port.`]
+        [`Hapus volume database lalu mulai ulang semuanya`, `Itu tidak menyelesaikan port bentrok dan menghilangkan data.`],
+        [`Matikan seluruh tes yang sedang berjalan di CI`, `Tes bukan penyebab port bentrok.`],
+        [`Edit generated/db agar nomor port ikut berubah`, `Itu tidak berhubungan dengan port.`]
       ]
     ),
     Q(
@@ -1802,9 +1802,9 @@
       `Migrasi → query → generate → repository → service → handler → template → tes → kontrak`,
       `Data dan query disiapkan lebih dulu, lalu lapisan aplikasi dan tampilan mengikutinya.`,
       [
-        [`Handler → template → migrasi → query → tes`, `Itu melompat ke tampilan sebelum data siap.`],
-        [`Service → migrasi → handler → query → repository`, `Service butuh repository dan data lebih dulu.`],
-        [`Tes → migrasi → handler → query → template`, `Tes ditulis setelah perilaku jelas.`]
+        [`Handler → template → migrasi → query → repository → service → tes → kontrak`, `Itu melompat ke tampilan sebelum data siap.`],
+        [`Service → migrasi → handler → query → repository → tes → template → kontrak`, `Service butuh repository dan data lebih dulu.`],
+        [`Tes → migrasi → handler → query → template → service → repository → kontrak`, `Tes ditulis setelah perilaku jelas.`]
       ]
     ),
     Q(
@@ -1838,7 +1838,6 @@
       ]
     )
   ];
-
 
   window.PAHAM_BANKS = banks;
 })();
