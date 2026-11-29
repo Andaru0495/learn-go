@@ -1167,6 +1167,28 @@ html.is-leaving body { opacity: 0; transform: translateY(-6px); }
   .lab-problem { border-inline-end: 0; border-bottom: 1px solid var(--line); }
 }
 
+/* tabel tetap terbaca di layar sempit: geser horizontal, jangan remas kolom */
+@media (max-width: 700px) {
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 560px; }
+  .lab-head { flex-wrap: wrap; }
+  .lab-toolbar { flex-wrap: wrap; }
+}
+
+/* target sentuh untuk perangkat sentuh dan layar sempit */
+@media (max-width: 620px), (pointer: coarse) {
+  .menu-btn,
+  .btn,
+  .lab-btn,
+  .quiz-reroll .btn,
+  .done-toggle,
+  .option,
+  details.reveal summary { min-height: 44px; }
+  .side-nav a { min-height: 44px; padding-block: 11px; }
+  .topbar-links a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 10px; }
+  .p-move button { width: 40px; height: 40px; }
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1000px) {
@@ -1185,6 +1207,13 @@ html.is-leaving body { opacity: 0; transform: translateY(-6px); }
     box-shadow: 12px 0 30px -24px rgba(0, 0, 0, .45);
   }
   .sidebar.open { transform: translateX(0); }
+  .sidebar-scrim {
+    position: fixed;
+    inset: 62px 0 0;
+    z-index: 34;
+    background: rgba(26, 29, 34, .32);
+  }
+  .sidebar-scrim[hidden] { display: none; }
   .content { max-width: 780px; padding: 34px 26px 80px; }
   .menu-btn { display: inline-block; }
   .topbar-note { display: none; }

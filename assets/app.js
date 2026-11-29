@@ -87,10 +87,18 @@
     var sidebar = document.getElementById("sidebar");
     if (!btn || !sidebar) return;
 
+    var scrim = document.createElement("div");
+    scrim.className = "sidebar-scrim";
+    scrim.hidden = true;
+    document.body.appendChild(scrim);
+
     function setOpen(open) {
       sidebar.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
+      scrim.hidden = !open;
     }
+
+    scrim.addEventListener("click", function () { setOpen(false); });
 
     btn.addEventListener("click", function () {
       setOpen(!sidebar.classList.contains("open"));

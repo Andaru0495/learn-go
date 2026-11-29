@@ -66,8 +66,10 @@ Di `/home/andaru/Website-Go`:
   opsi terpanjang: `tools/check-questions.js` menolak bila >35% soal melakukannya
   atau rasio panjang benar/salah >1,25. Kata absolut pada pengecoh hanya peringatan.
 - Kunci progres: `g1`–`g11`, `01`–`09`, dan `kuis` (localStorage `paham-go.done.v1`).
-- Jaga mobile: uji lebar 390px. `.layout` harus tetap `minmax(0, 1fr)` agar blok kode
-  tidak melebarkan halaman.
+- Jaga mobile: uji 320, 360, 390px. `.layout` harus tetap `minmax(0, 1fr)` agar blok kode
+  tidak melebarkan halaman. Di ≤700px, `.table-wrap table` memakai `min-width: 560px`
+  supaya bergeser horizontal, bukan meremas kolom. Kontrol memakai target sentuh ≥44px
+  pada `(max-width: 620px), (pointer: coarse)`.
 
 ## Validasi sebelum selesai
 
