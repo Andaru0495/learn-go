@@ -214,6 +214,8 @@ code {
   text-transform: uppercase;
   color: var(--muted);
 }
+.side-label--group { margin-top: 22px; }
+.side-nav + .side-nav { margin-top: 0; }
 
 .side-nav { display: grid; gap: 2px; }
 

@@ -29,9 +29,10 @@ Jangan menjalankan perintah Go, Docker, atau tes proyek di folder ini; proyek Go
 Di folder ini:
 - `README.md` — struktur situs, cara membuka, dasar pedagogi.
 - `index.html` — jalur belajar, cara pakai, rencana sesi, progres.
-- `01-peta.html` sampai `09-jalankan.html` — materi utama.
+- `g1-sintaks.html` sampai `g4-concurrency.html` — track Dasar Go (sintaks, struct/pointer, slice/interface, goroutine/test).
+- `01-peta.html` sampai `09-jalankan.html` — materi Backend Go.
 - `kuis.html`, `glosarium.html` — latihan dan rujukan istilah.
-- `assets/questions.js` — bank soal: 20 soal per halaman (`01`–`09`) dengan format `Q(...)`.
+- `assets/questions.js` — bank soal: 20 soal per halaman (`g1`–`g4`, `01`–`09`) dengan format `Q(...)`.
 - `assets/style.css`, `assets/app.js` — tampilan, render kuis acak, MCQ, Parsons, progres.
 
 Di `/home/andaru/Website-Go`:

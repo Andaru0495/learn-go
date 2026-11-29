@@ -3,7 +3,7 @@
   "use strict";
 
   var DONE_KEY = "paham-go.done.v1";
-  var DONE_ITEMS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "kuis"];
+  var DONE_ITEMS = ["g1", "g2", "g3", "g4", "01", "02", "03", "04", "05", "06", "07", "08", "09", "kuis"];
 
   function readDone() {
     try {

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G1 · Sintaks &amp; tipe — Paham Backend Go</title>
+<meta name="description" content="Dasar sintaks Go: package, import, variabel, nilai nol, konversi tipe eksplisit, for, if, dan switch.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="g1">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">dasar go · G1 sintaks &amp; tipe</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+    <nav class="side-nav">
+    <a href="index.html" data-nav="index">Mulai di sini</a>
+    </nav>
+    <p class="side-label side-label--group">Dasar Go</p>
+    <nav class="side-nav">
+    <a href="g1-sintaks.html" data-nav="g1" class="is-active" aria-current="page"><span class="num">G1</span> Sintaks &amp; tipe</a>
+    <a href="g2-struct.html" data-nav="g2"><span class="num">G2</span> Fungsi, struct, pointer</a>
+    <a href="g3-slice-map.html" data-nav="g3"><span class="num">G3</span> Slice, map, interface</a>
+    <a href="g4-concurrency.html" data-nav="g4"><span class="num">G4</span> Goroutine &amp; test</a>
+    </nav>
+    <p class="side-label side-label--group">Backend Go</p>
+    <nav class="side-nav">
+    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 14 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Dasar Go · G1</span>
+    <h1>Sintaks dan tipe, tanpa jebakan</h1>
+    <p class="lead">
+      Go sengaja kecil. Yang perlu kamu hafal sedikit, tetapi beberapa aturannya tegas:
+      tidak ada konversi implisit, variabel tak terpakai ditolak, dan hanya ada satu kata kunci
+      perulangan. Halaman ini memetakan aturan itu ke kebiasaan bahasa yang sudah kamu kenal.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Membaca struktur program Go: <code>package</code>, <code>import</code>, <code>func main</code>.</li>
+        <li>Memilih antara <code>var</code>, <code>:=</code>, dan <code>const</code>, serta tahu nilai nol tiap tipe.</li>
+        <li>Menulis <code>for</code>, <code>if</code>, dan <code>switch</code> dengan bentuk yang benar.</li>
+        <li>Mengenali tiga kesalahan kompilasi yang paling sering muncul saat baru belajar.</li>
+      </ul>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-title">Catatan tentang contoh kode</span>
+      Contoh di halaman Dasar Go adalah contoh bahasa, bukan potongan dari repo
+      <code>Website-Go</code>. Contoh yang benar-benar diambil dari repo selalu menyebut path
+      filenya di kepala kartu kode. Kalau kamu ingin melihat pemakaian nyata, buka bagian Backend Go.
+    </div>
+
+    <h2>Program Go paling kecil</h2>
+    <p>
+      Semua program yang bisa dijalankan dimulai dari paket <code>main</code>. Fungsi
+      <code>main</code> di paket itu adalah titik masuknya. Tidak ada class, tidak ada file
+      konfigurasi startup.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/main.go</span><span class="lang">Go</span></div>
+      <pre><code>package main
+
+import "fmt"
+
+func main() {
+    nama := "Budi"
+    fmt.Println("Halo,", nama)
+}</code></pre>
+    </div>
+
+    <p>
+      <code>package main</code> menandai program yang dieksekusi. <code>import "fmt"</code>
+      memakai paket format bawaan. Lalu <code>func main()</code> berjalan saat program dimulai.
+      Nama file tidak menentukan apa pun; yang menentukan adalah nama paketnya.
+    </p>
+
+    <h2>var, :=, dan nilai nol</h2>
+    <p>
+      Ada tiga cara menyimpan nilai, dan pilihannya bukan selera. <code>var</code> menulis tipe
+      secara eksplisit dan boleh dipakai di level paket. <code>:=</code> adalah deklarasi singkat
+      yang hanya boleh di dalam fungsi; tipenya disimpulkan dari sisi kanan. <code>const</code>
+      untuk nilai yang tidak berubah.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bentuk</th><th>Dipakai untuk</th><th>Contoh</th></tr></thead>
+        <tbody>
+          <tr><td><code>var x int</code></td><td>Tipe eksplisit, termasuk di level paket</td><td><code>var total int</code></td></tr>
+          <tr><td><code>x := 0</code></td><td>Deklarasi singkat di dalam fungsi</td><td><code>nama := "Budi"</code></td></tr>
+          <tr><td><code>const Max = 10</code></td><td>Nilai tetap yang tidak boleh berubah</td><td><code>const Pi = 3.14</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Variabel yang dideklarasikan tanpa nilai langsung mendapat <strong>nilai nol</strong>
+      sesuai tipenya. Ini berbeda dari Java yang memberi <code>null</code> pada objek: di Go
+      setiap tipe punya nilai nol yang sudah siap dipakai.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipe</th><th>Nilai nol</th></tr></thead>
+        <tbody>
+          <tr><td><code>int</code>, <code>int64</code>, <code>float64</code></td><td><code>0</code></td></tr>
+          <tr><td><code>string</code></td><td><code>""</code></td></tr>
+          <tr><td><code>bool</code></td><td><code>false</code></td></tr>
+          <tr><td>pointer, slice, map, interface, func</td><td><code>nil</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout why">
+      <span class="callout-title">Kenapa nilai nol penting</span>
+      Struct dan variabel yang baru dibuat tidak pernah "setengah jadi". Field angka sudah 0,
+      string sudah kosong, pointer sudah <code>nil</code>. Banyak kode Go memanfaatkan ini:
+      struct dengan nilai nol sering langsung bisa dipakai, dan pengecekan cukup dilakukan pada
+      pointer atau slice.
+    </div>
+
+    <h2>Konversi tipe harus ditulis</h2>
+    <p>
+      Go tidak mengubah tipe secara diam-diam. Kalau fungsi meminta <code>int64</code>, kamu
+      tidak bisa memberi <code>int</code> mentah. Tulis konversinya: <code>int64(n)</code>.
+      Ini terasa cerewet di awal, tetapi menghilangkan seluruh kelas bug pembulatan yang diam-diam.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/konversi.go</span><span class="lang">Go</span></div>
+      <pre><code>var n int = 42
+var besar int64 = int64(n)   // wajib ditulis
+var kecil int = int(besar)   // arah sebaliknya juga
+var teks string = "42"
+var angka int = 42
+
+// var salah int = teks      // gagal: string bukan int
+// var salah2 int = besar    // gagal: int64 bukan int</code></pre>
+    </div>
+
+    <p>
+      Hal yang sama berlaku untuk konstanta: selama masih konstanta tanpa tipe, nilainya
+      menyesuaikan konteks. <code>const x = 5</code> bisa dipakai sebagai <code>int</code>
+      atau <code>float64</code>. Begitu masuk variabel bertipe, konversi tetap harus eksplisit.
+    </p>
+
+    <h2>for, if, dan switch</h2>
+    <p>
+      Go hanya punya satu kata kunci perulangan: <code>for</code>. Bentuk "while" ditulis
+      dengan <code>for kondisi</code>, dan loop tak terbatas ditulis <code>for</code> saja.
+      <code>if</code> boleh punya pernyataan inisialisasi sebelum kondisi, dan
+      <code>switch</code> tidak perlu <code>break</code> di akhir setiap case.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/kendali.go</span><span class="lang">Go</span></div>
+      <pre><code>// tiga bentuk for
+for i := 0; i &lt; 3; i++ {
+    fmt.Println(i)
+}
+for i &lt; 10 { // mirip while
+    i++
+}
+for { // tak terbatas; keluar dengan break
+    break
+}
+
+// if dengan inisialisasi
+if err := cek(); err != nil {
+    return err
+}
+
+// switch tanpa break
+switch hari {
+case "Sabtu", "Minggu":
+    fmt.Println("libur")
+default:
+    fmt.Println("kerja")
+}</code></pre>
+    </div>
+
+    <p>
+      Variabel yang dideklarasikan di klausa <code>if</code> hanya hidup di dalam blok
+      <code>if</code> dan <code>else</code> itu. Pola <code>if err := f(); err != nil</code>
+      karena itu umum: <code>err</code> tidak bocor ke luar, sehingga tidak bentrok dengan
+      variabel lain.
+    </p>
+
+    <div class="callout analogy">
+      <span class="callout-title">Analogi: petugas yang teliti</span>
+      Kalau Java adalah rekan yang santai soal tipe, Go adalah petugas loket yang memeriksa
+      setiap dokumen. Tipe harus cocok persis, import yang tidak dipakai dikembalikan, dan
+      variabel yang tidak pernah dibaca ditolak. Cerewet, tetapi kesalahannya ketahuan di
+      meja, bukan nanti di produksi.
+    </div>
+
+    <h2>Pemakaian nyata di repo</h2>
+    <p>
+      Di <span class="path-badge">cmd/server/main.go</span>, pola yang baru kamu baca muncul
+      berulang: deklarasi singkat <code>:=</code>, pengecekan <code>if err != nil</code>,
+      lalu <code>defer</code> untuk membersihkan sumber daya.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">cmd/server/main.go — ringkas</span><span class="lang">Go</span></div>
+      <pre><code>pool, err := database.NewPool(ctx, cfg.DatabaseURL)
+if err != nil {
+    return fmt.Errorf("gagal konek database: %w", err)
+}
+defer pool.Close()
+
+queries := db.New(pool)</code></pre>
+    </div>
+
+    <h2>Tiga kesalahan kompilasi yang sering muncul</h2>
+    <ol class="steps">
+      <li><strong>Import atau variabel tak terpakai.</strong> Go menolak keduanya. Hapus, atau pakai <code>_</code> bila nilainya memang sengaja dibuang.</li>
+      <li><strong>Tipe tidak cocok.</strong> <code>int</code> dan <code>int64</code> berbeda. Tulis konversi eksplisit.</li>
+      <li><strong><code>:=</code> di luar fungsi.</strong> Deklarasi singkat hanya boleh di dalam fungsi. Di level paket, pakai <code>var</code>.</li>
+    </ol>
+
+    <div class="exercise">
+      <h3>Latihan: prediksi sebelum menjalankan</h3>
+      <p>
+        Tanpa menjalankan kode, tentukan nilai akhir <code>x</code> pada potongan berikut,
+        lalu jelaskan mengapa.
+      </p>
+      <div class="code-card">
+        <div class="code-head"><span class="path">contoh/shadow.go</span><span class="lang">Go</span></div>
+        <pre><code>x := 1
+{
+    x := 2
+    _ = x
+}
+fmt.Println(x)</code></pre>
+      </div>
+      <details class="reveal">
+        <summary>Lihat jawaban dan alasan</summary>
+        <div>
+          <p>Hasilnya <code>1</code>. Blok di dalam kurung kurawal mendeklarasikan variabel
+          <code>x</code> baru yang membayangi <code>x</code> luar. Nilai 2 hanya berlaku di
+          dalam blok itu, lalu variabel dalamnya hilang saat blok selesai.</p>
+          <p class="muted">Ini disebut <em>shadowing</em>. Kalau maksudmu mengubah <code>x</code>
+          luar, tulis <code>x = 2</code> tanpa <code>:=</code>.</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>Cek pemahaman</h2>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Muat ulang atau tekan “Ganti soal” untuk set lain.</p>
+    <div class="quiz-bank" data-quiz-bank="g1" data-quiz-count="5"></div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="g1"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="index.html"><span class="dir">Sebelumnya</span>Mulai di sini</a>
+      <a class="next" href="g2-struct.html"><span class="dir">Berikutnya</span>G2 · Fungsi, struct, pointer</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · track Dasar Go, lalu contoh dari repo <code>Website-Go</code>.</p>
+</footer>
+
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

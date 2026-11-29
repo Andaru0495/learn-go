@@ -17,7 +17,7 @@ var vm = require("vm");
 
 var ROOT = path.join(__dirname, "..");
 var FILE = path.join(ROOT, "assets", "questions.js");
-var EXPECTED_BANKS = ["01", "02", "03", "04", "05", "06", "07", "08", "09"];
+var EXPECTED_BANKS = ["g1", "g2", "g3", "g4", "01", "02", "03", "04", "05", "06", "07", "08", "09"];
 var PER_BANK = 20;
 var MAX_LONGEST_PCT = 35;
 var MAX_PAIR_RATIO = 1.25;

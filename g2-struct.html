@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G2 · Fungsi, struct, pointer — Paham Backend Go</title>
+<meta name="description" content="Dasar Go: fungsi dan multiple return, struct, method, receiver nilai vs pointer, dan cara membaca &amp;T serta *T.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="g2">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">dasar go · G2 fungsi, struct, pointer</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+    <nav class="side-nav">
+    <a href="index.html" data-nav="index">Mulai di sini</a>
+    </nav>
+    <p class="side-label side-label--group">Dasar Go</p>
+    <nav class="side-nav">
+    <a href="g1-sintaks.html" data-nav="g1"><span class="num">G1</span> Sintaks &amp; tipe</a>
+    <a href="g2-struct.html" data-nav="g2" class="is-active" aria-current="page"><span class="num">G2</span> Fungsi, struct, pointer</a>
+    <a href="g3-slice-map.html" data-nav="g3"><span class="num">G3</span> Slice, map, interface</a>
+    <a href="g4-concurrency.html" data-nav="g4"><span class="num">G4</span> Goroutine &amp; test</a>
+    </nav>
+    <p class="side-label side-label--group">Backend Go</p>
+    <nav class="side-nav">
+    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 14 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Dasar Go · G2</span>
+    <h1>Objek tanpa class: struct, method, pointer</h1>
+    <p class="lead">
+      Go tidak punya <code>class</code>, <code>extends</code>, atau <code>this</code>. Tetapi
+      bukan berarti tidak ada objek. Data tinggal di <code>struct</code>, perilaku ditulis sebagai
+      method dengan receiver, dan pointer menjelaskan apakah kamu menyentuh nilai asli atau salinannya.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Menulis fungsi dengan beberapa nilai kembali dan memakai <code>defer</code>.</li>
+        <li>Membaca dan membuat <code>struct</code>, termasuk nilai nolnya.</li>
+        <li>Membedakan receiver nilai dan receiver pointer, serta kapan perubahan terlihat.</li>
+        <li>Membaca <code>&amp;T</code>, <code>*T</code>, dan singkatan <code>b.Age</code> pada pointer.</li>
+      </ul>
+    </div>
+
+    <h2>Fungsi: nilai kembali lebih dari satu</h2>
+    <p>
+      Fungsi Go boleh mengembalikan beberapa nilai sekaligus. Pola yang paling sering kamu lihat
+      adalah pasangan hasil dan error. Pemanggil menangkap keduanya dengan penugasan ganda.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/fungsi.go</span><span class="lang">Go</span></div>
+      <pre><code>func bagi(a, b int) (int, error) {
+    if b == 0 {
+        return 0, errors.New("pembagi nol")
+    }
+    return a / b, nil
+}
+
+hasil, err := bagi(10, 2)
+if err != nil {
+    fmt.Println("gagal:", err)
+}</code></pre>
+    </div>
+
+    <p>
+      <code>defer</code> menunda pemanggilan sampai fungsi yang membungkusnya selesai. Argumennya
+      dievaluasi saat baris <code>defer</code> ditulis, bukan saat pemanggilannya berjalan.
+      Biasanya dipakai untuk menutup file, koneksi, atau melepas lock.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/defer.go</span><span class="lang">Go</span></div>
+      <pre><code>func baca(path string) error {
+    f, err := os.Open(path)
+    if err != nil {
+        return err
+    }
+    defer f.Close() // berjalan saat baca selesai
+    // ... pakai f
+    return nil
+}</code></pre>
+    </div>
+
+    <h2>Struct: data dengan field bernama</h2>
+    <p>
+      Struct adalah kumpulan field. Nilai nolnya sudah siap dipakai: setiap field mendapat nilai
+      nol tipenya. Tidak ada <code>null</code> di dalam struct biasa.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/struct.go</span><span class="lang">Go</span></div>
+      <pre><code>type Student struct {
+    Name string
+    Age  int
+}
+
+s := Student{Name: "Budi", Age: 20}
+var kosong Student // Name "", Age 0
+
+fmt.Println(s.Name)     // Budi
+fmt.Println(kosong.Age) // 0</code></pre>
+    </div>
+
+    <h2>Nilai dan pointer: dua hal berbeda</h2>
+    <p>
+      Ini bagian yang paling sering membuat bingung saat pindah dari Java. Variabel
+      <code>s := Student{...}</code> berisi <strong>nilai</strong> struct. Variabel
+      <code>p := &amp;Student{...}</code> berisi <strong>alamat</strong> struct, jadi tipenya
+      <code>*Student</code>.
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 700 190" role="img" aria-labelledby="g2-title g2-desc">
+        <title id="g2-title">Nilai dan pointer</title>
+        <desc id="g2-desc">Variabel a menyimpan nilai Student. Variabel b menyimpan alamat yang menunjuk ke nilai yang sama dengan a.</desc>
+        <defs>
+          <marker id="g2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#646b75"/>
+          </marker>
+        </defs>
+        <g font-family="system-ui, sans-serif" font-size="13">
+          <rect x="30" y="60" width="150" height="60" rx="8" fill="#e3ebf6" stroke="#1d4e89"/>
+          <text x="105" y="84" text-anchor="middle" fill="#1d4e89" font-weight="700">a Student</text>
+          <text x="105" y="102" text-anchor="middle" fill="#3a4048" font-size="11">Name "Budi" · Age 20</text>
+
+          <rect x="30" y="140" width="150" height="34" rx="8" fill="#fbf8f0" stroke="#b9ae99"/>
+          <text x="105" y="162" text-anchor="middle" fill="#3a4048" font-weight="700">b *Student</text>
+
+          <line x1="180" y1="157" x2="250" y2="95" stroke="#646b75" stroke-width="1.6" marker-end="url(#g2-arrow)"/>
+          <text x="230" y="140" text-anchor="middle" fill="#646b75" font-size="11">menunjuk ke a</text>
+
+          <rect x="270" y="60" width="170" height="60" rx="8" fill="#fbf8f0" stroke="#b9ae99"/>
+          <text x="355" y="84" text-anchor="middle" fill="#1a1d22" font-weight="700">nilai yang sama</text>
+          <text x="355" y="102" text-anchor="middle" fill="#646b75" font-size="11">b.Age = 30 ikut mengubah a</text>
+
+          <text x="500" y="84" fill="#3a4048" font-size="12">b.Age singkatan dari</text>
+          <text x="500" y="104" fill="#1d4e89" font-family="ui-monospace, monospace" font-size="12">(*b).Age</text>
+          <text x="500" y="132" fill="#646b75" font-size="11">Go otomatis dereference.</text>
+        </g>
+      </svg>
+      <figcaption>Satu nilai, dua cara menyentuhnya. Kalau hanya menyalin nilai, perubahan tidak kembali.</figcaption>
+    </figure>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/pointer.go</span><span class="lang">Go</span></div>
+      <pre><code>a := Student{Name: "Budi"}
+b := &amp;a          // b bertipe *Student
+b.Age = 20       // sama dengan (*b).Age = 20
+fmt.Println(a.Age) // 20, karena b menunjuk ke a
+
+c := a           // salinan nilai
+c.Age = 99
+fmt.Println(a.Age) // 20, salinan tidak mengubah asli</code></pre>
+    </div>
+
+    <h2>Method dan receiver</h2>
+    <p>
+      Method adalah fungsi yang ditempelkan pada tipe lewat <strong>receiver</strong>. Receiver
+      ditulis dalam tanda kurung sebelum nama method, dan berperan seperti <code>this</code> di
+      bahasa lain. Bedanya, kamu memberi nama receiver itu sendiri: <code>h</code>,
+      <code>s</code>, <code>r</code>.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/method.go</span><span class="lang">Go</span></div>
+      <pre><code>func (s Student) Nama() string {
+    return s.Name
+}
+
+func (s *Student) UlangTahun() {
+    s.Age++ // mengubah nilai asli
+}</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Receiver</th><th>Yang diterima</th><th>Bisa mengubah asli?</th></tr></thead>
+        <tbody>
+          <tr><td><code>(s Student)</code></td><td>Salinan struct</td><td>Tidak</td></tr>
+          <tr><td><code>(s *Student)</code></td><td>Alamat struct</td><td>Ya, kalau pointer tidak nil</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Receiver pointer bisa dipanggil pada variabel biasa yang <em>addressable</em>. Kompiler
+      otomatis mengambil alamatnya. Yang tidak bisa adalah memanggil method pointer pada hasil
+      fungsi sementara yang tidak punya alamat tetap.
+    </p>
+
+    <h2>Konstruktor: fungsi biasa berawalan New</h2>
+    <p>
+      Go tidak punya konstruktor khusus. Konvensinya, fungsi bernama <code>NewX</code> menyiapkan
+      nilai dan mengembalikannya. Kalau yang dikembalikan adalah alamat, tanda tangannya memakai
+      <code>*X</code>.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/konstruktor.go</span><span class="lang">Go</span></div>
+      <pre><code>type Service struct {
+    repo Repository
+}
+
+func NewService(repo Repository) *Service {
+    return &amp;Service{repo: repo}
+}</code></pre>
+    </div>
+
+    <p>
+      <code>return &amp;Service{...}</code> berarti "buat nilai <code>Service</code>, lalu
+      kembalikan alamatnya". Karena hasilnya alamat, tanda tangan fungsi harus
+      <code>*Service</code>. Mengembalikan <code>Service{...}</code> juga sah, tetapi maka
+      tanda tangannya <code>Service</code>; keduanya pilihan, yang wajib adalah konsisten.
+    </p>
+
+    <div class="callout analogy">
+      <span class="callout-title">Analogi: alamat rumah</span>
+      Nilai struct itu rumahnya. Menyalin nilai berarti membangun rumah kembar di lokasi lain:
+      mengecat rumah kembar tidak mengubah rumah asli. Pointer adalah secarik kertas berisi
+      alamat rumah asli. Siapa pun yang memegang kertas itu bisa mengecat rumah yang sama.
+    </div>
+
+    <h2>Pemakaian nyata di repo</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">internal/course/handler.go — ringkas</span><span class="lang">Go</span></div>
+      <pre><code>func (h *Handler) Index(c *echo.Context) error {
+    courses, err := h.svc.List(c.Request().Context())
+    if err != nil {
+        return err
+    }
+    return c.Render(http.StatusOK, indexTemplate, web.BuildPage(c, "Course", courses))
+}</code></pre>
+    </div>
+    <p>
+      <code>(h *Handler)</code> adalah receiver pointer: <code>h</code> memegang alamat
+      <code>Handler</code> yang sudah dirakit di <code>cmd/server</code>. <code>h.svc</code>
+      berarti field <code>svc</code> milik handler itu, dan <code>h.svc.List</code> memanggil
+      method pada service yang dipegangnya.
+    </p>
+
+    <div class="exercise">
+      <h3>Latihan: pilih receiver</h3>
+      <p>
+        Kamu punya <code>type Counter struct { n int }</code>. Ingin method
+        <code>Tambah()</code> menambah <code>n</code>. Receiver mana yang benar, dan mengapa?
+      </p>
+      <details class="reveal">
+        <summary>Lihat jawaban dan alasan</summary>
+        <div>
+          <p>Gunakan receiver pointer: <code>func (c *Counter) Tambah() { c.n++ }</code>.
+          Receiver nilai bekerja pada salinan, sehingga <code>n</code> pada nilai asli tidak berubah.</p>
+          <p class="muted">Kalau method hanya membaca dan struct kecil, receiver nilai sering cukup.
+          Aturannya: butuh mengubah isi, pakai pointer.</p>
+        </div>
+      </details>
+    </div>
+
+    <h2>Cek pemahaman</h2>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal.</p>
+    <div class="quiz-bank" data-quiz-bank="g2" data-quiz-count="5"></div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="g2"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="g1-sintaks.html"><span class="dir">Sebelumnya</span>G1 · Sintaks &amp; tipe</a>
+      <a class="next" href="g3-slice-map.html"><span class="dir">Berikutnya</span>G3 · Slice, map, interface</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · track Dasar Go, lalu contoh dari repo <code>Website-Go</code>.</p>
+</footer>
+
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

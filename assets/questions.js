@@ -1839,5 +1839,817 @@
     )
   ];
 
+  banks["g1"] = [
+    Q(
+      `Deklarasi paket apa yang menandai program Go bisa dijalankan langsung?`,
+      `package main`,
+      `Paket <code>main</code> adalah program yang dieksekusi; paket lain dipakai sebagai pustaka.`,
+      [
+        [`package app`, `Nama paket bebas, tetapi program yang dieksekusi wajib <code>main</code>.`],
+        [`package func`, `Itu bukan nama paket yang dikenal untuk program utama.`],
+        [`package init`, `Paket <code>init</code> tidak menandai titik masuk program.`]
+      ]
+    ),
+    Q(
+      `Apa perbedaan <code>var x int</code> dan <code>x := 0</code> di dalam fungsi?`,
+      `Keduanya membuat int nol; <code>:=</code> hanya bentuk singkat`,
+      `<code>var</code> menulis tipe eksplisit, <code>:=</code> menyimpulkan tipe dari nilai kanan.`,
+      [
+        [`Hanya <code>var</code> yang boleh di dalam fungsi`, `<code>:=</code> justru dirancang untuk dipakai di dalam fungsi.`],
+        [`<code>:=</code> membuat nilai kosong tanpa tipe`, `<code>:=</code> menyimpulkan tipe dari ekspresi di kanannya.`],
+        [`Keduanya berbeda karena <code>var</code> selalu global`, `<code>var</code> juga bisa dipakai di dalam fungsi.`]
+      ]
+    ),
+    Q(
+      `Nilai nol bawaan sebuah <code>string</code> di Go adalah?`,
+      `String kosong`,
+      `Setiap tipe punya nilai nol; untuk string itu string kosong, bukan nil.`,
+      [
+        [`<code>nil</code>`, `<code>nil</code> bukan nilai sah untuk tipe string biasa.`],
+        [`String <code>"0"</code>`, `Nol untuk string bukan karakter angka nol.`],
+        [`String <code>"undefined"</code>`, `Go tidak memakai nilai <code>undefined</code>.`]
+      ]
+    ),
+    Q(
+      `Mengapa <code>var x int = "3"</code> gagal dikompilasi?`,
+      `Go tidak mengubah tipe secara implisit`,
+      `Go mengharuskan konversi eksplisit antar tipe yang berbeda, termasuk string ke angka.`,
+      [
+        [`Karena angka harus berupa konstanta`, `Konstanta pun tetap butuh tipe yang cocok.`],
+        [`Karena <code>var</code> tidak boleh diberi nilai awal`, `<code>var</code> boleh diberi nilai awal selama tipenya cocok.`],
+        [`Karena string tidak bisa diketik`, `String adalah tipe sah; masalahnya tipe tidak cocok.`]
+      ]
+    ),
+    Q(
+      `Cara yang benar mengubah <code>n int</code> menjadi <code>int64</code>?`,
+      `<code>int64(n)</code>`,
+      `Konversi ditulis sebagai pemanggilan tipe tujuan, bukan cast gaya C.`,
+      [
+        [`<code>(int64) n</code>`, `Go tidak memakai sintaks cast seperti C.`],
+        [`<code>n.toInt64()</code>`, `Tipe dasar Go tidak punya method seperti itu.`],
+        [`<code>cast&lt;int64&gt;(n)</code>`, `Itu bukan sintaks konversi Go.`]
+      ]
+    ),
+    Q(
+      `Berapa kata kunci perulangan yang dimiliki Go?`,
+      `Hanya <code>for</code>`,
+      `Semua perulangan ditulis dengan <code>for</code>, termasuk bentuk mirip while.`,
+      [
+        [`<code>for</code>, <code>while</code>, dan <code>do</code>`, `Go tidak punya <code>while</code> atau <code>do</code>.`],
+        [`<code>loop</code> dan <code>for</code>`, `<code>loop</code> bukan kata kunci Go.`],
+        [`<code>for</code> dan <code>foreach</code>`, `Go tidak punya <code>foreach</code>; ia memakai <code>range</code>.`]
+      ]
+    ),
+    Q(
+      `Pada <code>if err := f(); err != nil {}</code>, sampai mana <code>err</code> hidup?`,
+      `Hanya di dalam blok if tersebut`,
+      `Variabel init pada <code>if</code> dibatasi ke blok if dan else-nya.`,
+      [
+        [`Sampai akhir fungsi`, `Kalau begitu ia akan bentrok dengan deklarasi lain di fungsi.`],
+        [`Sampai akhir paket`, `Cakupan variabel lokal tidak selebar paket.`],
+        [`Selamanya selama program berjalan`, `Variabel lokal tidak hidup selama program.`]
+      ]
+    ),
+    Q(
+      `Apakah setiap <code>case</code> di <code>switch</code> Go perlu <code>break</code>?`,
+      `Tidak; case berhenti sendiri`,
+      `Go keluar dari switch setelah satu case, berbeda dari C atau Java.`,
+      [
+        [`Ya, tanpa break terjadi fallthrough`, `<code>fallthrough</code> justru harus ditulis eksplisit.`],
+        [`Hanya case terakhir yang butuh break`, `Tidak ada case yang butuh break untuk berhenti.`],
+        [`Ya, kalau tidak program gagal dikompilasi`, `Ketiadaan break bukan error kompilasi.`]
+      ]
+    ),
+    Q(
+      `Apa hasil <code>a, b := 1, 2; a, b = b, a</code>?`,
+      `a menjadi 2 dan b menjadi 1`,
+      `Sisi kanan dievaluasi lebih dulu, lalu hasilnya diberikan bersama.`,
+      [
+        [`a menjadi 1 dan b menjadi 2`, `Itu berarti penukaran tidak terjadi.`],
+        [`Keduanya menjadi 2`, `Setiap variabel menerima posisi nilainya masing-masing.`],
+        [`Program gagal dikompilasi`, `Penugasan ganda seperti ini sah di Go.`]
+      ]
+    ),
+    Q(
+      `Apa yang terjadi bila ada <code>import</code> yang tidak dipakai?`,
+      `Kompilasi gagal`,
+      `Go menolak import dan variabel yang tidak dipakai untuk menjaga kode tetap bersih.`,
+      [
+        [`Hanya muncul peringatan`, `Ini error kompilasi, bukan sekadar peringatan.`],
+        [`Import dihapus otomatis`, `Kompiler tidak membersihkan import secara otomatis.`],
+        [`Program tetap berjalan normal`, `Build akan berhenti sebelum program berjalan.`]
+      ]
+    ),
+    Q(
+      `Tipe <code>rune</code> sebenarnya alias dari tipe apa?`,
+      `<code>int32</code>`,
+      `<code>rune</code> mewakili satu titik kode Unicode dan bertipe <code>int32</code>.`,
+      [
+        [`<code>uint8</code>`, `<code>uint8</code> adalah alias untuk <code>byte</code>.`],
+        [`<code>int</code>`, `<code>int</code> berbeda lebar dari <code>rune</code>.`],
+        [`<code>string</code>`, `String adalah kumpulan byte, bukan satu titik kode.`]
+      ]
+    ),
+    Q(
+      `Tipe <code>byte</code> sebenarnya alias dari tipe apa?`,
+      `<code>uint8</code>`,
+      `<code>byte</code> dipakai untuk data biner dan bertipe <code>uint8</code>.`,
+      [
+        [`<code>int8</code>`, `<code>int8</code> bertanda, sedangkan <code>byte</code> tidak.`],
+        [`<code>rune</code>`, `<code>rune</code> alias <code>int32</code>, bukan <code>byte</code>.`],
+        [`<code>string</code>`, `Satu <code>byte</code> adalah angka, bukan string.`]
+      ]
+    ),
+    Q(
+      `Bagaimana mendeklarasikan konstanta <code>Pi</code> bernilai 3.14?`,
+      `<code>const Pi = 3.14</code>`,
+      `Konstanta memakai kata kunci <code>const</code> dan tidak bisa diubah setelah dideklarasikan.`,
+      [
+        [`<code>var Pi = 3.14</code>`, `<code>var</code> membuat variabel yang bisa diubah.`],
+        [`<code>final Pi = 3.14</code>`, `<code>final</code> bukan kata kunci Go.`],
+        [`<code>let Pi = 3.14</code>`, `<code>let</code> bukan kata kunci Go.`]
+      ]
+    ),
+    Q(
+      `Pada <code>x := 1; { x := 2; _ = x }</code>, berapa nilai <code>x</code> di luar blok?`,
+      `1`,
+      `Blok dalam membuat variabel baru yang membayangi <code>x</code> luar; luar tetap 1.`,
+      [
+        [`2`, `Nilai 2 hanya berlaku pada <code>x</code> di dalam blok.`],
+        [`0`, `Tidak ada yang mengubah <code>x</code> luar menjadi nol.`],
+        [`Terjadi error kompilasi`, `Membayangi variabel luar adalah hal yang sah.`]
+      ]
+    ),
+    Q(
+      `Apa fungsi pengenal kosong <code>_</code>?`,
+      `Menerima nilai yang sengaja dibuang`,
+      `Blank identifier membuat nilai tetap dihitung tanpa harus disimpan ke variabel.`,
+      [
+        [`Menandai variabel sebagai global`, `<code>_</code> tidak membuat variabel global.`],
+        [`Membuat nilai menjadi konstanta`, `<code>_</code> tidak mengubah sifat nilai.`],
+        [`Menunda evaluasi ekspresi`, `Ekspresi tetap dievaluasi seperti biasa.`]
+      ]
+    ),
+    Q(
+      `Apa keistimewaan <code>const x = 5</code> tanpa tipe eksplisit?`,
+      `Konstanta tak bertipe menyesuaikan konteks pemakaiannya`,
+      `Selama masih konstanta, nilainya bisa dipakai sebagai int atau float sesuai kebutuhan.`,
+      [
+        [`Nilainya selalu dikunci bertipe <code>int</code> oleh kompiler`, `Tanpa tipe, ia belum terikat ke satu tipe tertentu.`],
+        [`Nilainya tidak bisa dipakai sama sekali`, `Konstanta tak bertipe justru fleksibel dipakai.`],
+        [`Nilainya berubah mengikuti variabel`, `Konstanta tidak pernah berubah nilainya.`]
+      ]
+    ),
+    Q(
+      `Bisakah mengubah satu karakter string lewat <code>s[0] = 'a'</code>?`,
+      `Tidak; string tidak bisa diubah, ubah lewat <code>[]byte</code>`,
+      `String di Go immutable; untuk mengubah isinya, salin ke slice byte lalu buat string baru.`,
+      [
+        [`Bisa, selama indeksnya valid`, `Indeks valid pun tidak membuat string bisa ditulis.`],
+        [`Bisa, tetapi hanya karakter ASCII`, `Semua string tetap tidak bisa diubah di tempat.`],
+        [`Bisa, asalkan string dideklarasikan dengan var`, `Cara deklarasi tidak mengubah sifat immutable.`]
+      ]
+    ),
+    Q(
+      `Nilai nol bawaan sebuah <code>bool</code> adalah?`,
+      `<code>false</code>`,
+      `Semua tipe punya nilai nol; untuk bool itu <code>false</code>.`,
+      [
+        [`<code>true</code>`, `Nilai nol tidak pernah <code>true</code> untuk bool.`],
+        [`<code>nil</code>`, `<code>nil</code> bukan nilai sah untuk bool.`],
+        [`<code>0</code>`, `Bool tidak bertipe angka, jadi nilainya bukan 0.`]
+      ]
+    ),
+    Q(
+      `Di dalam blok <code>const</code>, apa fungsi <code>iota</code>?`,
+      `Penghitung yang naik satu tiap baris`,
+      `<code>iota</code> memulai dari 0 dan bertambah pada setiap baris konstanta di blok yang sama.`,
+      [
+        [`Nilai acak untuk konstanta`, `<code>iota</code> berurutan, bukan acak.`],
+        [`Alias untuk tipe <code>int64</code>`, `<code>iota</code> adalah konstanta khusus, bukan tipe.`],
+        [`Penanda berakhirnya blok konstanta di paket`, `Blok konstanta tetap ditutup dengan kurung kurawal.`]
+      ]
+    ),
+    Q(
+      `Apa yang dicetak <code>fmt.Printf("%d", 7)</code>?`,
+      `7`,
+      `Verb <code>%d</code> mencetak bilangan bulat dalam basis sepuluh.`,
+      [
+        [`%d`, `Itu teks formatnya, bukan hasil cetaknya.`],
+        [`"7"`, `Tanpa <code>%q</code>, tanda kutip tidak ikut dicetak.`],
+        [`Error`, `Format <code>%d</code> cocok untuk bilangan bulat.`]
+      ]
+    )
+  ];
+
+  banks["g2"] = [
+    Q(
+      `Bagaimana menangkap dua nilai hasil <code>f()</code> yang mengembalikan nilai dan error?`,
+      `<code>v, err := f()</code>`,
+      `Go mengizinkan fungsi mengembalikan beberapa nilai, dan hasilnya ditangkap berurutan.`,
+      [
+        [`<code>v := f().value</code>`, `Hasil ganda tidak diakses lewat nama field.`],
+        [`<code>v = f(err)</code>`, `Error adalah hasil, bukan argumen masuk.`],
+        [`<code>[v, err] := f()</code>`, `Go tidak memakai kurung siku untuk penugasan ganda.`]
+      ]
+    ),
+    Q(
+      `Kapan fungsi yang di-<code>defer</code> dijalankan?`,
+      `Saat fungsi yang membungkusnya selesai`,
+      `<code>defer</code> menunda pemanggilan sampai fungsi sekitarnya kembali, termasuk saat panic.`,
+      [
+        [`Segera setelah baris defer ditulis`, `Itu justru kebalikan dari arti <code>defer</code>.`],
+        [`Saat program baru dimulai`, `Defer berjalan di akhir fungsi, bukan di awal program.`],
+        [`Hanya bila fungsi mengembalikan error`, `Defer selalu berjalan saat fungsi selesai.`]
+      ]
+    ),
+    Q(
+      `Pada <code>defer fmt.Println(i)</code> di dalam loop, nilai <code>i</code> diambil kapan?`,
+      `Saat baris defer dievaluasi`,
+      `Argumen defer dihitung ketika defer ditulis, bukan ketika pemanggilannya berjalan.`,
+      [
+        [`Saat fungsi selesai`, `Argumen sudah dievaluasi lebih dulu, lalu disimpan.`],
+        [`Saat program keluar`, `Defer terikat pada fungsi, bukan pada akhir program.`],
+        [`Saat variabel <code>i</code> berubah lagi`, `Perubahan setelah defer tidak memengaruhi argumennya.`]
+      ]
+    ),
+    Q(
+      `Apa nilai nol field sebuah struct yang dibuat dengan <code>var s T</code>?`,
+      `Setiap field mendapat nilai nol tipenya`,
+      `Struct tidak punya nilai kosong khusus; semua field diisi nilai nol masing-masing.`,
+      [
+        [`Semua field bernilai <code>nil</code>`, `Field bertipe angka mendapat 0, bukan nil.`],
+        [`Struct langsung panic saat dipakai`, `Struct nilai nol justru siap dipakai.`],
+        [`Field wajib diisi saat deklarasi`, `Deklarasi tanpa nilai tetap sah di Go.`]
+      ]
+    ),
+    Q(
+      `Bagaimana membuat struct <code>Student</code> dengan field <code>Name</code>?`,
+      `<code>Student{Name: "Budi"}</code>`,
+      `Literal struct menulis nama field diikuti nilainya di dalam kurung kurawal.`,
+      [
+        [`<code>Student("Budi")</code>`, `Struct bukan fungsi yang dipanggil seperti itu.`],
+        [`<code>new Student("Budi")</code>`, `Go tidak memakai sintaks <code>new</code> seperti Java.`],
+        [`<code>Student[Name="Budi"]</code>`, `Itu bukan sintaks literal struct Go.`]
+      ]
+    ),
+    Q(
+      `Apa tipe dari <code>s := &Student{Name: "Budi"}</code>?`,
+      `<code>*Student</code>`,
+      `Tanda <code>&</code> mengambil alamat nilai, jadi hasilnya pointer ke <code>Student</code>.`,
+      [
+        [`<code>Student</code>`, `Tanpa <code>&</code>, hasilnya nilai <code>Student</code> biasa.`],
+        [`<code>**Student</code>`, `Satu <code>&</code> hanya menghasilkan satu lapis pointer.`],
+        [`<code>interface{}</code>`, `Tipe statisnya tetap pointer ke struct tersebut.`]
+      ]
+    ),
+    Q(
+      `Receiver mana yang bisa mengubah field struct pemiliknya?`,
+      `Receiver pointer, misalnya <code>(s *Service)</code>`,
+      `Receiver pointer memegang alamat nilai asli, sehingga perubahan field terlihat di luar method.`,
+      [
+        [`Receiver nilai, misalnya <code>(s Service)</code>`, `Receiver nilai bekerja pada salinan struct.`],
+        [`Keduanya selalu mengubah aslinya`, `Receiver nilai tidak mengubah nilai aslinya.`],
+        [`Tidak ada yang bisa mengubah field`, `Receiver pointer memang bisa mengubah field.`]
+      ]
+    ),
+    Q(
+      `Pada method <code>func (h *Handler) Index()</code>, apa itu <code>h</code>?`,
+      `Receiver, semacam <code>this</code> di bahasa lain`,
+      `Receiver memberi nama pada nilai pemilik method; di sini <code>h</code> bertipe <code>*Handler</code>.`,
+      [
+        [`Nama paket tempat method berada`, `Nama paket ditulis di klausa <code>package</code>, bukan di receiver.`],
+        [`Variabel global milik program`, `Receiver adalah parameter khusus, bukan variabel global.`],
+        [`Tipe kembalian method`, `Tipe kembalian ditulis setelah daftar parameter.`]
+      ]
+    ),
+    Q(
+      `Bila <code>b := &a</code> lalu <code>b.Age = 20</code>, apa yang terjadi pada <code>a</code>?`,
+      `<code>a.Age</code> ikut menjadi 20`,
+      `<code>b</code> menunjuk ke nilai yang sama dengan <code>a</code>, jadi perubahan terlihat lewat keduanya.`,
+      [
+        [`<code>a.Age</code> tetap seperti semula`, `Itu terjadi bila <code>b</code> adalah salinan, bukan pointer.`],
+        [`Program gagal dikompilasi`, `Menugaskan lewat pointer ke field struct sah dilakukan.`],
+        [`<code>a</code> menjadi pointer baru`, `Tipe <code>a</code> tidak berubah karena ada pointer lain.`]
+      ]
+    ),
+    Q(
+      `Apa arti singkatan <code>b.Age</code> bila <code>b</code> bertipe <code>*Student</code>?`,
+      `<code>(*b).Age</code>`,
+      `Go otomatis melakukan dereference saat mengakses field lewat pointer.`,
+      [
+        [`<code>&amp;b.Age</code>`, `Itu mengambil alamat field, bukan membacanya.`],
+        [`<code>b-&gt;Age</code>`, `Go tidak memakai operator panah seperti C.`],
+        [`<code>b[Age]</code>`, `Struct bukan map, jadi field tidak diakses dengan kurung siku.`]
+      ]
+    ),
+    Q(
+      `Fungsi <code>NewService</code> mengembalikan <code>&amp;Service{...}</code>. Tanda tangannya seharusnya?`,
+      `<code>func NewService(...) *Service</code>`,
+      `Yang dikembalikan adalah alamat nilai <code>Service</code>, jadi tipe hasilnya <code>*Service</code>.`,
+      [
+        [`<code>func NewService(...) Service</code>`, `Itu untuk mengembalikan nilai biasa, bukan alamatnya.`],
+        [`<code>func NewService(...) &amp;Service</code>`, `Tanda <code>&amp;</code> bukan tipe, melainkan operator.`],
+        [`<code>func NewService(...) interface{}</code>`, `Tipe hasil sebaiknya spesifik agar bisa dipakai langsung.`]
+      ]
+    ),
+    Q(
+      `Bisakah menambahkan method langsung pada tipe <code>int</code> bawaan?`,
+      `Tidak; method hanya pada tipe bernama di paket sendiri`,
+      `Method harus menempel pada tipe yang dideklarasikan di paket yang sama, bukan tipe bawaan.`,
+      [
+        [`Bisa, asalkan method-nya diekspor ke paket lain`, `Aturan ini soal kepemilikan tipe, bukan huruf besar.`],
+        [`Bisa, tetapi hanya untuk tipe angka`, `Tipe angka bawaan pun tidak bisa ditempeli method.`],
+        [`Bisa bila memakai receiver pointer`, `Jenis receiver tidak mengubah aturan kepemilikan tipe.`]
+      ]
+    ),
+    Q(
+      `Kapan method dengan receiver pointer bisa dipanggil pada nilai biasa?`,
+      `Saat nilai itu addressable, misalnya variabel lokal`,
+      `Kompiler otomatis mengambil alamat nilai addressable agar method pointer bisa dipanggil.`,
+      [
+        [`Selalu, termasuk pada hasil fungsi sementara`, `Nilai sementara tidak selalu addressable.`],
+        [`Hanya bila nilai bertipe interface`, `Interface punya aturan method set tersendiri.`],
+        [`Tidak pernah, harus pointer eksplisit`, `Nilai addressable tetap bisa memanggil method pointer.`]
+      ]
+    ),
+    Q(
+      `Apa yang diterima fungsi saat parameter-nya bertipe <code>Student</code>?`,
+      `Salinan nilai struct tersebut`,
+      `Argumen nilai disalin ke parameter; mengubah parameter tidak mengubah argumen asli.`,
+      [
+        [`Referensi ke struct asli`, `Go meneruskan nilai dengan menyalin, bukan referensi implisit.`],
+        [`Pointer ke struct asli`, `Parameter harus bertipe pointer agar menerima alamat.`],
+        [`Alamat field pertama struct`, `Itu bukan cara Go meneruskan parameter nilai.`]
+      ]
+    ),
+    Q(
+      `Agar fungsi bisa mengubah struct milik pemanggil, parameter sebaiknya?`,
+      `Pointer ke struct, misalnya <code>*Student</code>`,
+      `Dengan pointer, fungsi memegang alamat nilai asli sehingga perubahannya terlihat di luar.`,
+      [
+        [`Nilai struct, misalnya <code>Student</code>`, `Parameter nilai hanya mengubah salinannya.`],
+        [`Interface kosong <code>any</code>`, `Tanpa type assertion, isinya tidak bisa diubah dengan mudah.`],
+        [`Salinan field satu per satu`, `Itu menyalin data, bukan mengubah nilai asli.`]
+      ]
+    ),
+    Q(
+      `Apa yang terjadi bila pointer <code>nil</code> di-dereference?`,
+      `Panic saat runtime`,
+      `Dereference pointer nil tidak punya alamat sah, sehingga program panic.`,
+      [
+        [`Mengembalikan nilai nol`, `Nilai nol berlaku untuk tipe, bukan untuk dereference nil.`],
+        [`Kompilasi gagal`, `Kompiler tidak selalu tahu pointer akan nil saat runtime.`],
+        [`Pointer otomatis dialokasikan`, `Go tidak mengalokasikan nilai secara diam-diam.`]
+      ]
+    ),
+    Q(
+      `Apa konvensi nama fungsi konstruktor di Go, misalnya <code>NewService</code>?`,
+      `Diawali <code>New</code> lalu nama tipe`,
+      `Go tidak punya konstruktor khusus; konvensi <code>NewX</code> dipakai untuk fungsi yang menyiapkan nilai.`,
+      [
+        [`Diawali <code>Constructor</code>`, `Itu bukan konvensi yang lazim di Go.`],
+        [`Sama persis dengan nama tipe`, `Fungsi dan tipe di paket yang sama tidak boleh bernama sama.`],
+        [`Diawali <code>Init</code>`, `<code>init</code> punya makna khusus di level paket.`]
+      ]
+    ),
+    Q(
+      `Bagaimana mendeklarasikan fungsi yang menerima banyak angka <code>int</code>?`,
+      `<code>func sum(xs ...int)</code>`,
+      `Titik tiga sebelum tipe membuat parameter variadik yang menerima nol atau lebih argumen.`,
+      [
+        [`<code>func sum(xs []int...)</code>`, `Titik tiga diletakkan sebelum tipe, bukan setelahnya.`],
+        [`<code>func sum(...xs int)</code>`, `Urutannya tipe dulu, baru titik tiga.`],
+        [`<code>func sum(xs int...)</code>`, `Titik tiga harus tepat sebelum tipe parameter.`]
+      ]
+    ),
+    Q(
+      `Apa beda method dan fungsi biasa di Go?`,
+      `Method punya receiver, fungsi biasa tidak`,
+      `Method terikat pada tipe lewat receiver; fungsi biasa berdiri sendiri di paket.`,
+      [
+        [`Method selalu diekspor, fungsi tidak`, `Keduanya mengikuti aturan huruf besar.`],
+        [`Method tidak bisa mengembalikan error`, `Method bebas mengembalikan nilai apa pun.`],
+        [`Fungsi tidak bisa menerima pointer`, `Fungsi biasa juga boleh menerima pointer.`]
+      ]
+    ),
+    Q(
+      `Bila <code>s := Service{}</code> lalu <code>s.List()</code> memakai receiver pointer, apa yang terjadi?`,
+      `Sah, kompiler mengambil alamat <code>s</code>`,
+      `<code>s</code> adalah variabel addressable, jadi method pointer bisa dipanggil lewatnya.`,
+      [
+        [`Error karena <code>s</code> bukan pointer`, `Kompiler otomatis mengambil alamat nilai addressable.`],
+        [`Panic karena receiver nil`, `<code>s</code> bukan nil; ia nilai struct yang sah.`],
+        [`Method dipanggil pada salinan sementara`, `Alamat variabel <code>s</code> yang dipakai, bukan salinan.`]
+      ]
+    )
+  ];
+
+  banks["g3"] = [
+    Q(
+      `Apa yang disimpan sebuah slice selain panjangnya?`,
+      `Pointer ke elemen pertama dan kapasitas`,
+      `Slice adalah header berisi pointer ke array dasar, panjang, dan kapasitas.`,
+      [
+        [`Hanya panjang dan kapasitas`, `Tanpa pointer, slice tidak tahu datanya ada di mana.`],
+        [`Salinan penuh seluruh elemen`, `Slice tidak menyalin data; ia merujuk ke array dasar.`],
+        [`Alamat variabel slice itu sendiri`, `Itu pointer ke slice, bukan isi header slice.`]
+      ]
+    ),
+    Q(
+      `Mengapa <code>append</code> kadang perlu mengalokasikan array baru?`,
+      `Kapasitas lama tidak cukup menampung elemen baru`,
+      `Saat kapasitas habis, append membuat array dasar baru yang lebih besar lalu menyalin isinya.`,
+      [
+        [`Karena tipe elemen selalu berubah`, `Tipe elemen slice tidak berubah saat append.`],
+        [`Karena slice lama sudah tidak dipakai`, `Append tidak memeriksa pemakaian slice lain.`],
+        [`Karena panjang slice harus selalu tetap sama`, `Append justru menambah panjang slice.`]
+      ]
+    ),
+    Q(
+      `Pada <code>s := []int{1,2}; t := s[:1]; t[0] = 9</code>, berapa <code>s[0]</code>?`,
+      `9`,
+      `Sub-slice berbagi array dasar yang sama, jadi mengubah elemen lewat <code>t</code> terlihat di <code>s</code>.`,
+      [
+        [`1`, `Itu berlaku bila slicing menyalin data, padahal tidak.`],
+        [`0`, `Tidak ada operasi yang mengosongkan elemen pertama.`],
+        [`Panic`, `Slicing dan menulis elemen yang ada adalah operasi sah.`]
+      ]
+    ),
+    Q(
+      `Bisakah kita <code>append</code> ke slice yang nilainya <code>nil</code>?`,
+      `Bisa; append menangani slice nil`,
+      `Slice nil sah untuk append, dan hasilnya slice baru yang sudah dialokasikan.`,
+      [
+        [`Tidak; slice nil harus di-<code>make</code> dulu`, `Append justru bisa membuat slice dari nil.`],
+        [`Bisa, tetapi hasilnya tetap nil`, `Append menghasilkan slice dengan elemen baru.`],
+        [`Bisa, tetapi memicu panic`, `Append pada slice nil tidak panic.`]
+      ]
+    ),
+    Q(
+      `Apa hasil <code>make([]int, 3)</code>?`,
+      `Slice panjang 3 berisi tiga angka nol`,
+      `<code>make</code> dengan satu angka mengisi panjang dan kapasitas, serta menyalin nilai nol.`,
+      [
+        [`Slice kosong dengan kapasitas 3`, `Itu bentuk <code>make([]int, 0, 3)</code>.`],
+        [`Array berukuran 3, bukan slice`, `<code>make</code> di sini menghasilkan slice.`],
+        [`Slice berisi tiga nilai acak`, `Nilai awalnya selalu nilai nol, bukan acak.`]
+      ]
+    ),
+    Q(
+      `Apa beda <code>make([]int, 0, 4)</code> dan <code>make([]int, 4)</code>?`,
+      `Panjang 0 kapasitas 4; yang kedua panjang 4`,
+      `Argumen kedua adalah panjang, argumen ketiga kapasitas. Elemen di luar panjang tidak dihitung.`,
+      [
+        [`Keduanya identik, hanya beda cara menulisnya`, `Panjang keduanya berbeda, jadi <code>len</code>-nya berbeda.`],
+        [`Yang pertama panjang 4; yang kedua panjang 0`, `Urutannya panjang dulu, lalu kapasitas.`],
+        [`Yang pertama array; yang kedua slice`, `Keduanya sama-sama slice.`]
+      ]
+    ),
+    Q(
+      `Apa yang terjadi bila menulis ke <code>map</code> yang nilainya <code>nil</code>?`,
+      `Panic saat runtime`,
+      `Map nil belum dialokasikan; menulis ke dalamnya memicu panic. Baca tetap boleh.`,
+      [
+        [`Map otomatis dibuat`, `Go tidak mengalokasikan map nil secara diam-diam.`],
+        [`Penulisan diabaikan`, `Penulisan tidak diabaikan; program panic.`],
+        [`Kompilasi gagal`, `Ini kesalahan runtime, bukan kompilasi.`]
+      ]
+    ),
+    Q(
+      `Bagaimana membedakan kunci map yang tidak ada dari yang bernilai nol?`,
+      `Pakai bentuk <code>v, ok := m[k]</code>`,
+      `Nilai kedua memberi tahu apakah kunci benar-benar ada di map.`,
+      [
+        [`Bandingkan dengan <code>nil</code>`, `Map tidak mengembalikan nil untuk kunci yang tidak ada.`],
+        [`Cek <code>len(m)</code> sebelum membaca`, `Panjang map tidak menunjukkan kunci tertentu.`],
+        [`Pakai <code>m.has(k)</code>`, `Map Go tidak punya method <code>has</code>.`]
+      ]
+    ),
+    Q(
+      `Bagaimana urutan iterasi <code>for k := range m</code>?`,
+      `Tidak dijamin; bisa berbeda tiap kali`,
+      `Go sengaja mengacak urutan iterasi map agar kode tidak bergantung padanya.`,
+      [
+        [`Selalu urut sesuai kunci`, `Map tidak menyimpan urutan berdasarkan kunci.`],
+        [`Urut sesuai urutan penyisipan kunci`, `Map tidak menjamin urutan penyisipan.`],
+        [`Urut dari nilai terkecil`, `Iterasi map tidak mengurutkan nilai.`]
+      ]
+    ),
+    Q(
+      `Bagaimana menghapus satu kunci dari map?`,
+      `<code>delete(m, key)</code>`,
+      `<code>delete</code> adalah fungsi bawaan untuk membuang pasangan kunci-nilai dari map.`,
+      [
+        [`<code>m[key] = nil</code>`, `Itu menyimpan nilai nil, bukan menghapus kunci.`],
+        [`<code>m.remove(key)</code>`, `Map Go tidak punya method <code>remove</code>.`],
+        [`<code>m = m[:key]</code>`, `Sintaks slicing tidak berlaku untuk map.`]
+      ]
+    ),
+    Q(
+      `Mengapa <code>*PostgresRepository</code> otomatis memenuhi interface <code>Repository</code>?`,
+      `Karena semua method yang disyaratkan sudah cocok`,
+      `Go memakai implementasi implisit: tidak ada kata kunci <code>implements</code>.`,
+      [
+        [`Karena ada kata kunci <code>implements</code>`, `Go tidak punya kata kunci itu.`],
+        [`Karena tipe itu mewarisi interface secara langsung`, `Go tidak memakai pewarisan interface seperti itu.`],
+        [`Karena interface didaftarkan manual`, `Tidak ada pendaftaran manual yang diperlukan.`]
+      ]
+    ),
+    Q(
+      `Apa yang bisa disimpan oleh <code>interface{}</code> atau <code>any</code>?`,
+      `Nilai dari tipe apa pun`,
+      `Interface kosong tidak mensyaratkan method, sehingga semua tipe memenuhinya.`,
+      [
+        [`Hanya tipe struct`, `Tipe dasar seperti int dan string juga bisa masuk.`],
+        [`Hanya pointer`, `Nilai biasa pun bisa disimpan di <code>any</code>.`],
+        [`Hanya tipe yang mendaftar dulu`, `Tidak ada pendaftaran untuk interface kosong.`]
+      ]
+    ),
+    Q(
+      `Bentuk aman mengambil nilai dari interface adalah?`,
+      `<code>v, ok := x.(T)</code>`,
+      `Bentuk dua nilai memberi <code>ok=false</code> bila asersinya gagal, tanpa panic.`,
+      [
+        [`<code>v := x.(T) // paksa</code>`, `Go tidak memakai tanda paksa seperti ini untuk asersi.`],
+        [`<code>v := x as T</code>`, `Itu bukan sintaks type assertion Go.`],
+        [`<code>v := T(x)</code>`, `Konversi tipe tidak membaca isi interface.`]
+      ]
+    ),
+    Q(
+      `Kapan <code>type switch</code> lebih tepat daripada type assertion berulang?`,
+      `Saat satu nilai bisa berupa beberapa tipe berbeda`,
+      `Type switch memilih cabang berdasarkan tipe dinamis nilai di dalam interface.`,
+      [
+        [`Saat tipe nilai sudah pasti diketahui sejak awal`, `Kalau pasti, assertion tunggal sudah cukup.`],
+        [`Saat ingin mengubah tipe interface`, `Type switch membaca tipe, bukan mengubahnya.`],
+        [`Saat ingin membandingkan nilai`, `Type switch memeriksa tipe, bukan kesamaan nilai.`]
+      ]
+    ),
+    Q(
+      `Method apa yang wajib dimiliki sebuah tipe agar menjadi <code>error</code>?`,
+      `<code>Error() string</code>`,
+      `Interface <code>error</code> hanya mensyaratkan satu method: <code>Error() string</code>.`,
+      [
+        [`<code>Message() string</code>`, `Nama method yang disyaratkan adalah <code>Error</code>.`],
+        [`<code>String() string</code>`, `Itu untuk antarmuka fmt.Stringer.`],
+        [`<code>Cause() error</code>`, `Itu bukan bagian dari interface error.`]
+      ]
+    ),
+    Q(
+      `Mengapa memakai <code>errors.Is</code> alih-alih <code>err == target</code>?`,
+      `Agar error yang dibungkus tetap bisa dikenali`,
+      `<code>errors.Is</code> menelusuri rantai pembungkusan, sedangkan perbandingan langsung gagal pada error terbungkus.`,
+      [
+        [`Karena <code>errors.Is</code> lebih cepat`, `Kecepatan bukan alasan utamanya; ketepatan yang penting.`],
+        [`Karena error tidak bisa dibandingkan`, `Error bisa dibandingkan, tetapi pembungkusan mengubah hasilnya.`],
+        [`Karena <code>errors.Is</code> mencetak pesan`, `Fungsi itu memeriksa kecocokan, bukan mencetak.`]
+      ]
+    ),
+    Q(
+      `Apa fungsi <code>%w</code> pada <code>fmt.Errorf</code>?`,
+      `Membungkus error asal agar bisa ditelusuri lagi`,
+      `<code>%w</code> menyimpan error asal di dalam error baru, sehingga <code>errors.Is</code> tetap bekerja.`,
+      [
+        [`Mencetak error sebagai teks biasa tanpa membungkus`, `<code>%v</code> yang mencetak teks tanpa membungkus.`],
+        [`Mengabaikan error asal`, `Justru sebaliknya, error asal disimpan.`],
+        [`Mengubah error menjadi string`, `Error baru tetap bertipe error, bukan string.`]
+      ]
+    ),
+    Q(
+      `Apa yang dilakukan embedding struct, misalnya <code>type A struct { B }</code>?`,
+      `Method dan field B dipromosikan ke A`,
+      `Field anonim B membuat method dan field-nya bisa diakses lewat A, sebagai bentuk komposisi.`,
+      [
+        [`A mewarisi seluruh implementasi B`, `Go tidak punya pewarisan class; ini promosi method.`],
+        [`A menjadi alias tipe B`, `A tetap tipe baru yang berbeda dari B.`],
+        [`B tidak bisa dipakai lagi`, `B tetap bisa dipakai sebagai tipe tersendiri.`]
+      ]
+    ),
+    Q(
+      `Mengapa interface kecil seperti <code>io.Reader</code> disukai di Go?`,
+      `Lebih mudah dipenuhi dan dikombinasikan`,
+      `Interface dengan sedikit method lebih mudah diimplementasikan dan menyusun komposisi yang fleksibel.`,
+      [
+        [`Karena lebih cepat dipanggil saat runtime`, `Jumlah method bukan penentu utama kecepatan.`],
+        [`Karena wajib didaftarkan manual`, `Interface tetap dipenuhi secara implisit.`],
+        [`Karena tidak bisa diuji`, `Interface kecil justru mudah diganti fake saat tes.`]
+      ]
+    ),
+    Q(
+      `Mengubah elemen slice salinan <code>t := s</code> terlihat di <code>s</code> karena?`,
+      `Keduanya menunjuk array dasar yang sama`,
+      `Menyalin slice hanya menyalin header; data elemen tetap berada di array dasar yang sama.`,
+      [
+        [`Slice adalah pointer tunggal ke elemen`, `Slice menyimpan pointer, panjang, dan kapasitas.`],
+        [`Go menyalin data secara malas`, `Tidak ada penyalinan malas; header disalin seketika.`],
+        [`<code>t</code> dan <code>s</code> adalah variabel yang sama`, `Keduanya variabel berbeda dengan header berbeda.`]
+      ]
+    )
+  ];
+
+  banks["g4"] = [
+    Q(
+      `Bagaimana menjalankan fungsi <code>kerja()</code> secara bersamaan?`,
+      `<code>go kerja()</code>`,
+      `Kata kunci <code>go</code> memulai goroutine baru yang menjalankan fungsi itu secara bersamaan.`,
+      [
+        [`<code>async kerja()</code>`, `Go tidak punya kata kunci <code>async</code>.`],
+        [`<code>thread kerja()</code>`, `Go memakai goroutine, bukan sintaks thread.`],
+        [`<code>spawn kerja()</code>`, `<code>spawn</code> bukan kata kunci Go.`]
+      ]
+    ),
+    Q(
+      `Apa yang terjadi pada goroutine saat fungsi <code>main</code> selesai?`,
+      `Program berhenti; goroutine lain tidak ditunggu`,
+      `Saat <code>main</code> kembali, seluruh program berakhir tanpa menunggu goroutine lain.`,
+      [
+        [`Goroutine lain diselesaikan sampai selesai dulu`, `Tidak ada penantian otomatis sebelum program berhenti.`],
+        [`Goroutine lain menjadi panic`, `Program berhenti normal, bukan karena panic.`],
+        [`Goroutine dipindah ke proses baru`, `Program tidak memindahkan goroutine ke proses lain.`]
+      ]
+    ),
+    Q(
+      `Kapan pengiriman pada channel tak berpenyangga selesai?`,
+      `Saat ada penerima yang siap menerima`,
+      `Channel tak berpenyangga menyinkronkan pengirim dan penerima; kirim menunggu sampai ada yang menerima.`,
+      [
+        [`Segera setelah nilainya disalin`, `Tanpa penerima, pengiriman tetap menunggu.`],
+        [`Saat program selesai`, `Pengiriman tidak menunggu akhir program.`],
+        [`Saat buffer penuh`, `Channel tak berpenyangga tidak punya buffer.`]
+      ]
+    ),
+    Q(
+      `Apa yang ditentukan angka pada <code>make(chan int, 3)</code>?`,
+      `Kapasitas buffer channel`,
+      `Channel berpenyangga bisa menampung sampai 3 nilai sebelum pengiriman berikutnya menunggu.`,
+      [
+        [`Jumlah goroutine yang boleh memakai`, `Angka itu kapasitas buffer, bukan batas goroutine.`],
+        [`Jumlah penerima maksimum`, `Jumlah penerima tidak dibatasi angka itu.`],
+        [`Ukuran tiap elemen dalam byte`, `Ukuran elemen ditentukan tipe, bukan angka buffer.`]
+      ]
+    ),
+    Q(
+      `Apa yang dilakukan <code>for v := range ch</code> setelah channel ditutup?`,
+      `Loop berhenti setelah sisa nilai diterima`,
+      `Range pada channel membaca nilai sampai channel ditutup dan buffer kosong, lalu berhenti.`,
+      [
+        [`Loop berlanjut membaca nilai selamanya`, `Penutupan channel mengakhiri range.`],
+        [`Loop panic`, `Range pada channel yang ditutup berhenti normal.`],
+        [`Loop mengulang nilai terakhir`, `Channel tidak mengulang nilai setelah ditutup.`]
+      ]
+    ),
+    Q(
+      `Apa akibat mengirim nilai ke channel yang sudah ditutup?`,
+      `Panic`,
+      `Mengirim ke channel tertutup memicu panic; yang boleh adalah menerima sisa nilainya.`,
+      [
+        [`Nilai diabaikan`, `Pengiriman tidak diabaikan; program panic.`],
+        [`Channel terbuka kembali`, `Channel yang ditutup tidak bisa dibuka kembali.`],
+        [`Kompilasi gagal`, `Ini kesalahan runtime, bukan kompilasi.`]
+      ]
+    ),
+    Q(
+      `Apa fungsi <code>select</code> pada beberapa channel?`,
+      `Menunggu operasi channel pertama yang siap`,
+      `<code>select</code> memilih satu cabang dari operasi kirim atau terima yang siap dijalankan.`,
+      [
+        [`Menjalankan semua cabang bersamaan`, `Select hanya memilih satu cabang yang siap.`],
+        [`Mengurutkan nilai channel`, `Select tidak mengurutkan nilai apa pun.`],
+        [`Menutup semua channel`, `Select tidak menutup channel secara otomatis.`]
+      ]
+    ),
+    Q(
+      `Apa kegunaan utama <code>context.Context</code>?`,
+      `Membawa pembatalan, tenggat, dan nilai request`,
+      `Context menyebarkan sinyal pembatalan dan tenggat ke pekerjaan yang dipicu sebuah request.`,
+      [
+        [`Menyimpan konfigurasi global aplikasi web`, `Konfigurasi global lebih tepat di struktur tersendiri.`],
+        [`Menggantikan channel sepenuhnya`, `Context memakai channel di dalamnya, bukan menggantikan semuanya.`],
+        [`Mempercepat query database`, `Context mengatur pembatalan, bukan mempercepat query.`]
+      ]
+    ),
+    Q(
+      `Di mana posisi konvensi parameter <code>ctx</code> pada sebuah fungsi?`,
+      `Parameter pertama`,
+      `Konvensi Go menaruh <code>context.Context</code> sebagai parameter pertama agar mudah diteruskan.`,
+      [
+        [`Parameter terakhir`, `Konvensi yang lazim justru parameter pertama.`],
+        [`Boleh di posisi mana saja`, `Secara sintaks bebas, tetapi konvensinya pertama.`],
+        [`Hanya boleh di fungsi main`, `Context dipakai di banyak fungsi, bukan hanya main.`]
+      ]
+    ),
+    Q(
+      `Apa yang terjadi pada <code>ctx.Done()</code> saat context dibatalkan?`,
+      `Channel-nya ditutup`,
+      `<code>Done</code> mengembalikan channel yang ditutup ketika pembatalan atau tenggat terjadi.`,
+      [
+        [`Channel-nya diisi nilai error`, `Channel Done tidak membawa nilai; ia ditutup.`],
+        [`Channel-nya dibuat ulang`, `Channel yang sama ditutup sebagai sinyal.`],
+        [`Fungsi langsung panic`, `Pembatalan adalah sinyal normal, bukan panic.`]
+      ]
+    ),
+    Q(
+      `Apa fungsi <code>sync.WaitGroup</code>?`,
+      `Menunggu sekumpulan goroutine selesai`,
+      `WaitGroup menghitung goroutine aktif lewat <code>Add</code>/<code>Done</code> dan menunggu lewat <code>Wait</code>.`,
+      [
+        [`Mengunci akses ke variabel bersama`, `Itu tugas <code>sync.Mutex</code>.`],
+        [`Membatasi jumlah CPU yang dipakai`, `Itu diatur runtime, bukan WaitGroup.`],
+        [`Mengurutkan hasil goroutine`, `WaitGroup hanya menunggu, tidak mengurutkan hasil.`]
+      ]
+    ),
+    Q(
+      `Kapan <code>sync.Mutex</code> diperlukan?`,
+      `Saat beberapa goroutine menulis variabel bersama`,
+      `Mutex melindungi bagian kritis agar akses bersamaan tidak menimbulkan data race.`,
+      [
+        [`Saat ingin membuat goroutine baru berjalan`, `Mutex tidak membuat goroutine.`],
+        [`Saat membaca file dari disk`, `Mutex tidak khusus untuk operasi file.`],
+        [`Saat ingin menghentikan program`, `Mutex tidak menghentikan program.`]
+      ]
+    ),
+    Q(
+      `Apa itu data race?`,
+      `Akses data bersama tanpa sinkronisasi`,
+      `Data race terjadi saat akses bersamaan tidak disinkronkan dan hasilnya tidak bisa diprediksi.`,
+      [
+        [`Dua goroutine berjalan terlalu lambat`, `Kecepatan bukan definisi data race.`],
+        [`Dua goroutine memakai CPU berbeda`, `Beda CPU bukan penyebab data race.`],
+        [`Dua channel menerima nilai bersamaan`, `Itu operasi channel, bukan definisi data race.`]
+      ]
+    ),
+    Q(
+      `Perintah apa yang menjalankan semua tes di modul?`,
+      `<code>go test ./...</code>`,
+      `Tanda <code>./...</code> menjalankan tes untuk paket di direktori saat ini dan subdirektorinya.`,
+      [
+        [`<code>go run ./...</code>`, `Perintah itu menjalankan program, bukan tes.`],
+        [`<code>go build ./...</code>`, `Perintah itu membangun paket tanpa menjalankan tes.`],
+        [`<code>go vet ./...</code>`, `Perintah itu memeriksa kode, bukan menjalankan tes.`]
+      ]
+    ),
+    Q(
+      `Akhiran nama berkas apa yang menandai berkas tes Go?`,
+      `<code>_test.go</code>`,
+      `Berkas tes memakai akhiran <code>_test.go</code> agar dikenali oleh <code>go test</code>.`,
+      [
+        [`_spec.go`, `Akhiran itu tidak dikenali sebagai berkas tes Go.`],
+        [`test_.go`, `Penanda tes berada di akhir nama sebelum ekstensi.`],
+        [`.test.go`, `Bentuk yang benar memakai garis bawah sebelum <code>test</code>.`]
+      ]
+    ),
+    Q(
+      `Tanda tangan fungsi tes yang benar adalah?`,
+      `<code>func TestX(t *testing.T)</code>`,
+      `Nama diawali <code>Test</code> dan menerima <code>*testing.T</code> untuk melaporkan hasil.`,
+      [
+        [`<code>func TestX() error</code>`, `Fungsi tes tidak mengembalikan error.`],
+        [`<code>func testX(t *testing.T)</code>`, `Huruf <code>T</code> harus kapital agar dikenali.`],
+        [`<code>func TestX(t *testing.B)</code>`, `<code>*testing.B</code> dipakai untuk benchmark.`]
+      ]
+    ),
+    Q(
+      `Apa beda <code>t.Errorf</code> dan <code>t.Fatalf</code>?`,
+      `Errorf melanjutkan tes; Fatalf menghentikan tes itu`,
+      `Keduanya menandai gagal, tetapi <code>Fatalf</code> langsung menghentikan fungsi tes saat itu.`,
+      [
+        [`Errorf menghentikan tes; Fatalf melanjutkan`, `Kebalikannya: Fatalf yang menghentikan.`],
+        [`Keduanya selalu menghentikan program`, `Keduanya menghentikan tes, bukan seluruh program.`],
+        [`Keduanya tidak menandai gagal`, `Keduanya menandai tes sebagai gagal.`]
+      ]
+    ),
+    Q(
+      `Apa yang dideklarasikan berkas <code>go.mod</code>?`,
+      `Path modul dan versi dependency`,
+      `<code>go.mod</code> menyimpan identitas modul serta daftar dependency dan versinya.`,
+      [
+        [`Daftar semua fungsi publik`, `Daftar fungsi tidak ditulis di go.mod.`],
+        [`Konfigurasi server HTTP`, `konfigurasi server ada di kode, bukan go.mod.`],
+        [`Riwayat commit proyek`, `Riwayat commit disimpan oleh Git, bukan go.mod.`]
+      ]
+    ),
+    Q(
+      `Bila modul bernama <code>example.com/app</code>, bagaimana mengimpor paket <code>internal/store</code>?`,
+      `<code>example.com/app/internal/store</code>`,
+      `Path import diawali path modul, lalu path direktori paket di dalamnya.`,
+      [
+        [`<code>example.com/store/internal</code>`, `Path modul harus disertakan utuh di depan.`],
+        [`<code>./internal/store</code>`, `Import relatif seperti itu tidak dipakai di modul.`],
+        [`<code>app/internal/store</code>`, `Bagian <code>example.com</code> tidak boleh dihilangkan.`]
+      ]
+    ),
+    Q(
+      `Apa beda <code>go run .</code> dan <code>go build .</code>?`,
+      `run langsung menjalankan; build menghasilkan berkas biner`,
+      `<code>go run</code> mengompilasi lalu menjalankannya, sedangkan <code>go build</code> menyimpan hasil kompilasi.`,
+      [
+        [`run menghasilkan berkas biner; build menjalankannya`, `Kebalikannya: build yang menghasilkan biner.`],
+        [`Keduanya hanya memeriksa sintaks`, `Keduanya melakukan kompilasi sungguhan.`],
+        [`Keduanya tidak memakai go.mod`, `Keduanya membaca modul untuk menyelesaikan import.`]
+      ]
+    )
+  ];
+
   window.PAHAM_BANKS = banks;
 })();
