@@ -1162,6 +1162,13 @@ html.is-leaving body { opacity: 0; transform: translateY(-6px); }
   body { transition: opacity .16s var(--ease), transform .16s var(--ease); }
 }
 
+/* perangkat sentuh: beri umpan balik tekan, karena hover tidak ada */
+@media (prefers-reduced-motion: no-preference) and (hover: none) {
+  .card:has(a):active { transform: translateY(-2px); border-color: var(--line-strong); }
+  .pager a:active { transform: translateY(-2px); }
+  .side-nav a:active { background: var(--paper-deep); }
+}
+
 @media (max-width: 900px) {
   .lab-split { grid-template-columns: 1fr; }
   .lab-problem { border-inline-end: 0; border-bottom: 1px solid var(--line); }

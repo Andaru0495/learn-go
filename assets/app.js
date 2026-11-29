@@ -405,9 +405,6 @@
     var reduce = window.matchMedia
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
       : false;
-    var coarse = window.matchMedia
-      ? window.matchMedia("(pointer: coarse)").matches
-      : false;
 
     var canvas = document.createElement("canvas");
     canvas.className = "hero-dots";
@@ -418,13 +415,18 @@
     if (!ctx) { content.removeChild(canvas); return; }
 
     var GAP = 26;
-    var RADIUS = 108;
+    var RADIUS = 116;
     var dots = [];
     var width = 0;
     var height = 0;
     var dpr = 1;
     var pointerX = -9999;
     var pointerY = -9999;
+    var camX = 0;
+    var camY = 0;
+    var targetCamX = 0;
+    var targetCamY = 0;
+    var ripple = { x: 0, y: 0, start: 0, active: false };
     var frame = null;
 
     function heroHeight() {
@@ -436,6 +438,12 @@
       return Math.max(200, Math.min(bottom, 560));
     }
 
+    function clock() {
+      return window.performance && window.performance.now
+        ? window.performance.now()
+        : Date.now();
+    }
+
     function build() {
       width = content.clientWidth;
       height = heroHeight();
@@ -445,51 +453,101 @@
       canvas.height = Math.max(1, Math.round(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       dots = [];
+      var index = 0;
       for (var y = GAP; y < height; y += GAP) {
         for (var x = GAP; x < width; x += GAP) {
-          dots.push({ bx: x, by: y, x: x, y: y, tx: x, ty: y });
+          index += 1;
+          /* kedalaman deterministik 0.35–1.15: titik dekat lebih besar dan bergeser lebih jauh */
+          var depth = 0.35 + (((x * 13 + y * 7 + index * 17) % 80) / 100);
+          dots.push({ bx: x, by: y, x: x, y: y, tx: x, ty: y, z: depth });
         }
       }
     }
 
+    function rippleAmount() {
+      if (!ripple.active) return 0;
+      var amount = 1 - (clock() - ripple.start) / 650;
+      if (amount <= 0) { ripple.active = false; return 0; }
+      return amount;
+    }
+
     function target() {
+      camX += (targetCamX - camX) * 0.09;
+      camY += (targetCamY - camY) * 0.09;
+
+      var ripplePower = rippleAmount();
+      var reach = RADIUS * 1.8;
+
       for (var i = 0; i < dots.length; i += 1) {
         var d = dots[i];
-        var dx = d.bx - pointerX;
-        var dy = d.by - pointerY;
+        var baseX = d.bx + camX * 18 * d.z;
+        var baseY = d.by + camY * 14 * d.z;
+        var tx = baseX;
+        var ty = baseY;
+
+        var dx = baseX - pointerX;
+        var dy = baseY - pointerY;
         var dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < RADIUS) {
           var t = 1 - dist / RADIUS;
-          var push = t * t * 10;
-          d.tx = d.bx + (dist ? dx / dist : 0) * push;
-          d.ty = d.by + (dist ? dy / dist : 0) * push;
-        } else {
-          d.tx = d.bx;
-          d.ty = d.by;
+          var push = t * t * 12;
+          tx += (dist ? dx / dist : 0) * push;
+          ty += (dist ? dy / dist : 0) * push;
         }
+
+        if (ripplePower > 0) {
+          var rx = baseX - ripple.x;
+          var ry = baseY - ripple.y;
+          var rd = Math.sqrt(rx * rx + ry * ry);
+          if (rd < reach && rd > 0.1) {
+            var rt = 1 - rd / reach;
+            tx += (rx / rd) * rt * 24 * ripplePower;
+            ty += (ry / rd) * rt * 24 * ripplePower;
+          }
+        }
+
+        d.tx = tx;
+        d.ty = ty;
       }
     }
 
     function draw() {
       ctx.clearRect(0, 0, width, height);
+      var ripplePower = rippleAmount();
+      var reach = RADIUS * 1.8;
+
       for (var i = 0; i < dots.length; i += 1) {
         var d = dots[i];
-        d.x += (d.tx - d.x) * 0.16;
-        d.y += (d.ty - d.y) * 0.16;
-        var dx = d.bx - pointerX;
-        var dy = d.by - pointerY;
+        d.x += (d.tx - d.x) * 0.15;
+        d.y += (d.ty - d.y) * 0.15;
+
+        var dx = d.x - pointerX;
+        var dy = d.y - pointerY;
         var dist = Math.sqrt(dx * dx + dy * dy);
         var near = dist < RADIUS ? 1 - dist / RADIUS : 0;
+
+        var rippleNear = 0;
+        if (ripplePower > 0) {
+          var rx = d.x - ripple.x;
+          var ry = d.y - ripple.y;
+          var rd = Math.sqrt(rx * rx + ry * ry);
+          if (rd < reach) rippleNear = (1 - rd / reach) * ripplePower;
+        }
+
+        var glow = Math.max(near, rippleNear);
         ctx.beginPath();
-        ctx.arc(d.x, d.y, 1.1 + near * 0.9, 0, Math.PI * 2);
-        ctx.fillStyle = near > 0.02
-          ? "rgba(29,78,137," + (0.16 + near * 0.34).toFixed(3) + ")"
-          : "rgba(92,99,109,.22)";
+        ctx.arc(d.x, d.y, 0.8 + d.z * 0.9 + glow * 1.0, 0, Math.PI * 2);
+        ctx.fillStyle = glow > 0.02
+          ? "rgba(29,78,137," + (0.12 + glow * 0.34).toFixed(3) + ")"
+          : "rgba(92,99,109," + (0.13 + d.z * 0.10).toFixed(3) + ")";
         ctx.fill();
       }
     }
 
     function settling() {
+      if (Math.abs(targetCamX - camX) > 0.005 ||
+          Math.abs(targetCamY - camY) > 0.005) return true;
+      if (ripple.active) return true;
       for (var i = 0; i < dots.length; i += 1) {
         if (Math.abs(dots[i].tx - dots[i].x) > 0.25 ||
             Math.abs(dots[i].ty - dots[i].y) > 0.25) return true;
@@ -508,22 +566,41 @@
       if (frame === null) frame = window.requestAnimationFrame(tick);
     }
 
+    function setPointer(event) {
+      var rect = canvas.getBoundingClientRect();
+      pointerX = event.clientX - rect.left;
+      pointerY = event.clientY - rect.top;
+      targetCamX = Math.max(-1, Math.min(1, (pointerX / Math.max(1, width) - 0.5) * 2));
+      targetCamY = Math.max(-1, Math.min(1, (pointerY / Math.max(1, height) - 0.5) * 2));
+      kick();
+    }
+
+    function resetPointer() {
+      pointerX = -9999;
+      pointerY = -9999;
+      targetCamX = 0;
+      targetCamY = 0;
+      kick();
+    }
+
     build();
     target();
     draw();
 
-    if (!reduce && !coarse) {
-      content.addEventListener("pointermove", function (event) {
-        var rect = canvas.getBoundingClientRect();
-        pointerX = event.clientX - rect.left;
-        pointerY = event.clientY - rect.top;
+    if (!reduce) {
+      /* pointer events mencakup mouse, pena, dan sentuhan (drag di mobile) */
+      content.addEventListener("pointermove", setPointer);
+      content.addEventListener("pointerdown", function (event) {
+        setPointer(event);
+        ripple.x = pointerX;
+        ripple.y = pointerY;
+        ripple.start = clock();
+        ripple.active = true;
         kick();
       });
-      content.addEventListener("pointerleave", function () {
-        pointerX = -9999;
-        pointerY = -9999;
-        kick();
-      });
+      content.addEventListener("pointerleave", resetPointer);
+      content.addEventListener("pointercancel", resetPointer);
+      window.addEventListener("blur", resetPointer);
     }
 
     var resizeTimer = null;
@@ -531,7 +608,7 @@
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(function () {
         build();
-        target();
+        resetPointer();
         draw();
       }, 150);
     });
