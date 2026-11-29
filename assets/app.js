@@ -3,7 +3,7 @@
   "use strict";
 
   var DONE_KEY = "paham-go.done.v1";
-  var DONE_ITEMS = ["g1", "g2", "g3", "g4", "01", "02", "03", "04", "05", "06", "07", "08", "09", "kuis"];
+  var DONE_ITEMS = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11", "01", "02", "03", "04", "05", "06", "07", "08", "09", "kuis"];
 
   function readDone() {
     try {
@@ -529,6 +529,94 @@
     });
   }
 
+  /* ---------- latihan gaya LeetCode ---------- */
+
+  function bindLabs() {
+    document.querySelectorAll("[data-lab]").forEach(function (lab) {
+      var id = lab.getAttribute("data-lab") || "lab";
+      var editor = lab.querySelector(".lab-editor");
+      var answer = lab.querySelector(".lab-answer");
+      var reveal = lab.querySelector("[data-lab-reveal]");
+      var reset = lab.querySelector("[data-lab-reset]");
+      var key = "paham-go.lab." + id;
+
+      if (editor) {
+        try {
+          var saved = window.localStorage.getItem(key);
+          if (saved) editor.value = saved;
+        } catch (err) { /* abaikan */ }
+
+        editor.addEventListener("input", function () {
+          try { window.localStorage.setItem(key, editor.value); } catch (err) { /* abaikan */ }
+        });
+      }
+
+      if (reveal && answer) {
+        reveal.setAttribute("aria-expanded", "false");
+        reveal.addEventListener("click", function () {
+          var hidden = answer.hasAttribute("hidden");
+          if (hidden) {
+            answer.removeAttribute("hidden");
+            reveal.textContent = "Sembunyikan jawaban";
+            reveal.setAttribute("aria-expanded", "true");
+          } else {
+            answer.setAttribute("hidden", "");
+            reveal.textContent = "Lihat jawaban";
+            reveal.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+
+      if (reset && editor) {
+        reset.addEventListener("click", function () {
+          editor.value = "";
+          try { window.localStorage.removeItem(key); } catch (err) { /* abaikan */ }
+          editor.focus();
+        });
+      }
+    });
+  }
+
+  /* ---------- transisi antar-halaman ---------- */
+
+  function bindPageTransitions() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var leaving = false;
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      var link = event.target.closest ? event.target.closest("a[href]") : null;
+      if (!link) return;
+      if (link.target && link.target !== "_self") return;
+      if (link.hasAttribute("download")) return;
+      if (link.hasAttribute("data-no-transition")) return;
+
+      var href = link.getAttribute("href");
+      if (!href || href.charAt(0) === "#") return;
+
+      var url;
+      try { url = new URL(href, window.location.href); } catch (err) { return; }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname) return;
+      if (url.pathname.slice(-5) !== ".html") return;
+
+      event.preventDefault();
+      if (leaving) return;
+      leaving = true;
+      document.documentElement.classList.add("is-leaving");
+      window.setTimeout(function () { window.location.href = url.href; }, 160);
+    });
+
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) {
+        document.documentElement.classList.remove("is-leaving");
+        leaving = false;
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     bindMenu();
     bindDoneToggles();
@@ -536,6 +624,8 @@
     bindMCQ();
     bindQuizReset();
     bindParsons();
+    bindLabs();
+    bindPageTransitions();
     initHeroDots();
     updateProgress();
     updateQuizSummary();

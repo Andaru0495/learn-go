@@ -28,8 +28,9 @@ Jangan menjalankan perintah Go, Docker, atau tes proyek di folder ini; proyek Go
 
 Di folder ini:
 - `README.md` — struktur situs, cara membuka, dasar pedagogi.
-- `index.html` — jalur belajar, cara pakai, rencana sesi, progres.
-- `g1-sintaks.html` sampai `g4-concurrency.html` — track Dasar Go (sintaks, struct/pointer, slice/interface, goroutine/test).
+- `index.html` — landing: dua jalur, contoh latihan, tautan utama.
+- `mulai.html` — hub: jalur belajar, cara pakai, rencana sesi, checklist progres.
+- `g1-pengenalan.html` sampai `g11-ekosistem.html` — track Dasar Go (11 halaman mengikuti roadmap: pengenalan/toolchain, tipe, komposit, kontrol, fungsi, pointer, method/interface, error/generics, modul, konkurensi/context, testing/stdlib/ekosistem).
 - `01-peta.html` sampai `09-jalankan.html` — materi Backend Go.
 - `kuis.html`, `glosarium.html` — latihan dan rujukan istilah.
 - `assets/questions.js` — bank soal: 20 soal per halaman (`g1`–`g4`, `01`–`09`) dengan format `Q(...)`.
@@ -55,13 +56,16 @@ Di `/home/andaru/Website-Go`:
 - MCQ: soal ditulis di `assets/questions.js` memakai `Q(...)`, tepat satu jawaban benar
   per soal, dan setiap pilihan wajib punya alasan. Renderer yang menambahkan
   `<p class="feedback" aria-live="polite"></p>`.
-- Setiap halaman materi menampilkan 5 soal acak dari bank 20 soal; `kuis.html`
+- Halaman yang punya bank menampilkan 5 soal acak dari bank 20 soal; `kuis.html`
   menampilkan 12 soal acak dari gabungan semua bank. Jangan mengembalikan MCQ statis
-  ke HTML halaman.
+  ke HTML halaman. Halaman Dasar Go juga punya latihan statis `.lab` (soal kiri,
+  jawaban kanan, tombol lihat jawaban); MCQ lama tidak diubah.
+- Latihan `.lab`: pakai `data-lab`, `.lab-editor` (textarea), `.lab-answer[hidden]`,
+  `[data-lab-reveal]`, `[data-lab-reset]`; jawaban referensi statis, tanpa eksekusi.
 - Opsi harus seimbang panjangnya dan paralel. Jangan menjadikan jawaban benar sebagai
   opsi terpanjang: `tools/check-questions.js` menolak bila >35% soal melakukannya
   atau rasio panjang benar/salah >1,25. Kata absolut pada pengecoh hanya peringatan.
-- Kunci progres: `01`–`09` dan `kuis` (localStorage `paham-go.done.v1`).
+- Kunci progres: `g1`–`g11`, `01`–`09`, dan `kuis` (localStorage `paham-go.done.v1`).
 - Jaga mobile: uji lebar 390px. `.layout` harus tetap `minmax(0, 1fr)` agar blok kode
   tidak melebarkan halaman.
 

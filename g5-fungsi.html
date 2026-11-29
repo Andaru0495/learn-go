@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G5 · Fungsi — Paham Backend Go</title>
+<meta name="description" content="Dasar Go: fungsi dasar, variadic, multiple return, anonymous function, closure, named return, dan call by value.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="g5">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">dasar go · G5 fungsi</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Mulai</p>
+    <nav class="side-nav">
+    <a href="index.html" data-nav="home">Beranda</a>
+    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+    </nav>
+    <p class="side-label side-label--group">Dasar Go</p>
+    <nav class="side-nav">
+    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+    <a href="g5-fungsi.html" data-nav="g5" class="is-active" aria-current="page"><span class="num">G5</span> Fungsi</a>
+    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+    </nav>
+    <p class="side-label side-label--group">Backend Go</p>
+    <nav class="side-nav">
+    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Dasar Go · G5</span>
+    <h1>Fungsi: nilai masuk, nilai keluar</h1>
+    <p class="lead">
+      Fungsi adalah unit kerja di Go. Ia bisa mengembalikan beberapa nilai, menerima argumen
+      variadik, menyimpan fungsi di dalam variabel, dan membawa closure. Argumen selalu
+      diteruskan dengan menyalin nilai.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Menulis fungsi dengan beberapa nilai kembali dan named return.</li>
+        <li>Memakai parameter variadik dan menyebarkan slice dengan <code>...</code>.</li>
+        <li>Membedakan anonymous function, closure, dan fungsi biasa.</li>
+        <li>Menjelaskan mengapa argumen disebut call by value.</li>
+      </ul>
+    </div>
+
+    <h2>Beberapa nilai kembali</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/return.go</span><span class="lang">Go</span></div>
+      <pre><code>func bagi(a, b int) (int, error) {
+    if b == 0 {
+        return 0, errors.New("pembagi nol")
+    }
+    return a / b, nil
+}
+
+hasil, err := bagi(10, 2)</code></pre>
+    </div>
+
+    <p>
+      Named return memberi nama pada nilai kembali. Namanya seperti variabel yang sudah
+      dideklarasikan, dan <code>return</code> kosong mengembalikan nilai terakhirnya.
+      Berguna untuk dokumentasi, tetapi jangan dipakai berlebihan.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/named.go</span><span class="lang">Go</span></div>
+      <pre><code>func bagi(a, b int) (hasil int, err error) {
+    if b == 0 {
+        err = errors.New("pembagi nol")
+        return
+    }
+    hasil = a / b
+    return
+}</code></pre>
+    </div>
+
+    <h2>Variadik</h2>
+    <p>
+      Parameter variadik menerima nol atau lebih argumen. Di dalam fungsi, ia menjadi slice.
+      Untuk meneruskan slice yang sudah ada, tambahkan <code>...</code>.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/variadic.go</span><span class="lang">Go</span></div>
+      <pre><code>func jumlah(xs ...int) int {
+    total := 0
+    for _, x := range xs {
+        total += x
+    }
+    return total
+}
+
+jumlah(1, 2, 3)
+angka := []int{4, 5}
+jumlah(angka...)</code></pre>
+    </div>
+
+    <h2>Anonymous function dan closure</h2>
+    <p>
+      Fungsi bisa disimpan di variabel dan dipanggil langsung. Closure adalah anonymous
+      function yang menangkap variabel dari sekitarnya.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/closure.go</span><span class="lang">Go</span></div>
+      <pre><code>hitung := func(x int) int {
+    return x * 2
+}
+fmt.Println(hitung(3))
+
+func tambahCounter() func() int {
+    n := 0
+    return func() int {
+        n++
+        return n
+    }
+}
+c := tambahCounter()
+c() // 1
+c() // 2</code></pre>
+    </div>
+
+    <h2>Call by value</h2>
+    <p>
+      Semua argumen disalin. Mengubah parameter tidak mengubah argumen asli, kecuali parameter
+      bertipe pointer atau berisi header yang berbagi data (slice, map).
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/nilai.go</span><span class="lang">Go</span></div>
+      <pre><code>func ubah(n int) {
+    n = 99
+}
+
+x := 1
+ubah(x)
+fmt.Println(x) // 1, x tidak berubah
+
+func ubahLewatPointer(n *int) {
+    *n = 99
+}
+ubahLewatPointer(&amp;x)
+fmt.Println(x) // 99</code></pre>
+    </div>
+
+    <section class="lab" data-lab="g5">
+      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Penghitung dengan closure</h3></div>
+      <div class="lab-split">
+        <div class="lab-problem">
+          <h4>Soal</h4>
+          <p>Buat fungsi <code>Penghitung() func() int</code> yang mengembalikan closure.
+          Setiap pemanggilan menambah hitungan dan mengembalikan nilai terbaru, mulai dari 1.</p>
+          <pre class="lab-io">c := Penghitung()
+c() → 1
+c() → 2</pre>
+          <ul>
+            <li>Simpan angka di variabel luar closure.</li>
+            <li>Closure menangkap variabel itu, bukan menyalinnya sekali.</li>
+          </ul>
+        </div>
+        <div class="lab-work">
+          <div class="lab-toolbar">
+            <span class="lab-file">counter.go</span>
+            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
+            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
+          </div>
+          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G5" placeholder="func Penghitung() func() int {
+    ...
+}"></textarea>
+          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>func Penghitung() func() int {
+    n := 0
+    return func() int {
+        n++
+        return n
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="g5"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="g4-kontrol.html"><span class="dir">Sebelumnya</span>G4 · Kontrol alur</a>
+      <a class="next" href="g6-pointer.html"><span class="dir">Berikutnya</span>G6 · Pointer &amp; memori</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+</footer>
+
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

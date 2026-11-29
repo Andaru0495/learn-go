@@ -22,11 +22,19 @@ halaman tetap berfungsi.
 
 ```
 AGENTS.md             konteks tetap untuk agen: peta folder & aturan
-index.html            mulai di sini: tujuan, cara pakai, jalur belajar
-g1-sintaks.html       dasar Go: package, variabel, nilai nol, konversi, for/if/switch
-g2-struct.html        fungsi, struct, method, receiver, pointer
-g3-slice-map.html     slice, map, interface, error, dan pembungkusan
-g4-concurrency.html   goroutine, channel, context, modul, dan tes
+index.html            landing: dua jalur belajar dan contoh latihan
+mulai.html            hub: tujuan, cara pakai, jalur belajar, checklist progres
+g1-pengenalan.html    pengenalan Go, setup, perintah go, linter, cross-compile
+g2-tipe.html          tipe angka, string, rune, nilai nol, const/iota, konversi
+g3-komposit.html      array, slice, map, struct, tag JSON, embedding
+g4-kontrol.html       if/switch, for, range, break/continue
+g5-fungsi.html        multiple return, variadik, closure, named return, call by value
+g6-pointer.html       pointer, struct/map/slice, GC, escape analysis
+g7-interface.html     method, receiver, interface implisit, assertion, type switch
+g8-error-generics.html error, wrapping, panic/recover, generics
+g9-modul.html         go mod, import rules, vendor, publikasi modul
+g10-konkurensi.html   goroutine, channel, select, sync, race, context
+g11-ekosistem.html    testing, benchmark, stdlib, ekosistem, topik lanjutan
 01-peta.html          model mental, alur request, notasi & OOP Go
 02-handler.html       handler, Echo v5, status HTTP
 03-service.html       aturan bisnis, validasi, error domain

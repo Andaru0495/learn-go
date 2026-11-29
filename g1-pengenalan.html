@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G1 · Pengenalan &amp; toolchain — Paham Backend Go</title>
+<meta name="description" content="Dasar Go: kenapa Go, sejarah singkat, setup, hello world, perintah go, kualitas kode, build tags, dan cross-compilation.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="g1">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">dasar go · G1 pengenalan &amp; toolchain</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Mulai</p>
+    <nav class="side-nav">
+    <a href="index.html" data-nav="home">Beranda</a>
+    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+    </nav>
+    <p class="side-label side-label--group">Dasar Go</p>
+    <nav class="side-nav">
+    <a href="g1-pengenalan.html" data-nav="g1" class="is-active" aria-current="page"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+    </nav>
+    <p class="side-label side-label--group">Backend Go</p>
+    <nav class="side-nav">
+    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Dasar Go · G1</span>
+    <h1>Mengenal Go dan alat kerjanya</h1>
+    <p class="lead">
+      Sebelum menulis kode, kenali dulu mengapa Go dibuat, cara memasangnya, dan perintah
+      yang akan kamu pakai setiap hari. Bagian ini juga menyentuh alat kualitas kode dan
+      cara membangun biner untuk sistem lain.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Menjelaskan alasan Go dibuat dan masalah yang ia selesaikan.</li>
+        <li>Menjalankan program pertama dengan <code>go run</code>.</li>
+        <li>Membedakan perintah <code>go build</code>, <code>install</code>, <code>fmt</code>, <code>test</code>, dan <code>mod</code>.</li>
+        <li>Memakai alat kualitas kode dan membangun biner lintas sistem operasi.</li>
+      </ul>
+    </div>
+
+    <h2>Kenapa Go, dan dari mana asalnya</h2>
+    <p>
+      Go lahir di Google pada 2009 dari keluhan soal build yang lambat, dependency yang rumit,
+      dan konkurensi yang sulit. Go memilih jalan sederhana: satu bahasa dengan garbage collector,
+      kompilasi cepat, satu biner tanpa runtime eksternal, dan goroutine untuk konkurensi.
+    </p>
+    <p>
+      Konsekuensinya, Go sengaja kecil. Tidak ada class, tidak ada pewarisan, tidak ada
+      exception. Yang ada struct, interface implisit, dan error sebagai nilai. Kalau kamu
+      datang dari Java, banyak hal terasa kurang; yang hilang itu diganti kesederhanaan.
+    </p>
+
+    <h2>Setup dan program pertama</h2>
+    <p>
+      Pasang Go dari situs resmi, lalu cek dengan <code>go version</code>. Program pertama
+      selalu berupa paket <code>main</code> dengan fungsi <code>main</code>.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">hello/main.go</span><span class="lang">Go</span></div>
+      <pre><code>package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Halo, Go")
+}</code></pre>
+    </div>
+
+    <p>
+      Jalankan dengan <code>go run .</code> dari direktori modul. Untuk proyek baru,
+      awali dengan <code>go mod init example.com/hello</code>.
+    </p>
+
+    <h2>Perintah <code>go</code> yang sering dipakai</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Perintah</th><th>Kegunaan</th></tr></thead>
+        <tbody>
+          <tr><td><code>go run .</code></td><td>Kompilasi lalu jalankan program</td></tr>
+          <tr><td><code>go build .</code></td><td>Hasilkan biner di direktori saat ini</td></tr>
+          <tr><td><code>go install ./cmd/...</code></td><td>Bangun dan pasang biner ke <code>$GOBIN</code></td></tr>
+          <tr><td><code>go fmt ./...</code></td><td>Rapikan format seluruh paket</td></tr>
+          <tr><td><code>go mod tidy</code></td><td>Bersihkan dan lengkapi dependency</td></tr>
+          <tr><td><code>go test ./...</code></td><td>Jalankan semua tes</td></tr>
+          <tr><td><code>go clean</code></td><td>Hapus hasil build</td></tr>
+          <tr><td><code>go doc fmt.Println</code></td><td>Baca dokumentasi dari terminal</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Kualitas kode dan keamanan</h2>
+    <p>
+      Go menyertakan beberapa pemeriksa bawaan. Untuk proyek serius, tambahkan linter dan
+      pemeriksa kerentanan ke alur kerja.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Alat</th><th>Fungsi</th></tr></thead>
+        <tbody>
+          <tr><td><code>go vet ./...</code></td><td>Menangkap kesalahan yang sering lolos kompiler</td></tr>
+          <tr><td><code>goimports</code></td><td>Merapikan format sekaligus import</td></tr>
+          <tr><td><code>staticcheck</code>, <code>revive</code></td><td>Linter tambahan untuk kode dan gaya</td></tr>
+          <tr><td><code>golangci-lint run</code></td><td>Menjalankan banyak linter sekaligus</td></tr>
+          <tr><td><code>govulncheck ./...</code></td><td>Memeriksa kerentanan dependency yang benar-benar dipakai</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Build tags, generate, dan cross-compilation</h2>
+    <p>
+      Build tag memilih berkas mana yang ikut dikompilasi. <code>go generate</code> menjalankan
+      perintah pembangkit kode yang ditulis di komentar. Cross-compilation cukup dengan variabel
+      lingkungan <code>GOOS</code> dan <code>GOARCH</code>.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">terminal</span><span class="lang">sh</span></div>
+      <pre><code># biner Linux 64-bit dari mesin apa pun
+GOOS=linux GOARCH=amd64 go build -o app-linux ./cmd/server
+
+# jalankan pembangkit kode yang ditandai //go:generate
+go generate ./...</code></pre>
+    </div>
+
+    <section class="lab" data-lab="g1">
+      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Program pertama: sapa nama</h3></div>
+      <div class="lab-split">
+        <div class="lab-problem">
+          <h4>Soal</h4>
+          <p>Buat program yang mencetak sapaan untuk nama yang diberikan. Tulis fungsi
+          <code>Sapa(nama string) string</code> yang mengembalikan <code>"Halo, " + nama</code>,
+          lalu panggil di <code>main</code> dengan nama <code>"Go"</code> dan cetak hasilnya.</p>
+          <pre class="lab-io">Keluaran yang diharapkan:
+Halo, Go</pre>
+          <ul>
+            <li>Pakai paket <code>main</code> dan import <code>fmt</code>.</li>
+            <li>Fungsi <code>Sapa</code> mengembalikan string.</li>
+            <li>Tidak perlu input dari terminal.</li>
+          </ul>
+        </div>
+        <div class="lab-work">
+          <div class="lab-toolbar">
+            <span class="lab-file">main.go</span>
+            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
+            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
+          </div>
+          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G1" placeholder="package main
+
+func Sapa(nama string) string {
+    ...
+}"></textarea>
+          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>package main
+
+import "fmt"
+
+func Sapa(nama string) string {
+    return "Halo, " + nama
+}
+
+func main() {
+    fmt.Println(Sapa("Go"))
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="g1"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="mulai.html"><span class="dir">Sebelumnya</span>Mulai di sini</a>
+      <a class="next" href="g2-tipe.html"><span class="dir">Berikutnya</span>G2 · Tipe data &amp; variabel</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+</footer>
+
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

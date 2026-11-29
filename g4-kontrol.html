@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G4 · Kontrol alur — Paham Backend Go</title>
+<meta name="description" content="Dasar Go: if, if-else, switch, for, for range, iterasi map dan string, break, continue, dan goto yang tidak disarankan.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="g4">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">dasar go · G4 kontrol alur</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Mulai</p>
+    <nav class="side-nav">
+    <a href="index.html" data-nav="home">Beranda</a>
+    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+    </nav>
+    <p class="side-label side-label--group">Dasar Go</p>
+    <nav class="side-nav">
+    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+    <a href="g4-kontrol.html" data-nav="g4" class="is-active" aria-current="page"><span class="num">G4</span> Kontrol alur</a>
+    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+    </nav>
+    <p class="side-label side-label--group">Backend Go</p>
+    <nav class="side-nav">
+    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Dasar Go · G4</span>
+    <h1>Kontrol alur: satu <code>for</code>, satu <code>switch</code></h1>
+    <p class="lead">
+      Go menghapus banyak kata kunci yang biasa kamu temui. Tidak ada <code>while</code>,
+      tidak ada <code>foreach</code>, dan <code>switch</code> tidak butuh <code>break</code>.
+      Yang tersisa justru lebih mudah dibaca setelah terbiasa.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Menulis <code>if</code> dengan inisialisasi dan <code>switch</code> tanpa break.</li>
+        <li>Memakai tiga bentuk <code>for</code> dan <code>for range</code>.</li>
+        <li>Membedakan iterasi string (rune) dan iterasi byte.</li>
+        <li>Menggunakan <code>break</code> dan <code>continue</code>, serta tahu kenapa <code>goto</code> dihindari.</li>
+      </ul>
+    </div>
+
+    <h2>if dan switch</h2>
+    <p>
+      <code>if</code> boleh mendeklarasikan variabel sebelum kondisi; variabel itu hanya hidup
+      di dalam blok tersebut. <code>switch</code> berhenti sendiri di akhir case, dan
+      <code>fallthrough</code> harus ditulis eksplisit bila memang ingin melanjutkan.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/kondisi.go</span><span class="lang">Go</span></div>
+      <pre><code>if n, err := hitung(); err != nil {
+    return err
+} else if n &gt; 10 {
+    fmt.Println("besar")
+} else {
+    fmt.Println("kecil")
+}
+
+switch hari {
+case "Sabtu", "Minggu":
+    fmt.Println("libur")
+default:
+    fmt.Println("kerja")
+}</code></pre>
+    </div>
+
+    <h2>for: tiga bentuk</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/for.go</span><span class="lang">Go</span></div>
+      <pre><code>for i := 0; i &lt; 3; i++ {
+    fmt.Println(i)
+}
+
+for i &lt; 10 { // mirip while
+    i++
+}
+
+for { // tak terbatas
+    break
+}</code></pre>
+    </div>
+
+    <h2>for range: slice, map, string</h2>
+    <p>
+      <code>range</code> memberi indeks dan nilai pada slice/array, kunci dan nilai pada map,
+      serta posisi byte dan rune pada string. Urutan iterasi map tidak dijamin.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/range.go</span><span class="lang">Go</span></div>
+      <pre><code>for i, v := range []int{10, 20} {
+    fmt.Println(i, v)
+}
+
+for k, v := range map[string]int{"a": 1} {
+    fmt.Println(k, v)
+}
+
+for pos, r := range "héllo" {
+    fmt.Println(pos, string(r)) // pos adalah indeks byte
+}</code></pre>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-title">String bukan daftar karakter</span>
+      String berisi byte. <code>range</code> mendekode UTF-8 menjadi rune, sedangkan
+      <code>s[i]</code> memberi satu byte. Kalau perlu mengubah karakter, ubah lewat
+      <code>[]rune(s)</code>, lalu jadikan string lagi.
+    </div>
+
+    <h2>break, continue, dan goto</h2>
+    <p>
+      <code>break</code> keluar dari loop atau switch terdekat; <code>continue</code> melompat
+      ke iterasi berikutnya. Untuk keluar dari loop bersarang, beri label pada loop lalu
+      <code>break label</code>. <code>goto</code> ada, tetapi jarang dipakai karena membuat
+      alur sulit dibaca.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/label.go</span><span class="lang">Go</span></div>
+      <pre><code>luar:
+for i := 0; i &lt; 3; i++ {
+    for j := 0; j &lt; 3; j++ {
+        if j == 2 {
+            break luar
+        }
+    }
+}</code></pre>
+    </div>
+
+    <section class="lab" data-lab="g4">
+      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>FizzBuzz tanpa while</h3></div>
+      <div class="lab-split">
+        <div class="lab-problem">
+          <h4>Soal</h4>
+          <p>Buat fungsi <code>Fizz(n int) []string</code> yang mengembalikan daftar untuk
+          angka 1 sampai <code>n</code>: "Fizz" bila habis dibagi 3, "Buzz" bila habis dibagi 5,
+          "FizzBuzz" bila keduanya, selain itu angka sebagai string.</p>
+          <pre class="lab-io">Fizz(5) → ["1","2","Fizz","4","Buzz"]</pre>
+          <ul>
+            <li>Gunakan <code>for</code> dan <code>if/else if</code>.</li>
+            <li>Periksa kelipatan 15 lebih dulu.</li>
+            <li>Pakai <code>strconv.Itoa</code> untuk mengubah angka.</li>
+          </ul>
+        </div>
+        <div class="lab-work">
+          <div class="lab-toolbar">
+            <span class="lab-file">fizz.go</span>
+            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
+            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
+          </div>
+          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G4" placeholder="func Fizz(n int) []string {
+    ...
+}"></textarea>
+          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>func Fizz(n int) []string {
+    hasil := make([]string, 0, n)
+    for i := 1; i &lt;= n; i++ {
+        switch {
+        case i%15 == 0:
+            hasil = append(hasil, "FizzBuzz")
+        case i%3 == 0:
+            hasil = append(hasil, "Fizz")
+        case i%5 == 0:
+            hasil = append(hasil, "Buzz")
+        default:
+            hasil = append(hasil, strconv.Itoa(i))
+        }
+    }
+    return hasil
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="g4"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="g3-komposit.html"><span class="dir">Sebelumnya</span>G3 · Tipe komposit</a>
+      <a class="next" href="g5-fungsi.html"><span class="dir">Berikutnya</span>G5 · Fungsi</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+</footer>
+
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

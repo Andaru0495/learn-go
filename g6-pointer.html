@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G6 · Pointer &amp; memori — Paham Backend Go</title>
+<meta name="description" content="Dasar Go: pointer dasar, pointer ke struct, map, slice, memori dan garbage collector, serta sekilas escape analysis.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="g6">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">dasar go · G6 pointer &amp; memori</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Mulai</p>
+    <nav class="side-nav">
+    <a href="index.html" data-nav="home">Beranda</a>
+    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+    </nav>
+    <p class="side-label side-label--group">Dasar Go</p>
+    <nav class="side-nav">
+    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+    <a href="g6-pointer.html" data-nav="g6" class="is-active" aria-current="page"><span class="num">G6</span> Pointer &amp; memori</a>
+    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+    </nav>
+    <p class="side-label side-label--group">Backend Go</p>
+    <nav class="side-nav">
+    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Dasar Go · G6</span>
+    <h1>Pointer dan cara Go mengelola memori</h1>
+    <p class="lead">
+      Pointer menyimpan alamat nilai. Ia dipakai agar fungsi bisa mengubah nilai asli, agar
+      data besar tidak disalin, dan agar struct bisa dipakai bersama. Go tetap punya garbage
+      collector, jadi kamu jarang membebaskan memori secara manual.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Membaca <code>&amp;x</code>, <code>*p</code>, dan <code>*T</code> tanpa bingung.</li>
+        <li>Menjelaskan nilai vs pointer pada struct, map, dan slice.</li>
+        <li>Memahami peran garbage collector dan escape analysis secara garis besar.</li>
+        <li>Tahu kapan memilih parameter pointer dan kapan nilai.</li>
+      </ul>
+    </div>
+
+    <h2>Dasar pointer</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/pointer.go</span><span class="lang">Go</span></div>
+      <pre><code>x := 42
+p := &amp;x     // p bertipe *int
+fmt.Println(*p) // 42, dereference
+*p = 7
+fmt.Println(x)  // 7</code></pre>
+    </div>
+
+    <p>
+      <code>&amp;</code> mengambil alamat, <code>*</code> membaca atau menulis nilai di alamat
+      itu. Pointer yang belum diisi bernilai <code>nil</code>, dan melakukan dereference pada
+      pointer nil akan panic.
+    </p>
+
+    <h2>Pointer dan struct</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/struct_pointer.go</span><span class="lang">Go</span></div>
+      <pre><code>type Student struct{ Name string }
+
+a := Student{Name: "Budi"}
+b := &amp;a
+b.Name = "Ani"        // sama dengan (*b).Name
+fmt.Println(a.Name)   // Ani
+
+c := a                // salinan nilai
+c.Name = "Citra"
+fmt.Println(a.Name)   // Ani, asli tidak berubah</code></pre>
+    </div>
+
+    <h2>Map dan slice sudah berbagi data</h2>
+    <p>
+      Map dan slice tidak perlu pointer untuk "mengubah isi". Menyalin map menyalin referensi
+      ke tabel yang sama; menyalin slice menyalin header yang menunjuk array dasar yang sama.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/map_slice.go</span><span class="lang">Go</span></div>
+      <pre><code>m1 := map[string]int{"a": 1}
+m2 := m1
+m2["a"] = 9
+fmt.Println(m1["a"]) // 9
+
+s1 := []int{1, 2, 3}
+s2 := s1
+s2[0] = 9
+fmt.Println(s1[0]) // 9</code></pre>
+    </div>
+
+    <h2>Memori dan garbage collector</h2>
+    <p>
+      Variabel lokal biasanya dialokasikan di stack. Kalau alamatnya keluar dari fungsi
+      (misalnya dikembalikan sebagai pointer), kompiler memindahkannya ke heap. Inilah
+      <em>escape analysis</em>. Garbage collector membebaskan objek heap yang sudah tidak
+      terjangkau, sehingga kamu tidak memanggil <code>free</code>.
+    </p>
+
+    <div class="callout tip">
+      <span class="callout-title">Kapan pakai pointer</span>
+      Pakai pointer bila fungsi harus mengubah nilai pemanggil, bila struct besar dan sering
+      disalin, atau bila keberadaan nilai penting (bisa <code>nil</code>). Untuk struct kecil
+      yang hanya dibaca, nilai biasa sering lebih sederhana.
+    </div>
+
+    <section class="lab" data-lab="g6">
+      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Tambahkan umur lewat pointer</h3></div>
+      <div class="lab-split">
+        <div class="lab-problem">
+          <h4>Soal</h4>
+          <p>Buat method <code>UlangTahun()</code> pada <code>Student</code> yang menambah field
+          <code>Age</code> sebesar 1. Perubahan harus terlihat pada nilai pemanggil.</p>
+          <pre class="lab-io">s := Student{Age: 20}
+s.UlangTahun()
+s.Age → 21</pre>
+          <ul>
+            <li>Gunakan receiver pointer.</li>
+            <li>Field harus bisa diubah dari method.</li>
+          </ul>
+        </div>
+        <div class="lab-work">
+          <div class="lab-toolbar">
+            <span class="lab-file">student.go</span>
+            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
+            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
+          </div>
+          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G6" placeholder="type Student struct {
+    Age int
+}
+
+func (s *Student) UlangTahun() {
+    ...
+}"></textarea>
+          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>type Student struct {
+    Age int
+}
+
+func (s *Student) UlangTahun() {
+    s.Age++
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <h2>Cek pemahaman</h2>
+    <p class="muted">Lima soal dipilih acak dari bank 20 soal yang sudah ada.</p>
+    <div class="quiz-bank" data-quiz-bank="g2" data-quiz-count="5"></div>
+    <noscript>
+      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+    </noscript>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="g6"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="g5-fungsi.html"><span class="dir">Sebelumnya</span>G5 · Fungsi</a>
+      <a class="next" href="g7-interface.html"><span class="dir">Berikutnya</span>G7 · Method &amp; interface</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+</footer>
+
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

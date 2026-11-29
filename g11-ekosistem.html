@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G11 · Testing, stdlib &amp; ekosistem — Paham Backend Go</title>
+<meta name="description" content="Dasar Go: testing, table-driven test, mock, httptest, benchmark, coverage, standard library penting, dan ekosistem CLI, web, ORM, logging, realtime, gRPC.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="g11">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">dasar go · G11 testing, stdlib &amp; ekosistem</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Mulai</p>
+    <nav class="side-nav">
+    <a href="index.html" data-nav="home">Beranda</a>
+    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+    </nav>
+    <p class="side-label side-label--group">Dasar Go</p>
+    <nav class="side-nav">
+    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+    <a href="g11-ekosistem.html" data-nav="g11" class="is-active" aria-current="page"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+    </nav>
+    <p class="side-label side-label--group">Backend Go</p>
+    <nav class="side-nav">
+    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Dasar Go · G11</span>
+    <h1>Testing, standard library, dan ekosistem</h1>
+    <p class="lead">
+      Bagian terakhir Dasar Go menyatukan alat yang akan kamu pakai di proyek nyata: tes dan
+      benchmark, paket standar yang sering muncul, lalu peta ekosistem dari CLI sampai web,
+      database, logging, realtime, dan gRPC.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Menulis tes, table-driven test, mock sederhana, dan tes HTTP dengan <code>httptest</code>.</li>
+        <li>Menjalankan benchmark dan mengukur coverage.</li>
+        <li>Mengenali paket standar penting dan kegunaannya.</li>
+        <li>Mengetahui pilihan pustaka ekosistem serta topik lanjutan.</li>
+      </ul>
+    </div>
+
+    <h2>Testing dasar</h2>
+    <p>
+      Berkas tes berakhiran <code>_test.go</code> dan dijalankan dengan <code>go test ./...</code>.
+      Fungsi tes diawali <code>Test</code> dan menerima <code>*testing.T</code>.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/jumlah_test.go</span><span class="lang">Go</span></div>
+      <pre><code>func TestJumlah(t *testing.T) {
+    got := Jumlah(2, 3)
+    if got != 5 {
+        t.Errorf("Jumlah(2,3) = %d; ingin 5", got)
+    }
+}</code></pre>
+    </div>
+
+    <h2>Table-driven test, mock, dan httptest</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/table_test.go</span><span class="lang">Go</span></div>
+      <pre><code>func TestKategori(t *testing.T) {
+    kasus := []struct {
+        umur int
+        ingin string
+    }{
+        {10, "anak"},
+        {20, "dewasa"},
+    }
+    for _, k := range kasus {
+        if got := Kategori(k.umur); got != k.ingin {
+            t.Errorf("umur %d: dapat %q", k.umur, got)
+        }
+    }
+}</code></pre>
+    </div>
+
+    <p>
+      Mock dan stub dipakai untuk mengganti dependency yang lambat atau tidak stabil, misalnya
+      repository palsu. Untuk handler HTTP, <code>httptest.NewRecorder</code> dan
+      <code>httptest.NewServer</code> menguji request tanpa membuka port sungguhan.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/http_test.go</span><span class="lang">Go</span></div>
+      <pre><code>req := httptest.NewRequest(http.MethodGet, "/health", nil)
+rec := httptest.NewRecorder()
+handler.ServeHTTP(rec, req)
+
+if rec.Code != http.StatusOK {
+    t.Errorf("status %d", rec.Code)
+}</code></pre>
+    </div>
+
+    <h2>Benchmark dan coverage</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">terminal</span><span class="lang">sh</span></div>
+      <pre><code>go test -bench . -benchmem ./...
+go test -cover ./...
+go test -coverprofile=cover.out ./...
+go tool cover -html=cover.out</code></pre>
+    </div>
+
+    <h2>Paket standar yang sering dipakai</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Paket</th><th>Kegunaan</th></tr></thead>
+        <tbody>
+          <tr><td><code>io</code>, <code>os</code></td><td>Baca tulis stream dan berkas</td></tr>
+          <tr><td><code>bufio</code></td><td>Buffered reader/writer</td></tr>
+          <tr><td><code>flag</code></td><td>Parsing argumen CLI sederhana</td></tr>
+          <tr><td><code>time</code></td><td>Waktu, durasi, timer</td></tr>
+          <tr><td><code>encoding/json</code></td><td>Encode/decode JSON</td></tr>
+          <tr><td><code>log/slog</code></td><td>Logging terstruktur</td></tr>
+          <tr><td><code>regexp</code></td><td>Ekspresi reguler</td></tr>
+          <tr><td><code>embed</code>/<code>go:embed</code></td><td>Menyematkan berkas ke biner</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Peta ekosistem</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kebutuhan</th><th>Pilihan populer</th></tr></thead>
+        <tbody>
+          <tr><td>CLI</td><td><code>cobra</code>, <code>urfave/cli</code>, <code>bubbletea</code></td></tr>
+          <tr><td>Web</td><td><code>net/http</code>, <code>gin</code>, <code>echo</code>, <code>fiber</code>, <code>beego</code></td></tr>
+          <tr><td>Database</td><td><code>pgx</code>, <code>GORM</code></td></tr>
+          <tr><td>Logging</td><td><code>zerolog</code>, <code>zap</code>, <code>log/slog</code></td></tr>
+          <tr><td>Realtime</td><td><code>melody</code>, <code>centrifugo</code></td></tr>
+          <tr><td>RPC</td><td><code>gRPC</code> + Protocol Buffers</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Topik lanjutan (peta, bukan hafalan)</h2>
+    <p>
+      Setelah dasar kuat, kamu bisa menyentuh analisis escape secara mendalam, reflection,
+      paket <code>unsafe</code>, build constraint, CGO, flag compiler/linker, plugin, serta
+      profiling dengan <code>pprof</code> dan trace. Untuk deployment, pelajari cross-compilation
+      dan cara membangun biner kecil.
+    </p>
+
+    <div class="callout tip">
+      <span class="callout-title">Urutan belajar yang sehat</span>
+      Kuasai tes dan standard library sebelum menambah framework. Sebagian besar kebutuhan
+      backend bisa diselesaikan dengan <code>net/http</code>, <code>database/sql</code> atau
+      pgx, dan <code>log/slog</code> tanpa dependency besar.
+    </div>
+
+    <section class="lab" data-lab="g11">
+      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Table-driven test untuk Kategori</h3></div>
+      <div class="lab-split">
+        <div class="lab-problem">
+          <h4>Soal</h4>
+          <p>Buat fungsi <code>Kategori(umur int) string</code> yang mengembalikan
+          <code>"anak"</code> bila umur &lt; 18 dan <code>"dewasa"</code> bila tidak. Lalu tulis
+          table-driven test yang menguji dua kasus.</p>
+          <pre class="lab-io">Kategori(10) → "anak"
+Kategori(20) → "dewasa"</pre>
+          <ul>
+            <li>Buat slice struct kasus berisi input dan hasil yang diinginkan.</li>
+            <li>Gunakan <code>t.Errorf</code> untuk melaporkan kegagalan.</li>
+          </ul>
+        </div>
+        <div class="lab-work">
+          <div class="lab-toolbar">
+            <span class="lab-file">kategori_test.go</span>
+            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
+            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
+          </div>
+          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G11" placeholder="func Kategori(umur int) string {
+    ...
+}
+
+func TestKategori(t *testing.T) {
+    ...
+}"></textarea>
+          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>func Kategori(umur int) string {
+    if umur &lt; 18 {
+        return "anak"
+    }
+    return "dewasa"
+}
+
+func TestKategori(t *testing.T) {
+    kasus := []struct {
+        umur  int
+        ingin string
+    }{
+        {10, "anak"},
+        {20, "dewasa"},
+    }
+    for _, k := range kasus {
+        if got := Kategori(k.umur); got != k.ingin {
+            t.Errorf("Kategori(%d) = %q; ingin %q", k.umur, got, k.ingin)
+        }
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="g11"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="g10-konkurensi.html"><span class="dir">Sebelumnya</span>G10 · Konkurensi &amp; context</a>
+      <a class="next" href="01-peta.html"><span class="dir">Berikutnya</span>01 · Peta &amp; alur request</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+</footer>
+
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

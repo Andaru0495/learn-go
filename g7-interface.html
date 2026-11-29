@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G7 · Method &amp; interface — Paham Backend Go</title>
+<meta name="description" content="Dasar Go: method vs fungsi, receiver nilai dan pointer, interface implisit, empty interface, embedding interface, type assertion, type switch.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="g7">
+<a class="skip-link" href="#isi">Lewati ke materi</a>
+
+<header class="topbar">
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">☰ Menu</button>
+  <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
+  <span class="topbar-note">dasar go · G7 method &amp; interface</span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-label">Mulai</p>
+    <nav class="side-nav">
+    <a href="index.html" data-nav="home">Beranda</a>
+    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+    </nav>
+    <p class="side-label side-label--group">Dasar Go</p>
+    <nav class="side-nav">
+    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+    <a href="g7-interface.html" data-nav="g7" class="is-active" aria-current="page"><span class="num">G7</span> Method &amp; interface</a>
+    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+    </nav>
+    <p class="side-label side-label--group">Backend Go</p>
+    <nav class="side-nav">
+    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+    </nav>
+    <div class="side-progress">
+      <p class="side-label">Progres</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
+    </div>
+    <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
+  </aside>
+
+  <main class="content" id="isi">
+    <span class="eyebrow">Dasar Go · G7</span>
+    <h1>Method dan interface: perilaku tanpa pewarisan</h1>
+    <p class="lead">
+      Method menempelkan perilaku pada tipe. Interface mendeskripsikan perilaku yang dibutuhkan
+      tanpa menyebut tipe konkret. Yang paling penting: implementasi interface terjadi secara
+      implisit, cukup dengan memiliki method yang cocok.
+    </p>
+
+    <div class="objectives">
+      <h2>Tujuan bagian ini</h2>
+      <ul>
+        <li>Membedakan method dan fungsi biasa lewat receiver.</li>
+        <li>Memilih receiver nilai atau pointer dan memahami akibatnya.</li>
+        <li>Menulis interface, empty interface, dan embedding interface.</li>
+        <li>Memakai type assertion dan type switch dengan aman.</li>
+      </ul>
+    </div>
+
+    <h2>Method vs fungsi</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/method.go</span><span class="lang">Go</span></div>
+      <pre><code>type Student struct{ Name string }
+
+func (s Student) Nama() string { // method
+    return s.Name
+}
+
+func Nama(s Student) string { // fungsi biasa
+    return s.Name
+}</code></pre>
+    </div>
+
+    <p>
+      Method punya receiver di antara <code>func</code> dan nama method. Receiver nilai menerima
+      salinan; receiver pointer menerima alamat dan bisa mengubah nilai asli.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Receiver</th><th>Efek</th><th>Cocok untuk</th></tr></thead>
+        <tbody>
+          <tr><td><code>(s Student)</code></td><td>Bekerja pada salinan</td><td>Baca saja, struct kecil</td></tr>
+          <tr><td><code>(s *Student)</code></td><td>Bisa mengubah nilai asli</td><td>Mutasi, struct besar, konsistensi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Interface implisit</h2>
+    <p>
+      Interface mendaftar method. Tipe apa pun yang punya semua method itu otomatis memenuhinya,
+      tanpa kata kunci <code>implements</code>. Interface kecil lebih mudah dipenuhi dan diuji.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/interface.go</span><span class="lang">Go</span></div>
+      <pre><code>type Repository interface {
+    GetCourse(ctx context.Context, id int64) (Course, error)
+}
+
+type PostgresRepository struct{ q *db.Queries }
+
+func (r *PostgresRepository) GetCourse(ctx context.Context, id int64) (Course, error) {
+    // ...
+}
+
+var repo Repository = &amp;PostgresRepository{}</code></pre>
+    </div>
+
+    <h2>Empty interface dan embedding interface</h2>
+    <p>
+      <code>any</code> (alias <code>interface{}</code>) tidak mensyaratkan method, sehingga bisa
+      menyimpan nilai tipe apa pun. Interface juga bisa menyematkan interface lain untuk
+      menggabungkan kontrak.
+    </p>
+
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/any.go</span><span class="lang">Go</span></div>
+      <pre><code>var x any = 42
+
+type Reader interface{ Read(p []byte) (int, error) }
+type Writer interface{ Write(p []byte) (int, error) }
+type ReadWriter interface {
+    Reader
+    Writer
+}</code></pre>
+    </div>
+
+    <h2>Type assertion dan type switch</h2>
+    <div class="code-card">
+      <div class="code-head"><span class="path">contoh/assert.go</span><span class="lang">Go</span></div>
+      <pre><code>s, ok := x.(string) // aman: ok=false bila bukan string
+if ok {
+    fmt.Println(s)
+}
+
+switch v := x.(type) {
+case string:
+    fmt.Println("string", v)
+case int:
+    fmt.Println("int", v)
+default:
+    fmt.Println("tipe lain")
+}</code></pre>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-title">Interface kosong bukan berarti bebas</span>
+      Menyimpan nilai di <code>any</code> menghilangkan informasi tipe statis. Kamu harus
+      melakukan assertion atau type switch untuk memakainya, dan itu bisa gagal saat runtime.
+      Gunakan hanya bila tipe memang benar-benar beragam.
+    </div>
+
+    <section class="lab" data-lab="g7">
+      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Interface bentuk</h3></div>
+      <div class="lab-split">
+        <div class="lab-problem">
+          <h4>Soal</h4>
+          <p>Buat interface <code>Bentuk</code> dengan method <code>Luas() float64</code>.
+          Buat tipe <code>Persegi</code> dengan field <code>Sisi float64</code> yang memenuhinya.
+          Lalu tulis fungsi <code>TotalLuas(bs []Bentuk) float64</code>.</p>
+          <pre class="lab-io">TotalLuas([]Bentuk{Persegi{2}, Persegi{3}}) → 13</pre>
+          <ul>
+            <li>Implementasi interface secara implisit, tanpa kata kunci.</li>
+            <li>Fungsi menerima slice interface, bukan tipe konkret.</li>
+          </ul>
+        </div>
+        <div class="lab-work">
+          <div class="lab-toolbar">
+            <span class="lab-file">bentuk.go</span>
+            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
+            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
+          </div>
+          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G7" placeholder="type Bentuk interface {
+    Luas() float64
+}"></textarea>
+          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>type Bentuk interface {
+    Luas() float64
+}
+
+type Persegi struct{ Sisi float64 }
+
+func (p Persegi) Luas() float64 {
+    return p.Sisi * p.Sisi
+}
+
+func TotalLuas(bs []Bentuk) float64 {
+    total := 0.0
+    for _, b := range bs {
+        total += b.Luas()
+    }
+    return total
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-tools">
+      <label class="done-toggle"><input type="checkbox" data-done="g7"> Saya sudah paham bagian ini</label>
+    </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="g6-pointer.html"><span class="dir">Sebelumnya</span>G6 · Pointer &amp; memori</a>
+      <a class="next" href="g8-error-generics.html"><span class="dir">Berikutnya</span>G8 · Error &amp; generics</a>
+    </nav>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+</footer>
+
+<script src="assets/questions.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
