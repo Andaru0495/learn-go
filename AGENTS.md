@@ -1,3 +1,6 @@
+# KONTEKS ANDARU SAAT INI
+See @CATATAN-BELAJAR.md for the learner's current progress, pinned concepts, and how explanations should be delivered. Update that file after meaningful learning sessions. When asked about Andaru's learning context, read it before answering.
+
 # AGENTS.md
 
 Konteks tetap untuk folder ini. Baca tiap sesi sebelum menjawab atau mengubah apa pun.

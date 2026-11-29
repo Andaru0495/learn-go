@@ -1,0 +1,15 @@
+# Versi lokal: aplikasi dengan tutor chat + server cmd headless.
+# Repo global (learn-go) tetap berisi situs statis yang sudah di-push.
+ruang-belajar.html
+tutor/
+jalankan-tutor.sh
+
+# Catatan belajar personal Andaru (dipakai lewat @CATATAN-BELAJAR.md di AGENTS.md).
+CATATAN-BELAJAR.md
+
+# Konfigurasi/sesi lokal Command Code.
+.commandcode/
+
+# Sisa Python.
+__pycache__/
+*.pyc
