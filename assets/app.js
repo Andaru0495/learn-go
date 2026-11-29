@@ -24,6 +24,25 @@
 
   var done = readDone();
 
+  /* ---------- denyut dekoratif ---------- */
+
+  function pulse() {
+    var mark = document.querySelector(".brand-mark");
+    var bar = document.querySelector(".progress");
+    var targets = [mark, bar];
+    for (var i = 0; i < targets.length; i += 1) {
+      var el = targets[i];
+      if (!el) continue;
+      el.classList.remove("is-pulse");
+      /* memaksa reflow supaya animasi bisa diputar ulang */
+      void el.offsetWidth;
+      el.classList.add("is-pulse");
+      window.setTimeout(function (node) {
+        return function () { node.classList.remove("is-pulse"); };
+      }(el), 700);
+    }
+  }
+
   function updateProgress() {
     var count = 0;
     DONE_ITEMS.forEach(function (id) {
@@ -56,6 +75,7 @@
           if (wrap) wrap.classList.toggle("is-done", box.checked);
         });
         updateProgress();
+        pulse();
       });
     });
   }
@@ -269,6 +289,7 @@
             feedback.textContent = (correct ? "Benar. " : "Belum tepat. ") + why;
           }
 
+          pulse();
           updateQuizSummary();
         });
       });
@@ -367,6 +388,147 @@
     });
   }
 
+  /* ---------- hiasan interaktif: hamparan titik hero ---------- */
+
+  function initHeroDots() {
+    var content = document.querySelector(".content");
+    if (!content || !window.requestAnimationFrame) return;
+
+    var reduce = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
+    var coarse = window.matchMedia
+      ? window.matchMedia("(pointer: coarse)").matches
+      : false;
+
+    var canvas = document.createElement("canvas");
+    canvas.className = "hero-dots";
+    canvas.setAttribute("aria-hidden", "true");
+    content.insertBefore(canvas, content.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    if (!ctx) { content.removeChild(canvas); return; }
+
+    var GAP = 26;
+    var RADIUS = 108;
+    var dots = [];
+    var width = 0;
+    var height = 0;
+    var dpr = 1;
+    var pointerX = -9999;
+    var pointerY = -9999;
+    var frame = null;
+
+    function heroHeight() {
+      var anchor = content.querySelector(".lead") || content.querySelector("h1");
+      if (!anchor) return Math.min(360, content.clientHeight);
+      var aRect = anchor.getBoundingClientRect();
+      var cRect = content.getBoundingClientRect();
+      var bottom = aRect.bottom - cRect.top + 30;
+      return Math.max(200, Math.min(bottom, 560));
+    }
+
+    function build() {
+      width = content.clientWidth;
+      height = heroHeight();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.style.height = height + "px";
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = [];
+      for (var y = GAP; y < height; y += GAP) {
+        for (var x = GAP; x < width; x += GAP) {
+          dots.push({ bx: x, by: y, x: x, y: y, tx: x, ty: y });
+        }
+      }
+    }
+
+    function target() {
+      for (var i = 0; i < dots.length; i += 1) {
+        var d = dots[i];
+        var dx = d.bx - pointerX;
+        var dy = d.by - pointerY;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < RADIUS) {
+          var t = 1 - dist / RADIUS;
+          var push = t * t * 10;
+          d.tx = d.bx + (dist ? dx / dist : 0) * push;
+          d.ty = d.by + (dist ? dy / dist : 0) * push;
+        } else {
+          d.tx = d.bx;
+          d.ty = d.by;
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      for (var i = 0; i < dots.length; i += 1) {
+        var d = dots[i];
+        d.x += (d.tx - d.x) * 0.16;
+        d.y += (d.ty - d.y) * 0.16;
+        var dx = d.bx - pointerX;
+        var dy = d.by - pointerY;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var near = dist < RADIUS ? 1 - dist / RADIUS : 0;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 1.1 + near * 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = near > 0.02
+          ? "rgba(29,78,137," + (0.16 + near * 0.34).toFixed(3) + ")"
+          : "rgba(92,99,109,.22)";
+        ctx.fill();
+      }
+    }
+
+    function settling() {
+      for (var i = 0; i < dots.length; i += 1) {
+        if (Math.abs(dots[i].tx - dots[i].x) > 0.25 ||
+            Math.abs(dots[i].ty - dots[i].y) > 0.25) return true;
+      }
+      return false;
+    }
+
+    function tick() {
+      frame = null;
+      target();
+      draw();
+      if (settling()) frame = window.requestAnimationFrame(tick);
+    }
+
+    function kick() {
+      if (frame === null) frame = window.requestAnimationFrame(tick);
+    }
+
+    build();
+    target();
+    draw();
+
+    if (!reduce && !coarse) {
+      content.addEventListener("pointermove", function (event) {
+        var rect = canvas.getBoundingClientRect();
+        pointerX = event.clientX - rect.left;
+        pointerY = event.clientY - rect.top;
+        kick();
+      });
+      content.addEventListener("pointerleave", function () {
+        pointerX = -9999;
+        pointerY = -9999;
+        kick();
+      });
+    }
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        build();
+        target();
+        draw();
+      }, 150);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     bindMenu();
     bindDoneToggles();
@@ -374,6 +536,7 @@
     bindMCQ();
     bindQuizReset();
     bindParsons();
+    initHeroDots();
     updateProgress();
     updateQuizSummary();
   });
