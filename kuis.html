@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kuis campuran — Paham Backend Go</title>
-<meta name="description" content="Kuis acak 12 soal dari bank 260 soal tentang dasar Go, handler, service, repository, sqlc, migrasi, auth, HTMX, dan testing di repo Website-Go.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Kuis acak 12 soal dari bank 260 soal tentang dasar Go dan backend.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="kuis">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,93 +17,136 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis" class="is-active" aria-current="page"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis" class="is-active" aria-current="page"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Uji diri</span>
-    <h1>Kuis campuran</h1>
-    <p class="lead">
-      Dua belas soal acak dari bank 260 soal lintas materi, dari dasar Go sampai backend. Jawab tanpa membuka halaman lain dulu.
-      Setiap pilihan punya penjelasan — termasuk pilihan yang salah, supaya kamu tahu
-      miskonsepsi apa yang sedang diuji. Setiap muat ulang atau tekan “Soal baru”,
-      undian soalnya berubah.
-    </p>
+<h1>Kuis campuran</h1>
+<p class="lead">
+  Dua belas soal acak dari bank 260 soal lintas materi, dari dasar Go sampai backend.
+  Jawab tanpa membuka halaman lain dulu. Setiap pilihan punya penjelasan, termasuk pilihan
+  yang salah, supaya kamu tahu miskonsepsi apa yang sedang diuji.
+</p>
 
-    <div class="quiz-bar">
-      <span>Terjawab <strong id="quiz-answered">0</strong>/<strong id="quiz-total">12</strong></span>
-      <span>Benar <strong id="quiz-correct">0</strong></span>
-      <button type="button" class="btn" id="quiz-reset">Soal baru</button>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Membaca ulang membuat materi terasa akrab, tetapi belum tentu tersimpan. Kuis memaksa kamu
+  mengambil jawaban dari ingatan. Kesalahan yang muncul justru menunjukkan bagian mana yang
+  perlu dibaca ulang.
+</p>
+
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Menguji pemahaman alur request dan tugas tiap lapisan.</li>
+    <li>Mengenali istilah yang masih terasa asing.</li>
+    <li>Melatih menjelaskan konsep dengan kata-katamu sendiri.</li>
+  </ul>
+</div>
+
+<div class="quiz-bar">
+  <span>Terjawab <strong id="quiz-answered">0</strong>/<strong id="quiz-total">12</strong></span>
+  <span>Benar <strong id="quiz-correct">0</strong></span>
+  <button type="button" class="btn" id="quiz-reset">Soal baru</button>
+</div>
+<p id="quiz-note" class="small" aria-live="polite"></p>
+
+<div id="quiz" data-quiz-bank="all" data-quiz-count="12"></div>
+
+<h2>Cara memakai hasilnya</h2>
+<p>
+  Skor bukan rapor. Ia hanya penunjuk bagian mana yang perlu dibaca ulang. Kalau salah,
+  baca alasan untuk setiap pilihan, lalu buka halaman terkait dan coba jelaskan dengan kata-katamu
+  sendiri. Setelah itu, ulangi besok — bukan langsung hari ini.
+</p>
+
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Menebak tanpa membaca alasan.</strong> Alasan setiap pilihan adalah bagian belajar yang paling berharga.</li>
+  <li><strong>Membuka catatan saat menjawab.</strong> Kamu menguji kemampuan mencari, bukan kemampuan mengingat.</li>
+  <li><strong>Mengulang langsung setelah salah.</strong> Beri jeda sehari agar ingatan benar-benar diambil ulang.</li>
+</ul>
+
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Kuis ini alat diagnosa, bukan rapor.</li>
+  <li>Salah itu petunjuk halaman mana yang perlu dibaca ulang.</li>
+  <li>Ulangi setelah jeda, bukan langsung di menit yang sama.</li>
+</ol>
+
+<h2>Latihan: lacak tanpa melihat</h2>
+<div class="exercise">
+  <h3>Dari klik sampai pesan di layar</h3>
+  <p>
+    Admin menekan Hapus pada course yang masih dipakai batch. Tuliskan urutan lima langkah
+    dari PostgreSQL sampai pesan muncul di <code>#flash</code>.
+  </p>
+  <details class="reveal">
+    <summary>Lihat jawaban</summary>
+    <div>
+      <ol>
+        <li>PostgreSQL menolak DELETE karena foreign key (SQLSTATE <code>23503</code>).</li>
+        <li>Repository memetakan ke <code>apperr.ErrConflict</code>.</li>
+        <li>Handler melihat status 409 lalu memanggil <code>web.ErrorToFlash</code>.</li>
+        <li><code>ErrorToFlash</code> memasang <code>HX-Retarget: #flash</code> dan mengirim fragmen pesan.</li>
+        <li>HTMX menukar isi <code>#flash</code>; data tidak berubah.</li>
+      </ol>
     </div>
-    <p id="quiz-note" class="small" aria-live="polite"></p>
+  </details>
+</div>
 
-    <div id="quiz" data-quiz-bank="all" data-quiz-count="12"></div>
+<h2>Setelah kuis</h2>
+<p>
+  Buka <a href="glosarium.html">Glosarium</a> untuk mengulang istilah yang masih terasa asing.
+  Kalau ada halaman yang skornya rendah, baca ulang halaman itu besok, lalu kerjakan kuis lagi
+  tanpa melihat catatan.
+</p>
 
-    <h2>Bonus: lacak tanpa melihat</h2>
-    <div class="exercise">
-      <h3>Dari klik sampai pesan di layar</h3>
-      <p>
-        Admin menekan Hapus pada course yang masih dipakai batch. Tuliskan urutan lima langkah
-        dari PostgreSQL sampai pesan muncul di <code>#flash</code>.
-      </p>
-      <details class="reveal">
-        <summary>Lihat jawaban</summary>
-        <div>
-          <ol>
-            <li>PostgreSQL menolak DELETE karena foreign key (SQLSTATE 23503).</li>
-            <li>Repository memetakan ke <code>apperr.ErrConflict</code>.</li>
-            <li>Handler melihat status 409 lalu memanggil <code>web.ErrorToFlash</code>.</li>
-            <li><code>ErrorToFlash</code> memasang <code>HX-Retarget: #flash</code> dan mengirim fragment pesan.</li>
-            <li>HTMX menukar isi <code>#flash</code>; data tidak berubah.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
-
-    <p class="muted">
-      Skor tidak disimpan permanen. Kalau ingin mengulang besok, cukup muat ulang halaman dan
-      tekan “Soal baru”. Mengulang setelah jeda lebih berguna daripada mengulang langsung, dan
-      soal yang berbeda memaksa kamu mengambil ulang dari ingatan, bukan menghafal urutan.
-    </p>
+<h2>Penghubung</h2>
+<p>
+  Kamu sudah menguji ingatan dari seluruh materi. Halaman berikutnya, glosarium, merangkum
+  istilah-istilahnya agar mudah dicari saat kamu membaca kode asli.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="kuis"> Saya sudah menyelesaikan kuis ini</label>
@@ -117,10 +160,11 @@
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

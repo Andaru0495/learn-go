@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glosarium — Paham Backend Go</title>
-<meta name="description" content="Istilah backend Go yang dipakai di repo Website-Go, dijelaskan singkat.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Istilah dasar Go dan backend, dijelaskan dengan bahasa sehari-hari, analogi, dan halaman rujukan.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="glosarium">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,364 +17,852 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium" class="is-active" aria-current="page">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium" class="is-active" aria-current="page">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Rujukan cepat</span>
-    <h1>Glosarium</h1>
-    <p class="lead">
-      Istilah yang muncul di materi dan di kode. Klik untuk membuka. Gunakan sebagai
-      latihan ulang-ingat: baca istilahnya, coba jelaskan sendiri, baru buka jawabannya.
-    </p>
-
-    <h2>Notasi kode</h2>
-
-    <details class="flash">
-      <summary><code>h</code></summary>
-      <div><p>Penerima method (receiver) pada <code>*Handler</code>. Di dalam <code>func (h *Handler) Index(...)</code>, <code>h</code> menunjuk ke handler yang sedang menjalankan method itu.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>svc</code> / <code>h.svc</code></summary>
-      <div><p>Field <code>svc *Service</code> pada struct <code>Handler</code>. <code>h.svc.List(...)</code> berarti memanggil method <code>List</code> pada service yang dipegang handler itu, bukan memanggil paket.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>c</code></summary>
-      <div><p>Parameter <code>*echo.Context</code> di handler. Memberi akses ke request, response, dan helper seperti <code>c.Render</code>, <code>c.NoContent</code>, dan <code>c.Redirect</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>ctx</code></summary>
-      <div><p><code>context.Context</code> yang diteruskan ke service dan repository. Asalnya dari <code>c.Request().Context()</code>; dipakai agar pekerjaan berhenti saat request dibatalkan.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>r</code></summary>
-      <div><p>Penerima method pada <code>*PostgresRepository</code>. Dipakai untuk mengakses field <code>q</code> dan memanggil query hasil sqlc.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>q</code> / <code>r.q</code></summary>
-      <div><p>Field <code>*db.Queries</code> pada repository. Ini pegangan ke fungsi hasil generate sqlc, mis. <code>r.q.GetCourse(ctx, id)</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>d</code></summary>
-      <div><p>Struct dependensi router. Field seperti <code>d.Course</code> dan <code>d.AdminAuth</code> berisi modul serta middleware yang dirakit di titik masuk aplikasi.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>e</code> dan <code>g</code></summary>
-      <div><p><code>e</code> adalah instance Echo; <code>g</code> adalah grup rute hasil <code>e.Group(...)</code> yang membawa middleware bersama.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>inputFrom(c)</code></summary>
-      <div><p>Fungsi lokal paket handler yang mengubah form HTTP menjadi tipe <code>Input</code> service. Membaca <code>c.FormValue</code> hanya boleh dilakukan di lapisan handler.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>in</code>, <code>out</code>, <code>err</code></summary>
-      <div><p>Nama variabel biasa: <code>in</code> data masukan, <code>out</code> data hasil, <code>err</code> error. Tidak ada makna khusus di baliknya.</p></div>
-    </details>
-
-    <h2>OOP di Go</h2>
-
-    <details class="flash">
-      <summary>struct</summary>
-      <div><p>Kumpulan field bernama. Padanan <code>class</code> hanya untuk datanya; method ditulis terpisah, bukan di dalam struct.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>method</summary>
-      <div><p>Fungsi yang punya receiver, mis. <code>func (h *Handler) Index(...)</code>. Perilaku objek di Go selalu berbentuk method seperti ini.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>receiver</summary>
-      <div><p>Bagian <code>(h *Handler)</code> sebelum nama method. Padanan <code>this</code> di Java; di dalam method objeknya dipanggil lewat nama itu.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>pointer receiver</summary>
-      <div><p>Receiver bertipe <code>*T</code>, mis. <code>s *Service</code>. Tidak menyalin struct dan bisa mengubah isinya. Method dengan pointer receiver masuk ke method set <code>*T</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>konstruktor <code>New...</code></summary>
-      <div><p>Konvensi fungsi seperti <code>NewHandler</code> atau <code>NewService</code> yang mengembalikan pointer siap pakai. Bukan kata kunci bahasa seperti <code>new</code> di Java.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>exported / unexported</summary>
-      <div><p>Nama berhuruf besar diekspor (bisa dipakai paket lain); huruf kecil tidak. Cakupannya paket, bukan class. Contoh: <code>Handler</code> diekspor, field <code>svc</code> tidak.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>interface</summary>
-      <div><p>Kontrak berisi daftar method. Contoh di repo: <code>Repository</code>, <code>SessionVerifier</code>, dan interface bawaan <code>error</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>implementasi implisit</summary>
-      <div><p>Tidak ada kata kunci <code>implements</code>. Sebuah tipe otomatis memenuhi interface jika punya semua method dengan tanda tangan yang cocok.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>komposisi</summary>
-      <div><p>Objek memegang objek lain lewat field, mis. <code>Handler.svc</code>, <code>Service.repo</code>, dan <code>PostgresRepository.q</code>. Ini pengganti pewarisan di repo.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>embedding</summary>
-      <div><p>Menempelkan tipe lain tanpa nama field sehingga method-nya dipromosikan. Go menyediakannya, tetapi materi ini memakai komposisi bernama yang lebih eksplisit.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>polimorfisme</summary>
-      <div><p>Nilai interface bisa berisi implementasi berbeda. <code>Repository</code> bisa berisi <code>*PostgresRepository</code> di produksi atau fake di tes.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>interface <code>error</code></summary>
-      <div><p>Interface bawaan dengan satu method, <code>Error() string</code>. <code>*ValidationError</code> memenuhinya lewat <code>Error()</code>, dan <code>Unwrap()</code> membuat rantainya bisa ditelusuri <code>errors.Is</code>.</p></div>
-    </details>
-
-    <h2>Arsitektur</h2>
-
-    <details class="flash">
-      <summary>Handler</summary>
-      <div><p>Lapisan HTTP. Membaca request, memanggil service, memilih template dan status. Tidak menulis SQL dan tidak memuat aturan bisnis.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Service</summary>
-      <div><p>Lapisan aturan bisnis. Melakukan normalisasi, validasi, dan keputusan operasi. Tidak mengimpor Echo; bergantung pada interface repository.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Repository</summary>
-      <div><p>Lapisan akses data. Membungkus kode sqlc, memetakan tipe database ke tipe modul, dan menerjemahkan error driver ke <code>apperr</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>viewmodel / DTO</summary>
-      <div><p>Tipe data milik modul, mis. <code>Course</code> dan <code>Input</code>. Memisahkan bentuk data internal dari bentuk baris database.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>apperr</code></summary>
-      <div><p>Paket error domain bersama: <code>ErrNotFound</code>, <code>ErrConflict</code>, <code>ErrValidation</code>, <code>ErrQuotaFull</code>, dan <code>ValidationError</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Middleware</summary>
-      <div><p>Fungsi yang membungkus handler: autentikasi, CSRF, logging, recovery, header keamanan. Dipasang global atau pada grup rute.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Route group</summary>
-      <div><p>Awalan rute dengan middleware bersama. Repo memakai grup <code>/admin</code> dengan auth dan <code>Cache-Control: no-store</code>.</p></div>
-    </details>
-
-    <h2>Database &amp; sqlc</h2>
-
-    <details class="flash">
-      <summary>sqlc</summary>
-      <div><p>Generator kode. Membaca query SQL dan skema migrasi, lalu menghasilkan fungsi Go bertipe di <code>generated/db</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>:one</code>, <code>:many</code>, <code>:exec</code></summary>
-      <div><p>Penanda jumlah hasil query. <code>:one</code> satu baris, <code>:many</code> banyak baris, <code>:exec</code> tanpa baris hasil.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>pgx / pgxpool</summary>
-      <div><p>Driver PostgreSQL untuk Go. <code>pgxpool</code> mengelola kumpulan koneksi yang dipakai bersama.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>pgtype.Text</code></summary>
-      <div><p>Tipe nullable hasil sqlc. <code>Valid=false</code> berarti kolom bernilai <code>NULL</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Migrasi</summary>
-      <div><p>Perubahan skema yang tercatat sebagai file SQL bernomor waktu, dengan blok <code>Up</code> dan <code>Down</code>. Dijalankan Goose.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Constraint</summary>
-      <div><p>Aturan di database: <code>CHECK</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>FOREIGN KEY</code>. Benteng terakhir, bukan pengganti validasi service.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Foreign key</summary>
-      <div><p>Referensi antar-tabel. Secara bawaan menolak penghapusan baris yang masih dirujuk, sehingga muncul SQLSTATE <code>23503</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Transaksi</summary>
-      <div><p>Rangkaian query yang harus berhasil semua atau dibatalkan semua. Repo memusatkannya di <code>database.WithTx</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>TIMESTAMPTZ</code> / <code>DATE</code></summary>
-      <div><p><code>TIMESTAMPTZ</code> untuk titik waktu; <code>DATE</code> untuk tanggal bisnis. Tampilan WIB diatur di helper template.</p></div>
-    </details>
-
-    <h2>HTTP, template, HTMX</h2>
-
-    <details class="flash">
-      <summary>Echo v5</summary>
-      <div><p>Framework HTTP Go yang dipakai repo. Handler berbentuk <code>func(c *echo.Context) error</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Context</summary>
-      <div><p>Membawa request, response, dan nilai per-request. <code>c.Request().Context()</code> diteruskan ke service agar pekerjaan berhenti saat request dibatalkan.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Halaman penuh vs fragment</summary>
-      <div><p>Halaman penuh memakai layout dan <code>&lt;html&gt;</code>; fragment hanya potongan HTML untuk ditukar HTMX. Pembeda utamanya header <code>HX-Request</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Layout</summary>
-      <div><p>Kerangka HTML bersama. Halaman mendefinisikan blok <code>content</code>; layout memanggilnya.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Flash</summary>
-      <div><p>Pesan singkat yang bertahan melewati redirect, disimpan di cookie dan dihapus setelah dibaca.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>HX-Redirect</code></summary>
-      <div><p>Header respons yang membuat HTMX memindahkan seluruh browser ke URL tujuan, bukan menukar target.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>HX-Retarget</code> / <code>HX-Reswap</code></summary>
-      <div><p>Mengubah elemen target dan cara penukaran untuk satu respons, mis. mengirim pesan error ke <code>#flash</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>HX-Trigger</code></summary>
-      <div><p>Header berisi JSON perintah sisi klien, mis. menampilkan toast setelah aksi tanpa redirect.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>Vary: HX-Request</code></summary>
-      <div><p>Memberi tahu cache bahwa respons berbeda tergantung header tersebut, sehingga fragment tidak tersaji ke navigasi biasa.</p></div>
-    </details>
-
-    <h2>Keamanan</h2>
-
-    <details class="flash">
-      <summary>Sesi</summary>
-      <div><p>Bukti login yang dibawa cookie. Di repo, sesi berupa payload JSON bertanda tangan, berlaku 1 jam.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>HMAC-SHA256</summary>
-      <div><p>Tanda tangan dengan kunci rahasia. Menjamin payload tidak berubah, bukan menyembunyikan isinya.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary><code>HttpOnly</code>, <code>SameSite</code>, <code>Secure</code></summary>
-      <div><p>Atribut cookie: mencegah akses JavaScript, membatasi pengiriman lintas situs, dan mewajibkan HTTPS di produksi.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>CSRF</summary>
-      <div><p>Serangan yang memaksa browser mengirim request ubah-data tanpa sepengetahuan pengguna. Dicegah dengan token yang tidak diketahui situs lain.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>User enumeration</summary>
-      <div><p>Kebocoran informasi tentang username mana yang terdaftar. Diatasi dengan pesan login seragam.</p></div>
-    </details>
-
-    <h2>Testing &amp; operasi</h2>
-
-    <details class="flash">
-      <summary>Fake repository</summary>
-      <div><p>Implementasi repository di memori untuk tes service. Cepat dan bisa memaksa skenario error.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Integration test</summary>
-      <div><p>Tes yang memakai PostgreSQL sungguhan untuk membuktikan SQL, constraint, dan transaksi.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Harness</summary>
-      <div><p>Kode penyiap tes: membuat database test, menerapkan migrasi, mengosongkan tabel, dan menyediakan helper seed.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Seed</summary>
-      <div><p>Data contoh untuk development, dibuat lewat <code>cmd/seed</code>.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Health check</summary>
-      <div><p>Rute <code>/health</code> yang mengembalikan JSON status aplikasi dan koneksi database. Satu-satunya JSON selain webhook.</p></div>
-    </details>
-
-    <details class="flash">
-      <summary>Hot reload</summary>
-      <div><p>Server dijalankan ulang otomatis saat kode berubah, di repo memakai <code>air</code>.</p></div>
-    </details>
-
-    <p class="muted" style="margin-top:28px">
-      Istilah yang belum ada di sini? Cari di <span class="path-badge">GLOSSARY.md</span> repo atau
-      <span class="path-badge">docs-publik/contract.md</span>.
-    </p>
+<h1>Glosarium</h1>
+<p class="lead">
+  Istilah yang muncul di materi dan di kode. Klik untuk membuka. Gunakan sebagai latihan
+  ulang-ingat: baca istilahnya, coba jelaskan sendiri, baru buka jawabannya.
+  Setiap entri punya arti harian, analogi, dan halaman tempat istilah itu dibahas.
+</p>
+
+<h2>Kenapa ini penting?</h2>
+<p>
+  Saat membaca kode asli, kamu akan bertemu istilah yang sudah lama tidak dibaca. Membuka satu
+  halaman materi hanya untuk mengingat satu kata terasa berat. Glosarium memberi jawaban singkat
+  tanpa kehilangan konteks.
+</p>
+
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Arti harian setiap istilah, bukan hanya definisi kamus.</li>
+    <li>Analogi dan contoh kode kecil untuk istilah yang sering muncul.</li>
+    <li>Halaman tempat istilah itu dibahas lebih lengkap.</li>
+  </ul>
+</div>
+
+<h2>Dasar Go</h2>
+
+<details class="flash">
+  <summary>program &amp; <code>package main</code></summary>
+  <div>
+    <p>Program Go yang bisa dijalankan selalu punya paket <code>main</code> dan fungsi <code>main</code>. Go menjalankan fungsi itu pertama kali.</p>
+    <p><em>Analogi:</em> pintu masuk restoran. Semua pengunjung lewat pintu yang sama.</p>
+    <pre><code>package main
+
+func main() {
+    // mulai di sini
+}</code></pre>
+    <p class="muted">Dibahas di <a href="g1-pengenalan.html">G1</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>tipe</summary>
+  <div>
+    <p>Jenis isi yang boleh disimpan: <code>int</code> untuk angka bulat, <code>string</code> untuk teks, <code>bool</code> untuk benar/salah.</p>
+    <p><em>Analogi:</em> label wadah di dapur. Mangkuk sup tidak dipakai untuk garpu.</p>
+    <pre><code>var umur int = 20
+nama := "Budi"</code></pre>
+    <p class="muted">Dibahas di <a href="g2-tipe.html">G2</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>variabel</summary>
+  <div>
+    <p>Nama untuk menyimpan nilai. <code>var</code> menulis tipe; <code>:=</code> menyimpulkan tipe di dalam fungsi.</p>
+    <p><em>Analogi:</em> kotak berlabel yang isinya bisa diganti.</p>
+    <pre><code>var total int = 0
+total = 5</code></pre>
+    <p class="muted">Dibahas di <a href="g2-tipe.html">G2</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>nilai nol</summary>
+  <div>
+    <p>Isi bawaan saat variabel dibuat tanpa nilai: <code>0</code>, <code>""</code>, atau <code>false</code>. Untuk pointer, slice, map, dan interface, nilainya <code>nil</code>.</p>
+    <p><em>Analogi:</em> formulir kosong yang setiap kolomnya sudah punya jawaban default.</p>
+    <pre><code>var total int    // 0
+var nama string  // ""</code></pre>
+    <p class="muted">Dibahas di <a href="g2-tipe.html">G2</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>slice</summary>
+  <div>
+    <p>Daftar berurutan yang panjangnya bisa bertambah. Indeks mulai dari 0. <code>append</code> menambah elemen di belakang.</p>
+    <p><em>Analogi:</em> deretan piring bernomor.</p>
+    <pre><code>angka := []int{1, 2, 3}
+angka = append(angka, 4)</code></pre>
+    <p class="muted">Dibahas di <a href="g3-komposit.html">G3</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>map</summary>
+  <div>
+    <p>Pasangan kunci-nilai. Membaca dengan <code>v, ok := m[k]</code> memberitahu apakah kuncinya ada. Map harus dibuat sebelum ditulisi.</p>
+    <p><em>Analogi:</em> rak berlabel; kamu mencari berdasarkan label, bukan urutan.</p>
+    <pre><code>stok := map[string]int{"apel": 3}
+stok["jeruk"] = 1</code></pre>
+    <p class="muted">Dibahas di <a href="g3-komposit.html">G3</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>struct</summary>
+  <div>
+    <p>Kumpulan field bernama. Struct hanya data; method ditulis terpisah.</p>
+    <p><em>Analogi:</em> formulir pesanan dengan kolom nama, jumlah, dan catatan.</p>
+    <pre><code>type Course struct {
+    ID    int64
+    Title string
+}</code></pre>
+    <p class="muted">Dibahas di <a href="g3-komposit.html">G3</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>fungsi</summary>
+  <div>
+    <p>Blok kerja bernama dengan parameter dan nilai balik. Bisa mengembalikan beberapa nilai, termasuk <code>error</code>.</p>
+    <p><em>Analogi:</em> resep: bahan masuk, hidangan keluar.</p>
+    <pre><code>func Tambah(a, b int) int {
+    return a + b
+}</code></pre>
+    <p class="muted">Dibahas di <a href="g5-fungsi.html">G5</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>error</summary>
+  <div>
+    <p>Nilai yang menandakan kegagalan. <code>nil</code> berarti sukses. Go tidak memakai exception; pemanggil memeriksa error.</p>
+    <p><em>Analogi:</em> catatan “bahan habis” yang dikembalikan ke pelayan.</p>
+    <pre><code>if err != nil {
+    return err
+}</code></pre>
+    <p class="muted">Dibahas di <a href="g8-error-generics.html">G8</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>pointer</summary>
+  <div>
+    <p>Nilai yang berisi alamat nilai lain. <code>&amp;x</code> mengambil alamat; <code>*p</code> membaca atau menulis nilai di alamat itu.</p>
+    <p><em>Analogi:</em> secarik kertas berisi alamat rumah. Banyak orang bisa memegang alamat yang sama.</p>
+    <pre><code>x := 42
+p := &amp;x
+*p = 7</code></pre>
+    <p class="muted">Dibahas di <a href="g6-pointer.html">G6</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>dereference</summary>
+  <div>
+    <p>Membaca atau menulis nilai di alamat yang ditunjuk pointer, memakai <code>*p</code>. Pointer <code>nil</code> yang di-dereference membuat panic.</p>
+    <p><em>Analogi:</em> mengikuti alamat di kertas lalu masuk ke rumahnya.</p>
+    <pre><code>fmt.Println(*p)</code></pre>
+    <p class="muted">Dibahas di <a href="g6-pointer.html">G6</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>method</summary>
+  <div>
+    <p>Fungsi yang menempel pada tipe lewat receiver, misalnya <code>func (s *Service) Create(...)</code>.</p>
+    <p><em>Analogi:</em> kemampuan khusus yang dimiliki sebuah benda, seperti “pesanan bisa dibatalkan”.</p>
+    <pre><code>func (s *Student) Nama() string {
+    return s.Name
+}</code></pre>
+    <p class="muted">Dibahas di <a href="g7-interface.html">G7</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>receiver</summary>
+  <div>
+    <p>Bagian <code>(s *Service)</code> sebelum nama method. Padanan <code>this</code>; di dalam method namanya <code>s</code>.</p>
+    <p><em>Analogi:</em> nama panggilan untuk benda yang sedang menjalankan method.</p>
+    <pre><code>func (s *Service) List(...)</code></pre>
+    <p class="muted">Dibahas di <a href="g7-interface.html">G7</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>interface</summary>
+  <div>
+    <p>Daftar method yang harus dimiliki sebuah tipe. Contoh: <code>Repository</code>, <code>SessionVerifier</code>, dan <code>error</code>.</p>
+    <p><em>Analogi:</em> lowongan kerja: “dicari yang bisa memasak dan mencuci piring”.</p>
+    <pre><code>type Bentuk interface {
+    Luas() float64
+}</code></pre>
+    <p class="muted">Dibahas di <a href="g7-interface.html">G7</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>implementasi implisit</summary>
+  <div>
+    <p>Tidak ada kata kunci <code>implements</code>. Tipe otomatis memenuhi interface bila punya semua method dengan tanda tangan yang cocok.</p>
+    <p><em>Analogi:</em> kamu tidak perlu menulis surat “saya memenuhi lowongan”; cukup tunjukkan kemampuannya.</p>
+    <p class="muted">Dibahas di <a href="g7-interface.html">G7</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>komposisi</summary>
+  <div>
+    <p>Objek memegang objek lain lewat field, misalnya <code>Handler.svc</code> dan <code>Service.repo</code>. Ini pengganti pewarisan di repo.</p>
+    <p><em>Analogi:</em> restoran punya koki, bukan “restoran adalah koki”.</p>
+    <pre><code>type Handler struct {
+    svc *Service
+}</code></pre>
+    <p class="muted">Dibahas di <a href="g7-interface.html">G7</a> dan <a href="01-peta.html">01</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>modul</summary>
+  <div>
+    <p>Satu proyek Go dengan nama dan versi, ditandai file <code>go.mod</code>. Path import internal dimulai dengan nama modul.</p>
+    <p><em>Analogi:</em> alamat gedung tempat semua ruangan (paket) berada.</p>
+    <pre><code>module example.com/app
+
+go 1.23</code></pre>
+    <p class="muted">Dibahas di <a href="g9-modul.html">G9</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>paket &amp; import</summary>
+  <div>
+    <p>Satu folder adalah satu paket. <code>import</code> memakai path modul + path folder.</p>
+    <p><em>Analogi:</em> ruangan di dalam gedung. Kamu menyebut ruangan lewat alamat lengkapnya.</p>
+    <pre><code>import "example.com/app/internal/store"</code></pre>
+    <p class="muted">Dibahas di <a href="g9-modul.html">G9</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>exported / unexported</summary>
+  <div>
+    <p>Nama berhuruf besar bisa dipakai dari paket lain; huruf kecil hanya di paketnya sendiri. Aturannya per paket, bukan per class.</p>
+    <p><em>Analogi:</em> pintu depan yang terbuka untuk tamu, dan pintu staf yang hanya untuk karyawan.</p>
+    <pre><code>type Repo struct{}   // diekspor
+func mapRow() Row     // hanya dalam paket</code></pre>
+    <p class="muted">Dibahas di <a href="g9-modul.html">G9</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>goroutine</summary>
+  <div>
+    <p>Pekerjaan ringan yang berjalan bersamaan. Dibuat dengan kata kunci <code>go</code>. Program berhenti bila <code>main</code> selesai, jadi penantian harus eksplisit.</p>
+    <p><em>Analogi:</em> beberapa koki yang bekerja bersamaan di dapur.</p>
+    <pre><code>go func() {
+    fmt.Println("kerja")
+}()</code></pre>
+    <p class="muted">Dibahas di <a href="g10-konkurensi.html">G10</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>channel</summary>
+  <div>
+    <p>Pipa untuk mengirim nilai antar-goroutine. <code>ch &lt;- v</code> mengirim, <code>&lt;-ch</code> menerima.</p>
+    <p><em>Analogi:</em> jalur tempat koki mengoper piring.</p>
+    <pre><code>ch := make(chan int)
+ch &lt;- 42</code></pre>
+    <p class="muted">Dibahas di <a href="g10-konkurensi.html">G10</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>context</summary>
+  <div>
+    <p><code>context.Context</code> membawa pembatalan, tenggat, dan nilai request. Biasanya parameter pertama fungsi dan diteruskan ke repository.</p>
+    <p><em>Analogi:</em> pemberitahuan “meja ini sudah pergi, hentikan pesanannya”.</p>
+    <pre><code>func (s *Service) List(ctx context.Context) ([]Course, error)</code></pre>
+    <p class="muted">Dibahas di <a href="g10-konkurensi.html">G10</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>test</summary>
+  <div>
+    <p>Kode yang memeriksa kode lain. File berakhiran <code>_test.go</code>, fungsi diawali <code>Test</code>, dan menerima <code>*testing.T</code>.</p>
+    <p><em>Analogi:</em> cicip satu sendok sup sebelum disajikan.</p>
+    <pre><code>func TestTambah(t *testing.T) {
+    if Tambah(2, 3) != 5 {
+        t.Errorf("hasil salah")
+    }
+}</code></pre>
+    <p class="muted">Dibahas di <a href="g11-ekosistem.html">G11</a> dan <a href="08-testing.html">08</a>.</p>
+  </div>
+</details>
+
+<h2>Backend &amp; arsitektur</h2>
+
+<details class="flash">
+  <summary>backend</summary>
+  <div>
+    <p>Program di server yang menerima request, memproses data, dan mengirim respons. Di repo ini, backend menyajikan HTML.</p>
+    <p><em>Analogi:</em> dapur restoran yang bekerja di balik pintu.</p>
+    <p class="muted">Dibahas di <a href="mulai.html">Mulai di sini</a> dan <a href="01-peta.html">01</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>request &amp; response</summary>
+  <div>
+    <p><strong>Request</strong> adalah pesan dari browser ke server. <strong>Response</strong> adalah jawaban server, bisa berupa HTML, redirect, atau status kosong.</p>
+    <p><em>Analogi:</em> pesanan pelanggan dan hidangan yang kembali ke meja.</p>
+    <p class="muted">Dibahas di <a href="02-handler.html">02</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>HTTP method &amp; status</summary>
+  <div>
+    <p>Method menentukan jenis aksi: <code>GET</code> mengambil, <code>POST</code> mengubah. Status memberi hasil: <code>200</code> sukses, <code>303</code> redirect, <code>404</code> tidak ada, <code>422</code> input tidak valid, <code>500</code> error server.</p>
+    <p><em>Analogi:</em> jenis pesanan dan jawaban pelayan: “siap”, “silakan pindah meja”, atau “bahannya habis”.</p>
+    <p class="muted">Dibahas di <a href="02-handler.html">02</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>handler</summary>
+  <div>
+    <p>Lapisan HTTP. Membaca request, memanggil service, memilih template dan status. Tidak menulis SQL dan tidak memuat aturan bisnis.</p>
+    <p><em>Analogi:</em> pelayan.</p>
+    <pre><code>func (h *Handler) Index(c *echo.Context) error {
+    courses, err := h.svc.List(c.Request().Context())
+    if err != nil {
+        return err
+    }
+    return c.Render(http.StatusOK, indexTemplate, courses)
+}</code></pre>
+    <p class="muted">Dibahas di <a href="02-handler.html">02</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>service</summary>
+  <div>
+    <p>Lapisan aturan bisnis. Normalisasi, validasi, keputusan, dan error domain. Tidak mengimpor Echo; bergantung pada interface repository.</p>
+    <p><em>Analogi:</em> koki dan aturan dapur.</p>
+    <pre><code>func (s *Service) Create(ctx context.Context, in Input) (Course, error) {
+    in = normalize(in)
+    if err := s.validate(ctx, in, 0); err != nil {
+        return Course{}, err
+    }
+    return s.repo.CreateCourse(ctx, in)
+}</code></pre>
+    <p class="muted">Dibahas di <a href="03-service.html">03</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>repository</summary>
+  <div>
+    <p>Lapisan akses data. Membungkus kode sqlc, memetakan tipe database ke tipe modul, dan menerjemahkan error driver ke <code>apperr</code>.</p>
+    <p><em>Analogi:</em> petugas gudang, satu-satunya yang boleh masuk gudang.</p>
+    <pre><code>func (r *PostgresRepository) GetCourse(ctx context.Context, id int64) (Course, error)</code></pre>
+    <p class="muted">Dibahas di <a href="04-repository.html">04</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>middleware</summary>
+  <div>
+    <p>Fungsi yang membungkus handler: memeriksa login, CSRF, log, atau header keamanan sebelum handler berjalan.</p>
+    <p><em>Analogi:</em> pemeriksa di pintu masuk sebelum tamu sampai ke meja.</p>
+    <p class="muted">Dibahas di <a href="01-peta.html">01</a> dan <a href="06-auth.html">06</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>route &amp; route group</summary>
+  <div>
+    <p>Route menghubungkan method + path ke handler. Route group adalah awalan rute dengan middleware bersama, misalnya <code>/admin</code>.</p>
+    <p><em>Analogi:</em> daftar meja dan pintu khusus staf.</p>
+    <pre><code>g := e.Group("/admin", d.AdminAuth)
+g.GET("/course", h.Index)</code></pre>
+    <p class="muted">Dibahas di <a href="01-peta.html">01</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>viewmodel / DTO (Data Transfer Object)</summary>
+  <div>
+    <p>Tipe data milik modul, misalnya <code>Course</code> dan <code>Input</code>. Memisahkan bentuk data internal dari baris database dan dari form HTTP.</p>
+    <p><em>Analogi:</em> formulir pesanan yang dipakai di ruang makan, bukan catatan mentah gudang.</p>
+    <p class="muted">Dibahas di <a href="03-service.html">03</a> dan <a href="04-repository.html">04</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>apperr</summary>
+  <div>
+    <p>Paket error domain bersama: <code>ErrNotFound</code>, <code>ErrConflict</code>, <code>ErrValidation</code>, dan <code>ValidationError</code>. Handler memetakannya ke status HTTP.</p>
+    <p><em>Analogi:</em> kode alasan yang dipahami seluruh staf, bukan bahasa teknis database.</p>
+    <p class="muted">Dibahas di <a href="03-service.html">03</a> dan <a href="02-handler.html">02</a>.</p>
+  </div>
+</details>
+
+<h2>Database &amp; sqlc</h2>
+
+<details class="flash">
+  <summary>database</summary>
+  <div>
+    <p>Tempat data disimpan rapi dan tahan lama. Repo memakai PostgreSQL.</p>
+    <p><em>Analogi:</em> gudang.</p>
+    <p class="muted">Dibahas di <a href="05-database.html">05</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>SQL &amp; query</summary>
+  <div>
+    <p>SQL adalah bahasa untuk meminta dan mengubah data. Query adalah perintah SQL bernama, misalnya mengambil satu course.</p>
+    <p><em>Analogi:</em> daftar belanja yang ditulis dengan format baku.</p>
+    <pre><code>-- name: GetCourse :one
+SELECT id, title FROM courses WHERE id = $1;</code></pre>
+    <p class="muted">Dibahas di <a href="04-repository.html">04</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>sqlc</summary>
+  <div>
+    <p>Generator kode. Membaca query SQL dan skema migrasi, lalu menghasilkan fungsi Go bertipe di <code>generated/db</code>.</p>
+    <p><em>Analogi:</em> penerjemah yang mengubah daftar belanja menjadi lembar kerja siap pakai.</p>
+    <pre><code>-- name: ListCourses :many
+SELECT id, title FROM courses ORDER BY id;</code></pre>
+    <p class="muted">Dibahas di <a href="04-repository.html">04</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary><code>:one</code>, <code>:many</code>, <code>:exec</code></summary>
+  <div>
+    <p>Penanda jumlah hasil query. <code>:one</code> satu baris, <code>:many</code> banyak baris, <code>:exec</code> tanpa baris hasil.</p>
+    <p><em>Analogi:</em> pesanan satu piring, satu nampan, atau perintah “bersihkan meja” tanpa hidangan.</p>
+    <p class="muted">Dibahas di <a href="04-repository.html">04</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>generated code</summary>
+  <div>
+    <p>Kode Go hasil sqlc. Jangan diedit tangan; ubah SQL atau migrasinya lalu generate ulang.</p>
+    <p><em>Analogi:</em> hasil cetak dari formulir. Kalau formulir berubah, cetak ulang, jangan mencoret hasil cetak.</p>
+    <p class="muted">Dibahas di <a href="04-repository.html">04</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>pgtype / nullable</summary>
+  <div>
+    <p>Tipe hasil sqlc untuk kolom yang boleh <code>NULL</code>. <code>pgtype.Text{Valid: false}</code> berarti kolomnya kosong.</p>
+    <p><em>Analogi:</em> kolom formulir yang boleh dikosongkan, dengan tanda “tidak diisi”.</p>
+    <pre><code>if c.PrerequisiteCourseID.Valid {
+    v := c.PrerequisiteCourseID.Int64
+    out.PrerequisiteCourseID = &amp;v
+}</code></pre>
+    <p class="muted">Dibahas di <a href="04-repository.html">04</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>migrasi</summary>
+  <div>
+    <p>Perubahan skema yang tercatat sebagai file SQL dengan blok <code>Up</code> dan <code>Down</code>, dijalankan Goose.</p>
+    <p><em>Analogi:</em> revisi denah gudang yang bernomor dan bisa dikembalikan.</p>
+    <pre><code>-- +goose Up
+CREATE TABLE courses (...);
+
+-- +goose Down
+DROP TABLE courses;</code></pre>
+    <p class="muted">Dibahas di <a href="05-database.html">05</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>constraint</summary>
+  <div>
+    <p>Aturan di database: <code>CHECK</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>FOREIGN KEY</code>. Benteng terakhir, bukan pengganti validasi service.</p>
+    <p><em>Analogi:</em> pintu gudang yang menolak barang rusak, walau petugas sudah memeriksa.</p>
+    <pre><code>CHECK (default_quota &gt; 0)</code></pre>
+    <p class="muted">Dibahas di <a href="05-database.html">05</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>foreign key</summary>
+  <div>
+    <p>Referensi antar-tabel. Secara bawaan menolak penghapusan baris yang masih dirujuk, sehingga muncul SQLSTATE <code>23503</code>.</p>
+    <p><em>Analogi:</em> rak prasyarat yang tidak boleh dibuang selama masih ada kelas yang memakainya.</p>
+    <pre><code>prerequisite_course_id BIGINT REFERENCES courses (id)</code></pre>
+    <p class="muted">Dibahas di <a href="04-repository.html">04</a> dan <a href="05-database.html">05</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>transaksi</summary>
+  <div>
+    <p>Rangkaian query yang harus berhasil semua atau dibatalkan semua. Repo memusatkannya di <code>database.WithTx</code>.</p>
+    <p><em>Analogi:</em> satu pesanan lengkap: kalau satu piring gagal, seluruh pesanan dibatalkan.</p>
+    <pre><code>tx, err := pool.Begin(ctx)
+defer tx.Rollback(ctx)
+// ...
+return tx.Commit(ctx)</code></pre>
+    <p class="muted">Dibahas di <a href="05-database.html">05</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary><code>pgx</code> / <code>pgxpool</code></summary>
+  <div>
+    <p>Driver PostgreSQL untuk Go. <code>pgxpool</code> mengelola kumpulan koneksi yang dipakai bersama.</p>
+    <p><em>Analogi:</em> beberapa jalur menuju gudang yang dipakai bergantian agar tidak antre panjang.</p>
+    <p class="muted">Dibahas di <a href="04-repository.html">04</a>.</p>
+  </div>
+</details>
+
+<h2>HTTP, template, HTMX</h2>
+
+<details class="flash">
+  <summary>Echo v5</summary>
+  <div>
+    <p>Framework HTTP Go yang dipakai repo. Handler berbentuk <code>func(c *echo.Context) error</code>.</p>
+    <p><em>Analogi:</em> manajer ruang makan yang mengatur rute pesanan ke pelayan yang tepat.</p>
+    <p class="muted">Dibahas di <a href="02-handler.html">02</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>template</summary>
+  <div>
+    <p>File HTML dengan penanda <code>{{...}}</code> untuk menyisipkan data. <code>html/template</code> meng-escape data otomatis agar aman dari XSS.</p>
+    <p><em>Analogi:</em> cetakan kue: bentuknya sama, isinya bisa diganti.</p>
+    <pre><code>&lt;h2&gt;{{.Title}}&lt;/h2&gt;</code></pre>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>layout</summary>
+  <div>
+    <p>Kerangka HTML bersama. Halaman mendefinisikan blok <code>content</code>; layout memanggilnya.</p>
+    <p><em>Analogi:</em> bingkai foto yang dipakai banyak gambar.</p>
+    <pre><code>{{template "content" .}}</code></pre>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>fragment</summary>
+  <div>
+    <p>Potongan HTML tanpa layout, dipakai HTMX untuk menukar sebagian halaman.</p>
+    <p><em>Analogi:</em> mengganti satu piring di meja, bukan seluruh meja.</p>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>HTMX</summary>
+  <div>
+    <p>Pustaka JavaScript yang mengirim request dan menukar sebagian HTML tanpa memuat ulang halaman. Atributnya berawalan <code>hx-</code>.</p>
+    <p><em>Analogi:</em> pelayan yang mengganti satu piring tanpa mengangkat seluruh meja.</p>
+    <pre><code>&lt;button hx-post="/admin/course/1/hapus"
+        hx-target="closest tr"&gt;Hapus&lt;/button&gt;</code></pre>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary><code>HX-Request</code></summary>
+  <div>
+    <p>Header yang ditambahkan HTMX pada setiap request. Handler memakainya untuk memilih fragmen, bukan halaman penuh.</p>
+    <p><em>Analogi:</em> tanda “ini pesanan tambahan, bukan pesanan meja lengkap”.</p>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary><code>HX-Redirect</code></summary>
+  <div>
+    <p>Header respons yang membuat HTMX memindahkan seluruh browser ke URL tujuan.</p>
+    <p><em>Analogi:</em> meminta pelanggan pindah ke meja lain, bukan mengganti satu piring.</p>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary><code>HX-Retarget</code> / <code>HX-Reswap</code></summary>
+  <div>
+    <p>Mengubah elemen target dan cara penukaran untuk satu respons, misalnya mengirim pesan error ke <code>#flash</code>.</p>
+    <p><em>Analogi:</em> mengubah tujuan pengantaran untuk satu pesanan.</p>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary><code>HX-Trigger</code></summary>
+  <div>
+    <p>Header berisi JSON perintah sisi klien, misalnya menampilkan toast setelah aksi tanpa redirect.</p>
+    <p><em>Analogi:</em> bel yang berbunyi di ruang makan setelah pesanan selesai.</p>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>flash</summary>
+  <div>
+    <p>Pesan singkat yang bertahan melewati redirect, disimpan di cookie dan dihapus setelah dibaca.</p>
+    <p><em>Analogi:</em> catatan kecil yang ditinggalkan shift sebelumnya untuk shift berikutnya.</p>
+    <p class="muted">Dibahas di <a href="07-template-htmx.html">07</a>.</p>
+  </div>
+</details>
+
+<h2>Keamanan</h2>
+
+<details class="flash">
+  <summary>auth / autentikasi</summary>
+  <div>
+    <p>Proses membuktikan siapa pengguna. Di repo, login admin menghasilkan cookie sesi bertanda tangan.</p>
+    <p><em>Analogi:</em> menunjukkan kartu identitas sebelum masuk area staf.</p>
+    <p class="muted">Dibahas di <a href="06-auth.html">06</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>sesi</summary>
+  <div>
+    <p>Bukti login yang dibawa cookie. Di repo, sesi berupa payload JSON bertanda tangan, berlaku 1 jam.</p>
+    <p><em>Analogi:</em> gelang tamu yang berlaku selama acara.</p>
+    <p class="muted">Dibahas di <a href="06-auth.html">06</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>cookie</summary>
+  <div>
+    <p>Data kecil yang disimpan browser dan dikirim kembali ke server pada request berikutnya. Atributnya mengatur keamanan dan masa berlaku.</p>
+    <p><em>Analogi:</em> kartu anggota yang selalu dibawa saat masuk.</p>
+    <pre><code>&amp;http.Cookie{Name: "sesi", HttpOnly: true, SameSite: http.SameSiteLaxMode}</code></pre>
+    <p class="muted">Dibahas di <a href="06-auth.html">06</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>HMAC-SHA256</summary>
+  <div>
+    <p>Tanda tangan dengan kunci rahasia. Menjamin payload tidak berubah, bukan menyembunyikan isinya.</p>
+    <p><em>Analogi:</em> segel lilin di tutup amplop kaca.</p>
+    <pre><code>mac := hmac.New(sha256.New, secret)
+mac.Write(payload)</code></pre>
+    <p class="muted">Dibahas di <a href="06-auth.html">06</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>CSRF</summary>
+  <div>
+    <p>Serangan yang memaksa browser mengirim request ubah-data tanpa sepengetahuan pengguna. Dicegah dengan token yang tidak diketahui situs lain.</p>
+    <p><em>Analogi:</em> formulir dengan cap khusus yang hanya bisa dibuat aplikasi.</p>
+    <pre><code>&lt;input type="hidden" name="_csrf" value="{{$.CSRFToken}}"&gt;</code></pre>
+    <p class="muted">Dibahas di <a href="06-auth.html">06</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary><code>HttpOnly</code>, <code>SameSite</code>, <code>Secure</code></summary>
+  <div>
+    <p>Atribut cookie: mencegah akses JavaScript, membatasi pengiriman lintas situs, dan mewajibkan HTTPS di produksi.</p>
+    <p><em>Analogi:</em> aturan gelang tamu: tidak boleh dipinjamkan, hanya berlaku di area tertentu, dan hanya lewat pintu resmi.</p>
+    <p class="muted">Dibahas di <a href="06-auth.html">06</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>user enumeration</summary>
+  <div>
+    <p>Kebocoran informasi tentang username mana yang terdaftar. Diatasi dengan pesan login seragam.</p>
+    <p><em>Analogi:</em> resepsionis tidak mengatakan “nama itu tidak ada”, melainkan “kombinasi kartu dan PIN salah”.</p>
+    <p class="muted">Dibahas di <a href="02-handler.html">02</a>.</p>
+  </div>
+</details>
+
+<h2>Testing &amp; operasi</h2>
+
+<details class="flash">
+  <summary>unit test</summary>
+  <div>
+    <p>Tes cepat untuk satu unit logika, biasanya service, dengan dependency palsu. Tidak butuh database.</p>
+    <p><em>Analogi:</em> mencicipi satu saus di dapur.</p>
+    <p class="muted">Dibahas di <a href="08-testing.html">08</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>integration test</summary>
+  <div>
+    <p>Tes yang memakai PostgreSQL sungguhan untuk membuktikan SQL, constraint, dan transaksi bekerja bersama.</p>
+    <p><em>Analogi:</em> menyajikan satu porsi lengkap dan memeriksa rasa, porsi, serta suhu.</p>
+    <p class="muted">Dibahas di <a href="08-testing.html">08</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>fake repository</summary>
+  <div>
+    <p>Implementasi repository di memori untuk tes service. Cepat dan bisa memaksa skenario error.</p>
+    <p><em>Analogi:</em> gudang latihan yang isinya sudah disiapkan untuk skenario tertentu.</p>
+    <pre><code>type fakeRepo struct{ courses []Course }</code></pre>
+    <p class="muted">Dibahas di <a href="08-testing.html">08</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>harness</summary>
+  <div>
+    <p>Kode penyiap tes: membuat database test, menerapkan migrasi, mengosongkan tabel, dan menyediakan helper seed.</p>
+    <p><em>Analogi:</em> kru yang menyiapkan dapur sebelum uji rasa dimulai.</p>
+    <p class="muted">Dibahas di <a href="08-testing.html">08</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>seed</summary>
+  <div>
+    <p>Data contoh untuk development, dibuat lewat perintah seed.</p>
+    <p><em>Analogi:</em> contoh hidangan di etalase agar restoran tidak terlihat kosong.</p>
+    <pre><code>task seed
+task seed:admin -- -username budi -password '...'</code></pre>
+    <p class="muted">Dibahas di <a href="09-jalankan.html">09</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>health check</summary>
+  <div>
+    <p>Rute <code>/health</code> yang mengembalikan JSON status aplikasi dan koneksi database. Satu-satunya JSON selain webhook.</p>
+    <p><em>Analogi:</em> lampu indikator di depan dapur: menyala berarti siap melayani.</p>
+    <p class="muted">Dibahas di <a href="09-jalankan.html">09</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>hot reload</summary>
+  <div>
+    <p>Server dijalankan ulang otomatis saat kode berubah, di repo memakai <code>air</code>.</p>
+    <p><em>Analogi:</em> koki langsung menyesuaikan saat resep diubah, tanpa menutup restoran.</p>
+    <p class="muted">Dibahas di <a href="09-jalankan.html">09</a>.</p>
+  </div>
+</details>
+
+<details class="flash">
+  <summary>Docker &amp; container</summary>
+  <div>
+    <p>Container adalah lingkungan terisolasi berisi aplikasi dan alatnya. Docker Compose menyalakan beberapa container bersama.</p>
+    <p><em>Analogi:</em> dapur portabel yang bisa dipindah ke mesin mana pun tanpa memasang kompor dari nol.</p>
+    <pre><code>docker compose up -d --build</code></pre>
+    <p class="muted">Dibahas di <a href="09-jalankan.html">09</a>.</p>
+  </div>
+</details>
+
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Menghafal definisi tanpa contoh.</strong> Istilah baru menempel setelah kamu melihatnya dipakai di kode.</li>
+  <li><strong>Menganggap analogi sama persis dengan teknisnya.</strong> Analogi membantu mengingat, tetapi detailnya tetap ada di halaman terkait.</li>
+  <li><strong>Membaca glosarium dari atas ke bawah.</strong> Buka hanya istilah yang sedang kamu temui.</li>
+</ul>
+
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Glosarium adalah rujukan cepat, bukan pengganti penjelasan halaman.</li>
+  <li>Setiap istilah punya halaman tempat ia dibahas lebih lengkap.</li>
+  <li>Kalau lupa, baca arti lalu buka satu contoh kodenya.</li>
+</ol>
+
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Apa bedanya nilai dan pointer?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban</summary>
+    <div><p>Nilai adalah isinya; pointer adalah alamat nilai itu. Menyalin nilai membuat salinan baru, sedangkan menyalin pointer membuat dua pegangan ke nilai yang sama.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Mengapa service tidak boleh mengimpor Echo?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban</summary>
+    <div><p>Karena service harus bisa diuji dan dipanggil tanpa HTTP. Kalau service tahu Echo, aturan bisnis terikat pada framework web.</p></div>
+  </details>
+</div>
+
+<p class="muted" style="margin-top:28px">
+  Istilah yang belum ada di sini? Cari di <span class="path-badge">GLOSSARY.md</span> repo atau
+  <span class="path-badge">docs-publik/contract.md</span>. Kalau kamu menemukan istilah baru saat membaca,
+  catat halaman tempat ia pertama muncul.
+</p>
+
+<h2>Penghubung</h2>
+<p>
+  Kamu sudah melewati seluruh materi dan punya tempat mencari istilah. Langkah berikutnya adalah
+  membuka repo <strong>Website-Go</strong> dan membaca satu fitur dari handler sampai database
+  dengan peta yang sudah kamu punya.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="kuis"> Tandai kuis sudah dikerjakan</label>
@@ -382,15 +870,16 @@
 
     <nav class="pager" aria-label="Navigasi bagian">
       <a href="kuis.html"><span class="dir">Sebelumnya</span>Kuis campuran</a>
-      <a class="next" href="index.html"><span class="dir">Kembali</span>Mulai di sini</a>
+      <a class="next" href="index.html"><span class="dir">Berikutnya</span>Kembali ke beranda</a>
     </nav>
   </main>
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

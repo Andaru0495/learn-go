@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mulai di sini — Paham Backend Go</title>
-<meta name="description" content="Situs belajar Go dan backend: dasar sintaks, struct, pointer, slice, interface, goroutine, lalu handler, service, repository, sqlc, migrasi, auth, HTMX, dan testing dari repo Website-Go.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Panduan awal belajar Go dan backend untuk pemula total: analogi restoran, urutan belajar, dan cara memakai situs ini.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="mulai">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,266 +17,261 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai" class="is-active" aria-current="page">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai" class="is-active" aria-current="page">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
-
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Panduan belajar · Go backend</span>
-    <h1>Paham backend Go, pelan-pelan</h1>
-    <p class="lead">
-      Situs ini menjelaskan cara kerja backend repo <strong>Website-Go</strong> (situs kursus bahasa Jerman)
-      memakai kode aslinya: Echo v5, PostgreSQL, sqlc, Goose, HTML + HTMX.
-      Dibuat untuk kamu dan teman-teman yang mau membaca kode ini tanpa merasa tersesat.
-    </p>
+<h1>Belajar backend Go dari nol, tanpa istilah yang belum dijelaskan</h1>
+<p class="lead">
+  Situs ini mengajak kamu membaca kode backend sungguhan, yaitu repo <strong>Website-Go</strong>.
+  Kamu tidak perlu sudah tahu Go, SQL, atau istilah backend. Setiap istilah dijelaskan saat pertama muncul,
+  lalu dipakai lagi di halaman berikutnya.
+</p>
 
-    <div class="callout tip">
-      <span class="callout-title">Cara paling cepat memakai situs ini</span>
-      Baca satu bagian (5–10 menit), jawab “Cek pemahaman” tanpa membuka catatan,
-      lalu buka file asli yang disebut di bagian itu. Tiap halaman punya bank 20 soal dan
-      menampilkan 5 soal acak, jadi setiap kali dibuka soalnya bisa berbeda. Jangan baca
-      semua halaman sekaligus — otak butuh jeda untuk memindahkan informasi ke memori jangka panjang.
-    </div>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Belajar backend sering terasa seperti masuk ruangan yang semua orang sudah kenal istilahnya.
+  Ada <em>handler</em>, <em>service</em>, <em>repository</em>, <em>middleware</em>, dan sebagainya.
+  Kamu pun berhenti di kalimat pertama.
+</p>
+<p>
+  Di sini urutannya dibalik. Kita mulai dari gambaran restoran, lalu masuk ke dapur satu per satu.
+  Kamu akan tahu siapa menerima pesanan, siapa memasak, dan siapa mengambil bahan sebelum melihat kodenya.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi yang dipakai sampai akhir</span>
+  Bayangkan aplikasi ini restoran. <strong>Request</strong> adalah pesanan pelanggan.
+  <strong>Handler</strong> adalah pelayan. <strong>Service</strong> adalah koki dan aturan dapur.
+  <strong>Repository</strong> adalah petugas gudang. <strong>Database</strong> adalah gudangnya.
+  Pelayan tidak masuk gudang, dan koki tidak perlu tahu rak gudang disusun bagaimana.
+</div>
 
-    <div class="objectives">
-      <h2>Setelah selesai, kamu bisa</h2>
-      <ul>
-        <li>Melacak satu request dari browser sampai database dan kembali jadi HTML.</li>
-        <li>Menjelaskan tugas handler, service, dan repository — dan mengapa tidak dicampur.</li>
-        <li>Membaca struct, method, receiver, interface, dan komposisi — OOP Go tanpa class.</li>
-        <li>Menambah query sqlc dan migrasi Goose dengan alur yang benar.</li>
-        <li>Membaca alur sesi admin, CSRF, dan respons HTMX (halaman penuh vs fragment).</li>
-        <li>Menjalankan, menguji, dan men-debug proyek lewat Docker Compose.</li>
-      </ul>
-    </div>
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Membaca alur satu request dari browser sampai database dan kembali.</li>
+    <li>Membedakan tugas handler, service, dan repository tanpa mencampurnya.</li>
+    <li>Menjalankan, mengubah, dan menguji proyek dengan percaya diri.</li>
+  </ul>
+</div>
 
-    <h2>Gambaran 10 detik</h2>
-    <figure class="diagram">
-      <svg viewBox="0 0 760 250" role="img" aria-labelledby="idx-diagram-title idx-diagram-desc">
-        <title id="idx-diagram-title">Alur request backend Go</title>
-        <desc id="idx-diagram-desc">Browser mengirim request ke Echo, lalu middleware, handler, service, repository, dan PostgreSQL. Respons kembali sebagai HTML.</desc>
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#646b75"/>
-          </marker>
-        </defs>
-        <g font-family="Inter, system-ui, sans-serif" font-size="13">
-          <rect x="14" y="88" width="104" height="58" rx="9" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="66" y="113" text-anchor="middle" fill="#1d2025" font-weight="650">Browser</text>
-          <text x="66" y="131" text-anchor="middle" fill="#646b75" font-size="11">form / HTMX</text>
+<h2>Gambaran 10 detik</h2>
+<p>
+  Satu klik di browser mengirim <strong>request</strong>, yaitu pesan “tolong kirimkan halaman ini”.
+  Pesan itu masuk ke server, diproses berlapis, menyentuh database bila perlu, lalu kembali sebagai HTML.
+</p>
+<figure class="diagram">
+  <svg viewBox="0 0 760 190" role="img" aria-labelledby="alur-title alur-desc">
+    <title id="alur-title">Alur request backend</title>
+    <desc id="alur-desc">Browser mengirim request ke handler, handler memanggil service, service memanggil repository, repository membaca database, lalu HTML kembali ke browser.</desc>
+    <defs>
+      <marker id="panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#646b75"/>
+      </marker>
+    </defs>
+    <g font-family="Inter, system-ui, sans-serif" font-size="12.5">
+      <rect x="12" y="56" width="110" height="54" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
+      <text x="67" y="80" text-anchor="middle" font-weight="700" fill="#1d2025">Browser</text>
+      <text x="67" y="97" text-anchor="middle" fill="#646b75" font-size="11">pesanan</text>
 
-          <rect x="152" y="70" width="118" height="94" rx="9" fill="#e8eef8" stroke="#1f4e8c"/>
-          <text x="211" y="98" text-anchor="middle" fill="#1f4e8c" font-weight="700">Echo v5</text>
-          <text x="211" y="116" text-anchor="middle" fill="#3d434c" font-size="11">middleware: CSRF</text>
-          <text x="211" y="133" text-anchor="middle" fill="#3d434c" font-size="11">auth · routing</text>
+      <rect x="160" y="56" width="120" height="54" rx="8" fill="#e8eef8" stroke="#1f4e8c"/>
+      <text x="220" y="80" text-anchor="middle" font-weight="700" fill="#1f4e8c">Handler</text>
+      <text x="220" y="97" text-anchor="middle" fill="#3d434c" font-size="11">pelayan</text>
 
-          <rect x="304" y="70" width="110" height="94" rx="9" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="359" y="98" text-anchor="middle" fill="#1d2025" font-weight="700">Handler</text>
-          <text x="359" y="116" text-anchor="middle" fill="#646b75" font-size="11">baca request</text>
-          <text x="359" y="133" text-anchor="middle" fill="#646b75" font-size="11">pilih respons</text>
+      <rect x="318" y="56" width="120" height="54" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
+      <text x="378" y="80" text-anchor="middle" font-weight="700" fill="#1d2025">Service</text>
+      <text x="378" y="97" text-anchor="middle" fill="#646b75" font-size="11">koki</text>
 
-          <rect x="448" y="70" width="110" height="94" rx="9" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="503" y="98" text-anchor="middle" fill="#1d2025" font-weight="700">Service</text>
-          <text x="503" y="116" text-anchor="middle" fill="#646b75" font-size="11">aturan bisnis</text>
-          <text x="503" y="133" text-anchor="middle" fill="#646b75" font-size="11">validasi</text>
+      <rect x="476" y="56" width="120" height="54" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
+      <text x="536" y="80" text-anchor="middle" font-weight="700" fill="#1d2025">Repository</text>
+      <text x="536" y="97" text-anchor="middle" fill="#646b75" font-size="11">petugas gudang</text>
 
-          <rect x="592" y="70" width="110" height="94" rx="9" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="647" y="98" text-anchor="middle" fill="#1d2025" font-weight="700">Repository</text>
-          <text x="647" y="116" text-anchor="middle" fill="#646b75" font-size="11">bungkus sqlc</text>
-          <text x="647" y="133" text-anchor="middle" fill="#646b75" font-size="11">petakan error</text>
+      <rect x="634" y="56" width="112" height="54" rx="8" fill="#f0e6d8" stroke="#9a4b0f"/>
+      <text x="690" y="80" text-anchor="middle" font-weight="700" fill="#9a4b0f">Database</text>
+      <text x="690" y="97" text-anchor="middle" fill="#9a4b0f" font-size="11">gudang</text>
 
-          <rect x="592" y="196" width="110" height="40" rx="9" fill="#f0e6d8" stroke="#9a4b0f"/>
-          <text x="647" y="221" text-anchor="middle" fill="#9a4b0f" font-weight="700">PostgreSQL</text>
+      <line x1="124" y1="83" x2="156" y2="83" stroke="#646b75" stroke-width="1.6" marker-end="url(#panah)"/>
+      <line x1="282" y1="83" x2="314" y2="83" stroke="#646b75" stroke-width="1.6" marker-end="url(#panah)"/>
+      <line x1="440" y1="83" x2="472" y2="83" stroke="#646b75" stroke-width="1.6" marker-end="url(#panah)"/>
+      <line x1="598" y1="83" x2="630" y2="83" stroke="#646b75" stroke-width="1.6" marker-end="url(#panah)"/>
 
-          <line x1="118" y1="117" x2="148" y2="117" stroke="#646b75" stroke-width="1.6" marker-end="url(#arrow)"/>
-          <line x1="270" y1="117" x2="300" y2="117" stroke="#646b75" stroke-width="1.6" marker-end="url(#arrow)"/>
-          <line x1="414" y1="117" x2="444" y2="117" stroke="#646b75" stroke-width="1.6" marker-end="url(#arrow)"/>
-          <line x1="558" y1="117" x2="588" y2="117" stroke="#646b75" stroke-width="1.6" marker-end="url(#arrow)"/>
-          <line x1="647" y1="164" x2="647" y2="192" stroke="#646b75" stroke-width="1.6" marker-end="url(#arrow)"/>
+      <path d="M 690 118 C 690 150 620 158 540 158 L 160 158 C 90 158 67 140 67 118" fill="none" stroke="#1f4e8c" stroke-width="1.4" stroke-dasharray="5 5" marker-end="url(#panah)"/>
+      <text x="380" y="152" text-anchor="middle" fill="#1f4e8c" font-size="11.5">HTML kembali ke browser</text>
+    </g>
+  </svg>
+  <figcaption>Ke dalam lewat handler, ke luar sebagai HTML. Detail tiap kotak ada di bagian 01–09.</figcaption>
+</figure>
 
-          <path d="M 647 236 C 647 244 590 244 570 244 L 140 244 C 118 244 110 236 110 200" fill="none" stroke="#1f4e8c" stroke-width="1.4" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
-          <text x="380" y="238" text-anchor="middle" fill="#1f4e8c" font-size="11.5">HTML / fragment kembali ke browser (lewat template)</text>
-        </g>
-      </svg>
-      <figcaption>Inti arsitekturnya: satu arah ke dalam, satu arah keluar. Detailnya di bagian 01.</figcaption>
-    </figure>
+<h2>Urutan belajar yang dipakai</h2>
+<p>
+  Ada dua jalur. Jangan lompat ke backend sebelum dasar Go selesai, karena backend memakai
+  struct, pointer, interface, error, dan context setiap saat.
+</p>
+<div class="card-grid">
+  <div class="card"><h3>Dasar Go · G1–G11</h3><p>Program pertama, tipe, slice, struct, loop, fungsi, pointer, interface, error, modul, konkurensi, lalu testing.</p><a href="g1-pengenalan.html">Mulai dari G1 →</a></div>
+  <div class="card"><h3>Backend Go · 01–09</h3><p>Alur request, handler, service, repository, sqlc, migrasi, auth, HTMX, testing, dan cara menjalankan proyek.</p><a href="01-peta.html">Buka peta →</a></div>
+  <div class="card"><h3>Latihan · kuis &amp; glosarium</h3><p>Soal acak untuk menguji ingatan, dan daftar istilah yang bisa dibuka kapan saja.</p><a href="kuis.html">Uji diri →</a></div>
+</div>
 
-    <h2>Untuk siapa situs ini?</h2>
-    <p>
-      Untuk kamu yang sudah nyaman dengan dasar pemrograman — fungsi, loop, kondisi, dan konsep
-      OOP dasar — tetapi baru mengenal Go. Struct, pointer, receiver, dan interface dipetakan dari
-      konsep yang sudah kamu kenal, jadi kamu tidak perlu memulai OOP dari nol. SQL mendalam,
-      Echo, sqlc, dan HTMX juga tidak perlu: semuanya dijelaskan saat dipakai.
-    </p>
-    <p class="muted">
-      Baru mengenal Go? Mulai dari track <a href="g1-pengenalan.html">Dasar Go (G1–G11)</a> di situs ini,
-      lalu kembali ke bagian Backend. Track itu mengikuti roadmap Go dari pengenalan sampai
-      testing dan ekosistem, jadi kamu tidak perlu melompat ke materi backend sebelum dasarnya siap.
-    </p>
+<h2>Cara memakai situs ini</h2>
+<ol class="steps">
+  <li><strong>Baca satu bagian saja.</strong> Jangan kejar semua halaman sekaligus.</li>
+  <li><strong>Tutup catatan, lalu jawab latihan.</strong> Salah itu biasa; yang penting kamu tahu alasannya.</li>
+  <li><strong>Buka file asli yang disebut.</strong> Materi ini ringkasan; kode di <span class="path-badge">Website-Go</span> tetap sumber kebenaran.</li>
+  <li><strong>Ulangi besok.</strong> Jeda satu hari lebih berguna daripada membaca ulang sepuluh kali hari ini.</li>
+</ol>
 
-    <h2>Cara belajar yang dipakai situs ini</h2>
-    <p>
-      Situs ini tidak cuma menjelaskan. Setiap halaman memakai pola yang sudah terbukti
-      membantu orang belajar pemrograman:
-    </p>
-    <ol class="steps">
-      <li><strong>Prediksi dulu.</strong> Sebelum jawaban dibuka, tebak apa yang terjadi. Salah tebak justru memperkuat ingatan.</li>
-      <li><strong>Lihat contoh utuh.</strong> Kode asli dari repo, bukan potongan yang dibuat-buat.</li>
-      <li><strong>Ubah sedikit (“faded example”).</strong> Isi bagian yang kosong, lalu bandingkan dengan jawabannya.</li>
-      <li><strong>Uji diri tanpa catatan.</strong> “Cek pemahaman” dan kuis campuran memaksa kamu mengambil ulang dari ingatan.</li>
-      <li><strong>Ulangi setelah jeda.</strong> Besok atau dua hari lagi, bukan langsung setelah membaca. Soal diacak agar kamu berlatih mengambil konsep, bukan menghafal urutan soal.</li>
-    </ol>
+<div class="callout tip">
+  <span class="callout-title">Aturan istilah di situs ini</span>
+  Setiap istilah asing ditulis dengan arti hariannya saat pertama muncul. Kalau kamu lupa,
+  buka <a href="glosarium.html">Glosarium</a>. Di sana ada arti, analogi, dan halaman tempat istilah itu dibahas.
+</div>
 
-    <div class="callout why">
-      <span class="callout-title">Kenapa cara ini?</span>
-      Membaca ulang terasa lancar, tetapi lancar bukan berarti paham. Latihan mengambil ulang
-      (retrieval practice) dan jeda antar sesi (spaced practice) terbukti lebih tahan lama
-      daripada membaca berulang kali. Dasar penyusunannya bisa kamu cek di bagian bawah halaman ini.
-    </div>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Langsung ke backend.</strong> Kode backend memakai struct, pointer, interface, dan context. Tanpa dasar Go, setiap baris terasa seperti teka-teki.</li>
+  <li><strong>Membaca semua halaman sekaligus.</strong> Satu bagian per sesi lebih tahan lama daripada lima bagian tanpa jeda.</li>
+  <li><strong>Hanya membaca, tidak menjawab latihan.</strong> Membaca ulang terasa lancar, tetapi mengambil jawaban dari ingatan yang membuatmu benar-benar paham.</li>
+</ul>
 
-    <h2>Jalur belajar</h2>
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Urutan yang dipakai: Dasar Go G1–G11, lalu Backend 01–09.</li>
+  <li>Setiap istilah baru dijelaskan saat pertama muncul; glosarium hanya rujukan.</li>
+  <li>Satu sesi cukup satu bagian kecil, lalu ulangi besok.</li>
+</ol>
 
-    <h3>Dasar Go</h3>
-    <div class="card-grid">
-      <div class="card"><h3>G1 · Pengenalan &amp; toolchain</h3><p>Kenapa Go, setup, hello world, perintah go, linter, dan cross-compile.</p><a href="g1-pengenalan.html">Mulai →</a></div>
-      <div class="card"><h3>G2 · Tipe data &amp; variabel</h3><p>Angka, string, rune, nilai nol, const/iota, konversi, shadowing.</p><a href="g2-tipe.html">Buka →</a></div>
-      <div class="card"><h3>G3 · Tipe komposit</h3><p>Array, slice dan kapasitas, map, struct, tag JSON, embedding.</p><a href="g3-komposit.html">Buka →</a></div>
-      <div class="card"><h3>G4 · Kontrol alur</h3><p>if/else, switch, tiga bentuk for, range, break/continue.</p><a href="g4-kontrol.html">Buka →</a></div>
-      <div class="card"><h3>G5 · Fungsi</h3><p>Multiple return, variadik, closure, named return, call by value.</p><a href="g5-fungsi.html">Buka →</a></div>
-      <div class="card"><h3>G6 · Pointer &amp; memori</h3><p>Pointer ke nilai dan struct, map/slice, GC, dan escape analysis.</p><a href="g6-pointer.html">Buka →</a></div>
-      <div class="card"><h3>G7 · Method &amp; interface</h3><p>Receiver nilai/pointer, interface implisit, assertion, type switch.</p><a href="g7-interface.html">Buka →</a></div>
-      <div class="card"><h3>G8 · Error &amp; generics</h3><p>errors.New, %w, errors.Is/As, panic/recover, type constraint.</p><a href="g8-error-generics.html">Buka →</a></div>
-      <div class="card"><h3>G9 · Modul &amp; paket</h3><p>go mod, import rules, vendor, paket internal, publikasi modul.</p><a href="g9-modul.html">Buka →</a></div>
-      <div class="card"><h3>G10 · Konkurensi &amp; context</h3><p>Goroutine, channel, select, worker pool, sync, race, context.</p><a href="g10-konkurensi.html">Buka →</a></div>
-      <div class="card"><h3>G11 · Testing, stdlib &amp; ekosistem</h3><p>Testing, benchmark, standard library, CLI/web/ORM/logging/gRPC.</p><a href="g11-ekosistem.html">Buka →</a></div>
-    </div>
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Di mana handler, service, dan repository berada dalam analogi restoran?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban</summary>
+    <div><p>Handler adalah pelayan, service adalah koki dan aturan dapur, repository adalah petugas gudang. Database adalah gudangnya.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Mengapa backend tidak dipelajari sebelum dasar Go?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban</summary>
+    <div><p>Karena kode backend memakai konsep Go seperti struct, pointer, interface, error, dan context. Kalau konsep itu belum dikenal, kamu hanya akan menghafal nama fungsi tanpa memahami alurnya.</p></div>
+  </details>
+</div>
 
-    <h3>Backend Go</h3>
-    <div class="card-grid">
-      <div class="card"><h3>01 · Peta &amp; alur request</h3><p>Model mental besar: siapa memanggil siapa dan aturan pentingnya.</p><a href="01-peta.html">Buka →</a></div>
-      <div class="card"><h3>02 · Handler &amp; Echo</h3><p>Membaca form, memilih template, mengirim status HTTP.</p><a href="02-handler.html">Buka →</a></div>
-      <div class="card"><h3>03 · Service</h3><p>Aturan bisnis, validasi, dan error domain.</p><a href="03-service.html">Buka →</a></div>
-      <div class="card"><h3>04 · Repository &amp; sqlc</h3><p>SQL menjadi kode Go; memetakan baris dan error database.</p><a href="04-repository.html">Buka →</a></div>
-      <div class="card"><h3>05 · Database &amp; migrasi</h3><p>Skema versi Goose, constraint, dan transaksi.</p><a href="05-database.html">Buka →</a></div>
-      <div class="card"><h3>06 · Auth &amp; sesi</h3><p>Cookie bertanda tangan, middleware, CSRF.</p><a href="06-auth.html">Buka →</a></div>
-      <div class="card"><h3>07 · Template &amp; HTMX</h3><p>Halaman penuh vs fragment, layout, flash.</p><a href="07-template-htmx.html">Buka →</a></div>
-      <div class="card"><h3>08 · Testing</h3><p>Unit test dengan fake, integration test dengan PostgreSQL.</p><a href="08-testing.html">Buka →</a></div>
-      <div class="card"><h3>09 · Menjalankan proyek</h3><p>Docker, perintah harian, dan alur menambah fitur.</p><a href="09-jalankan.html">Buka →</a></div>
-      <div class="card"><h3>Kuis campuran</h3><p>12 soal acak dari bank 260 soal lintas materi, umpan balik per pilihan. Tanpa catatan.</p><a href="kuis.html">Uji diri →</a></div>
-    </div>
+<h2>Rencana sesi</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Sesi</th><th>Baca</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>G1–G4</td><td>Bisa menjalankan program Go kecil dan membaca tipe, slice, struct, serta loop.</td></tr>
+      <tr><td>2</td><td>G5–G8</td><td>Bisa menulis fungsi, memakai pointer secukupnya, dan membaca interface serta error.</td></tr>
+      <tr><td>3</td><td>G9–G11</td><td>Bisa membuat modul, memakai context, dan menulis tes sederhana.</td></tr>
+      <tr><td>4</td><td>01–03</td><td>Bisa menggambar alur request dan menunjuk tugas tiap lapisan.</td></tr>
+      <tr><td>5</td><td>04–06</td><td>Bisa membaca query sqlc, migrasi, dan alur login.</td></tr>
+      <tr><td>6</td><td>07–09</td><td>Bisa menelusuri respons HTMX dan menjalankan proyek.</td></tr>
+    </tbody>
+  </table>
+</div>
 
-    <h2>Rencana sesi</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Sesi</th><th>Baca</th><th>Target</th></tr></thead>
-        <tbody>
-          <tr><td>0 (opsional)</td><td>G1–G11</td><td>Bisa menjelaskan tipe, pointer, interface, error, modul, dan goroutine.</td></tr>
-          <tr><td>1</td><td>01, 02</td><td>Bisa menggambar alur request dan menunjuk tugas tiap lapisan.</td></tr>
-          <tr><td>2 (jeda ≥ 1 hari)</td><td>03, 04</td><td>Bisa menjelaskan mengapa validasi ada di service dan query di repository.</td></tr>
-          <tr><td>3</td><td>05, 06</td><td>Bisa membaca migrasi dan menjelaskan isi cookie sesi.</td></tr>
-          <tr><td>4</td><td>07, 08, 09</td><td>Bisa menelusuri response HTMX dan menjalankan tes.</td></tr>
-          <tr><td>Ulangi</td><td>Kuis campuran</td><td>Skor ≥ 70% tanpa membuka catatan; soal diacak tiap kali dibuka.</td></tr>
-        </tbody>
-      </table>
-    </div>
+<h2>Checklist progres</h2>
+<p class="muted">Centang setelah kamu bisa menjelaskan isinya tanpa membuka halaman. Progres hanya disimpan di browser ini.</p>
+<div class="card-grid">
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g1"> G1 · Pengenalan &amp; toolchain</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g2"> G2 · Tipe data &amp; variabel</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g3"> G3 · Tipe komposit</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g4"> G4 · Kontrol alur</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g5"> G5 · Fungsi</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g6"> G6 · Pointer &amp; memori</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g7"> G7 · Method &amp; interface</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g8"> G8 · Error &amp; generics</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g9"> G9 · Modul &amp; paket</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g10"> G10 · Konkurensi &amp; context</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g11"> G11 · Testing, stdlib &amp; ekosistem</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="01"> 01 · Peta &amp; alur request</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="02"> 02 · Handler &amp; Echo</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="03"> 03 · Service</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="04"> 04 · Repository &amp; sqlc</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="05"> 05 · Database &amp; migrasi</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="06"> 06 · Auth &amp; sesi</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="07"> 07 · Template &amp; HTMX</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="08"> 08 · Testing</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="09"> 09 · Menjalankan proyek</label></div>
+  <div class="card"><label class="done-toggle"><input type="checkbox" data-done="kuis"> Kuis campuran</label></div>
+</div>
 
-    <h2>Checklist progres</h2>
-    <p class="muted">Centang setelah kamu bisa menjelaskan isinya tanpa membuka halaman. Progres hanya disimpan di browser ini.</p>
-    <div class="card-grid">
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g1"> G1 · Pengenalan &amp; toolchain</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g2"> G2 · Tipe data &amp; variabel</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g3"> G3 · Tipe komposit</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g4"> G4 · Kontrol alur</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g5"> G5 · Fungsi</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g6"> G6 · Pointer &amp; memori</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g7"> G7 · Method &amp; interface</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g8"> G8 · Error &amp; generics</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g9"> G9 · Modul &amp; paket</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g10"> G10 · Konkurensi &amp; context</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="g11"> G11 · Testing, stdlib &amp; ekosistem</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="01"> 01 · Peta &amp; alur request</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="02"> 02 · Handler &amp; Echo</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="03"> 03 · Service</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="04"> 04 · Repository &amp; sqlc</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="05"> 05 · Database &amp; migrasi</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="06"> 06 · Auth &amp; sesi</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="07"> 07 · Template &amp; HTMX</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="08"> 08 · Testing</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="09"> 09 · Menjalankan proyek</label></div>
-      <div class="card"><label class="done-toggle"><input type="checkbox" data-done="kuis"> Kuis campuran</label></div>
-    </div>
+<h2>Dari mana materinya?</h2>
+<p>
+  Isi teknis diambil dari repo <span class="path-badge">Website-Go</span>: <span class="path-badge">README.md</span>,
+  <span class="path-badge">docs-publik/contract.md</span>, <span class="path-badge">tsd.md</span>,
+  <span class="path-badge">prd.md</span>, dan kode di <span class="path-badge">internal/</span>.
+  Situs ini tidak mengubah kode proyek. Ia hanya menjelaskan.
+</p>
+<p class="muted">
+  Teknologi yang dipakai repo: Go, Echo v5, PostgreSQL, sqlc, Goose, HTML, dan HTMX.
+  Semuanya diperkenalkan saat dipakai, bukan sekaligus di awal.
+</p>
 
-    <h2>Dasar penyusunan materi</h2>
-    <p>
-      Isi teknis diambil dari repositori ini: <span class="path-badge">README.md</span>,
-      <span class="path-badge">docs-publik/contract.md</span>, <span class="path-badge">tsd.md</span>,
-      <span class="path-badge">prd.md</span>, dan kode di <span class="path-badge">internal/</span>.
-      Struktur belajarnya mengikuti prinsip yang bisa kamu periksa sendiri:
-    </p>
-    <ul>
-      <li><a href="https://teachtogether.tech/" target="_blank" rel="noopener">Teaching Tech Together</a> — model mental, asesmen formatif, contoh utuh, <em>faded examples</em>, dan <em>Parsons problems</em>.</li>
-      <li><a href="https://teachcomputing.org/blog/using-primm-to-structure-programming-lessons" target="_blank" rel="noopener">PRIMM</a> — Predict, Run, Investigate, Modify, Make: membaca dan memprediksi kode sebelum menulis.</li>
-      <li><a href="https://www.learningscientists.org/" target="_blank" rel="noopener">The Learning Scientists</a> — enam strategi belajar: <em>spaced practice</em>, <em>retrieval practice</em>, <em>interleaving</em>, <em>elaboration</em>, <em>concrete examples</em>, <em>dual coding</em>.</li>
-    </ul>
-    <p class="muted">
-      Rujukan resmi teknologi: <a href="https://go.dev/doc/" target="_blank" rel="noopener">Dokumentasi Go</a>,
-      <a href="https://echo.labstack.com/docs" target="_blank" rel="noopener">Echo</a>,
-      <a href="https://docs.sqlc.dev/" target="_blank" rel="noopener">sqlc</a>,
-      <a href="https://github.com/pressly/goose" target="_blank" rel="noopener">Goose</a>,
-      <a href="https://pkg.go.dev/github.com/jackc/pgx/v5" target="_blank" rel="noopener">pgx</a>,
-      <a href="https://htmx.org/docs/" target="_blank" rel="noopener">HTMX</a>.
-    </p>
+<h2>Penghubung</h2>
+<p>
+  Kamu sudah tahu cara memakai situs ini dan urutan belajarnya. Halaman berikutnya, G1,
+  memulai program Go pertama dan perintah-perintah yang akan kamu pakai setiap hari.
+</p>
 
     <div class="page-tools">
-      <a class="btn" href="g1-pengenalan.html">Mulai Dasar Go →</a>
+      <label class="done-toggle"><input type="checkbox" data-done="mulai"> Saya sudah membaca panduan ini</label>
     </div>
+
+    <nav class="pager" aria-label="Navigasi bagian">
+      <a href="index.html"><span class="dir">Sebelumnya</span>Beranda</a>
+      <a class="next" href="g1-pengenalan.html"><span class="dir">Berikutnya</span>G1 · Pengenalan &amp; toolchain</a>
+    </nav>
   </main>
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · dibuat untuk belajar bersama dari repo <code>Website-Go</code>.</p>
-  <p>Contoh kode disederhanakan; file asli tetap sumber kebenaran. Situs statis, aman dibuka offline.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

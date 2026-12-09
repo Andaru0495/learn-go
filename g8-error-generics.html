@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>G8 · Error &amp; generics — Paham Backend Go</title>
-<meta name="description" content="Dasar Go: error sebagai nilai, errors.New, fmt.Errorf, wrapping dan errors.Is/As, sentinel error, panic/recover, serta generics dan type constraint.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Dasar Go untuk pemula: error sebagai nilai, membungkus error, panic, dan generics.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="g8">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,76 +17,82 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8" class="is-active" aria-current="page"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8" class="is-active" aria-current="page"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Dasar Go · G8</span>
-    <h1>Error sebagai nilai, generics sebagai alat</h1>
-    <p class="lead">
-      Go tidak memakai exception. Fungsi mengembalikan error, dan pemanggil memutuskan apa
-      yang harus dilakukan. Di sisi lain, generics memungkinkan fungsi dan tipe bekerja untuk
-      banyak tipe tanpa mengulang kode.
-    </p>
+<h1>Error sebagai nilai, generics sebagai alat</h1>
+<p class="lead">
+  Go tidak memakai <em>exception</em>. Fungsi yang bisa gagal mengembalikan nilai <code>error</code>,
+  dan pemanggil memutuskan apa yang harus dilakukan. Di sisi lain, <strong>generics</strong>
+  memungkinkan satu fungsi bekerja untuk beberapa tipe tanpa menulis ulang kodenya.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Membuat error dengan <code>errors.New</code> dan <code>fmt.Errorf</code>.</li>
-        <li>Membungkus error dengan <code>%w</code> dan memeriksanya dengan <code>errors.Is</code>/<code>As</code>.</li>
-        <li>Memakai sentinel error, <code>panic</code>, dan <code>recover</code> secara tepat.</li>
-        <li>Menulis fungsi generik dengan type constraint dan type inference.</li>
-      </ul>
-    </div>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Di backend, kegagalan itu normal: data tidak ditemukan, input tidak valid, atau koneksi database
+  putus. Kalau error tidak diperiksa, pengguna melihat halaman rusak tanpa penjelasan.
+  Error adalah cara program berbicara tentang kegagalan tanpa berhenti mendadak.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi catatan pesanan</span>
+  Error seperti catatan “bahan habis” yang dikembalikan pelayan ke koki. Catatan itu bagian dari
+  alur normal, bukan ledakan di dapur. Pelayan lalu memutuskan: tawarkan menu lain, atau minta maaf.
+</div>
 
-    <h2>Error adalah nilai</h2>
-    <p>
-      Interface <code>error</code> hanya mensyaratkan method <code>Error() string</code>.
-      Error dikembalikan sebagai nilai terakhir, lalu diperiksa pemanggil.
-    </p>
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Membuat dan mengembalikan error dengan <code>errors.New</code> dan <code>fmt.Errorf</code>.</li>
+    <li>Membungkus error dengan <code>%w</code> lalu memeriksanya memakai <code>errors.Is</code> dan <code>errors.As</code>.</li>
+    <li>Membedakan error biasa dan <code>panic</code>, serta mengenal generics secukupnya.</li>
+  </ul>
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/error.go</span><span class="lang">Go</span></div>
-      <pre><code>var ErrKosong = errors.New("data kosong")
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">main.go</span><span class="lang">Go</span></div>
+  <pre><code>var ErrKosong = errors.New("data kosong")
 
 func Ambil(id int) (string, error) {
     if id == 0 {
@@ -95,45 +101,74 @@ func Ambil(id int) (string, error) {
     return "ok", nil
 }
 
-if _, err := Ambil(0); errors.Is(err, ErrKosong) {
-    fmt.Println("kosong")
+func main() {
+    _, err := Ambil(0)
+    if errors.Is(err, ErrKosong) {
+        fmt.Println("data tidak ada")
+    }
 }</code></pre>
-    </div>
+</div>
 
-    <h2>Membungkus dan membuka error</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/wrap.go</span><span class="lang">Go</span></div>
-      <pre><code>if err != nil {
+<h2>Bedah kode baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>var ErrKosong = errors.New(...)</code></td><td>Membuat nilai error sekali di level paket. Nama berawalan <code>Err</code> hanya konvensi.</td></tr>
+      <tr><td><code>return "", ErrKosong</code></td><td>Mengembalikan hasil kosong dan error. Pemanggil tahu ada masalah.</td></tr>
+      <tr><td><code>return "ok", nil</code></td><td><code>nil</code> berarti tidak ada error.</td></tr>
+      <tr><td><code>_, err := Ambil(0)</code></td><td><code>_</code> membuang hasil pertama karena kita hanya peduli pada error.</td></tr>
+      <tr><td><code>errors.Is(err, ErrKosong)</code></td><td>Bertanya: “apakah error ini adalah ErrKosong, atau membungkusnya?”</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Membungkus error dengan konteks</h2>
+<p>
+  Error yang dikembalikan dari lapisan dalam sebaiknya diberi konteks: operasi apa yang gagal.
+  Gunakan <code>%w</code> agar rantai error tetap bisa ditelusuri.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/wrap.go</span><span class="lang">Go</span></div>
+  <pre><code>if err != nil {
     return fmt.Errorf("ambil course %d: %w", id, err)
 }
 
-// menelusuri rantai pembungkusan
 if errors.Is(err, sql.ErrNoRows) {
     // tangani "tidak ditemukan"
-}
-
-var target *apperr.NotFound
-if errors.As(err, &amp;target) {
-    // ambil detail tipe error
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>%w</code> membungkus error asli. <code>errors.Is</code> berjalan menelusuri rantai itu,
+  jadi tetap menemukan <code>sql.ErrNoRows</code> walau sudah dibungkus.
+  <code>errors.As</code> dipakai bila kamu butuh mengambil error bertipe tertentu beserta detailnya.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/as.go</span><span class="lang">Go</span></div>
+  <pre><code>var verr *apperr.ValidationError
+if errors.As(err, &amp;verr) {
+    for field, message := range verr.Fields {
+        form.Errors[field] = message
+    }
+}</code></pre>
+</div>
 
-    <p>
-      <code>errors.Is</code> membandingkan dengan nilai sentinel di sepanjang rantai;
-      <code>errors.As</code> mengambil error bertipe tertentu dari rantai. Keduanya tetap
-      bekerja setelah error dibungkus dengan <code>%w</code>.
-    </p>
+<h2>Ringkasan sejauh ini</h2>
+<p>
+  Error adalah nilai; <code>nil</code> berarti sukses. <code>%w</code> membungkus error dengan
+  konteks, <code>errors.Is</code> mencari jenisnya, dan <code>errors.As</code> mengambil detailnya.
+  Berikutnya: kapan <code>panic</code> boleh dipakai, lalu generics.
+</p>
 
-    <h2>panic dan recover</h2>
-    <p>
-      <code>panic</code> menghentikan alur normal dan menjalankan defer. <code>recover</code>
-      di dalam defer bisa menangkap panic. Pakai panic untuk kesalahan pemrograman yang tidak
-      bisa dipulihkan, bukan untuk error biasa seperti input salah.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/recover.go</span><span class="lang">Go</span></div>
-      <pre><code>func aman() {
+<h2><code>panic</code>: hanya untuk kesalahan pemrograman</h2>
+<p>
+  <code>panic</code> menghentikan alur normal. <code>recover</code> di dalam <code>defer</code>
+  bisa menangkapnya. Pakai panic untuk keadaan yang seharusnya tidak pernah terjadi, misalnya
+  indeks di luar batas karena bug. Jangan pakai panic untuk input pengguna yang salah.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/recover.go</span><span class="lang">Go</span></div>
+  <pre><code>func aman() {
     defer func() {
         if r := recover(); r != nil {
             fmt.Println("tertangkap:", r)
@@ -141,101 +176,101 @@ if errors.As(err, &amp;target) {
     }()
     panic("sesuatu rusak")
 }</code></pre>
-    </div>
+</div>
 
-    <div class="callout warn">
-      <span class="callout-title">Jangan jadikan panic alur biasa</span>
-      Error yang bisa terjadi karena input atau keadaan luar sebaiknya dikembalikan sebagai
-      <code>error</code>. Panic menyulitkan pemulihan dan menyembunyikan jalur kegagalan.
-    </div>
-
-    <h2>Generics</h2>
-    <p>
-      Generics menghindari penulisan fungsi yang sama berulang untuk tipe berbeda. Type
-      parameter ditulis dalam kurung siku, dan constraint membatasi tipe yang boleh dipakai.
-      <code>any</code> berarti semua tipe; constraint seperti <code>comparable</code> atau
-      interface method membatasi lebih lanjut.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/generic.go</span><span class="lang">Go</span></div>
-      <pre><code>func Map[T, U any](xs []T, f func(T) U) []U {
-    out := make([]U, 0, len(xs))
-    for _, x := range xs {
-        out = append(out, f(x))
-    }
-    return out
-}
-
-angka := Map([]int{1, 2, 3}, func(n int) string {
-    return strconv.Itoa(n)
-})</code></pre>
-    </div>
-
-    <p>
-      Type inference sering membuat parameter tipe tidak perlu ditulis. Kalau kompiler tidak
-      bisa menyimpulkannya, tulis eksplisit: <code>Map[int, string](...)</code>.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/constraint.go</span><span class="lang">Go</span></div>
-      <pre><code>type Angka interface {
-    ~int | ~int64 | ~float64
-}
-
-func Jumlah[T Angka](xs []T) T {
+<h2>Generics secukupnya</h2>
+<p>
+  Generics dipakai saat algoritmanya sama untuk banyak tipe. Parameter tipe ditulis dalam kurung
+  siku, dan <em>constraint</em> membatasi tipe yang boleh masuk.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/generic.go</span><span class="lang">Go</span></div>
+  <pre><code>func Jumlah[T int | float64](xs []T) T {
     var total T
     for _, x := range xs {
         total += x
     }
     return total
-}</code></pre>
-    </div>
+}
 
-    <section class="lab" data-lab="g8">
-      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Bungkus error dengan konteks</h3></div>
-      <div class="lab-split">
-        <div class="lab-problem">
-          <h4>Soal</h4>
-          <p>Buat fungsi <code>BacaUmur(id int) (int, error)</code>. Bila <code>id</code> kurang
-          dari 1, kembalikan <code>ErrTidakValid</code>. Bila pemanggil memberi <code>id</code>
-          valid tetapi data kosong, bungkus <code>ErrKosong</code> dengan konteks
-          <code>"baca umur id %d"</code>.</p>
-          <pre class="lab-io">errors.Is(err, ErrKosong) → true
-pesan error memuat "baca umur id 7"</pre>
-          <ul>
-            <li>Deklarasikan dua sentinel dengan <code>errors.New</code>.</li>
-            <li>Gunakan <code>fmt.Errorf</code> dengan <code>%w</code>.</li>
-          </ul>
-        </div>
-        <div class="lab-work">
-          <div class="lab-toolbar">
-            <span class="lab-file">umur.go</span>
-            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
-            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
-          </div>
-          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G8" placeholder="var ErrTidakValid = errors.New(...)
-var ErrKosong = errors.New(...)
+fmt.Println(Jumlah([]int{1, 2, 3}))       // 6
+fmt.Println(Jumlah([]float64{1.5, 2.5})) // 4</code></pre>
+</div>
+<p>
+  <code>T</code> adalah tipe yang belum ditentukan. <code>int | float64</code> adalah constraint:
+  hanya dua tipe itu yang boleh. Go sering bisa menyimpulkan <code>T</code> dari argumen, jadi kamu
+  tidak perlu menulisnya sendiri.
+</p>
 
-func BacaUmur(id int) (int, error) {
-    ...
-}"></textarea>
-          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>var ErrTidakValid = errors.New("id tidak valid")
-var ErrKosong = errors.New("data kosong")
-
-func BacaUmur(id int) (int, error) {
-    if id &lt; 1 {
-        return 0, ErrTidakValid
+<h2>Kode asli dari repo</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/repository.go — potongan</span><span class="lang">Go</span></div>
+  <pre><code>row, err := r.q.GetCourse(ctx, id)
+if err != nil {
+    if errors.Is(err, pgx.ErrNoRows) {
+        return Course{}, apperr.ErrNotFound
     }
+    return Course{}, err
+}</code></pre>
+</div>
+<p>
+  Repository menerjemahkan error driver (<code>pgx.ErrNoRows</code>, artinya query tidak menemukan
+  baris) menjadi error domain (<code>apperr.ErrNotFound</code>). Dengan begitu service dan handler
+  tidak perlu tahu PostgreSQL. Ini juga contoh error sebagai nilai: tidak ada exception yang
+  melompati lapisan.
+</p>
+
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Membandingkan error dengan <code>==</code> setelah dibungkus.</strong> Gunakan <code>errors.Is</code>; <code>==</code> gagal karena nilainya sudah berbeda.</li>
+  <li><strong>Mengabaikan error dari fungsi yang mengembalikannya.</strong> Selalu periksa <code>err != nil</code> sebelum memakai hasil.</li>
+  <li><strong>Memakai <code>panic</code> untuk validasi form.</strong> Input salah adalah kejadian normal; kembalikan <code>error</code> dan tampilkan pesan.</li>
+</ul>
+
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li><code>error</code> adalah nilai; <code>nil</code> berarti sukses.</li>
+  <li><code>%w</code> membungkus; <code>errors.Is</code> mencari jenis, <code>errors.As</code> mengambil detail.</li>
+  <li>Generics menghindari duplikasi kode untuk beberapa tipe, dengan constraint sebagai batas.</li>
+</ol>
+
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Bungkus error dengan konteks</h3>
+  <p>Buat fungsi yang mengembalikan <code>fmt.Errorf("baca umur id %d: %w", id, ErrKosong)</code> saat data tidak ada.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><pre><code>var ErrKosong = errors.New("data kosong")
+
+func BacaUmur(id int) (int, error) {
     umur, ada := data[id]
     if !ada {
         return 0, fmt.Errorf("baca umur id %d: %w", id, ErrKosong)
     }
     return umur, nil
-}</code></pre>
-        </div>
-      </div>
-    </section>
+}</code></pre><p><code>%w</code> mempertahankan rantai, sehingga <code>errors.Is(err, ErrKosong)</code> tetap benar.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Apa beda <code>errors.Is</code> dan <code>errors.As</code>?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><code>errors.Is</code> menjawab “apakah error ini sama dengan, atau membungkus, error tertentu?”. <code>errors.As</code> mengambil error bertipe tertentu dari rantai agar detailnya bisa dibaca, misalnya daftar field yang tidak valid.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Kapan memakai generics?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Saat logikanya identik untuk beberapa tipe dan kamu ingin menghindari salinan kode. Jangan memaksa generics untuk tipe yang hanya satu; fungsi biasa lebih mudah dibaca.</p></div>
+  </details>
+</div>
+
+<h2>Penghubung</h2>
+<p>
+  Error dan generics sudah dikenal. Halaman berikutnya menata kode ke dalam
+  <strong>modul</strong> dan <strong>paket</strong>, termasuk aturan nama yang bisa dipakai dari luar.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="g8"> Saya sudah paham bagian ini</label>
@@ -249,10 +284,10 @@ func BacaUmur(id int) (int, error) {
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

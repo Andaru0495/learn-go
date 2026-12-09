@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>03 · Service &amp; aturan bisnis — Paham Backend Go</title>
-<meta name="description" content="Lapisan service di repo Website-Go: validasi, normalisasi, error domain, dan kenapa tidak boleh tahu Echo.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Service untuk pemula: normalisasi, validasi, aturan bisnis, dan error domain.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="03">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,143 +17,177 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03" class="is-active" aria-current="page"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03" class="is-active" aria-current="page"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Bagian 03</span>
-    <h1>Service: tempat aturan tinggal</h1>
-    <p class="lead">
-      Service menjawab “apakah operasi ini boleh?”. Ia tidak tahu HTTP, tidak tahu template,
-      dan tidak menulis SQL. Semua keputusan bisnis ada di sini supaya bisa diuji dan dipakai ulang.
-    </p>
+<h1>Service: tempat aturan tinggal</h1>
+<p class="lead">
+  <strong>Service</strong> menjawab pertanyaan “apakah operasi ini boleh?”. Ia tidak tahu HTTP,
+  tidak menulis template, dan tidak menulis SQL. Semua keputusan bisnis ada di sini agar bisa
+  diuji dan dipakai ulang.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Menjelaskan mengapa service bergantung pada interface repository.</li>
-        <li>Membaca alur <code>normalize</code> lalu <code>validate</code> pada modul course.</li>
-        <li>Mengembalikan error per field dengan <code>apperr.ValidationError</code>.</li>
-      </ul>
-    </div>
+<div class="callout tip">
+  <span class="callout-title">Posisi halaman ini</span>
+  Kita sedang di kotak kedua: <strong>Handler → Service → Repository → Database</strong>.
+  Service adalah koki: ia tahu resep dan aturan, lalu meminta bahan lewat petugas gudang.
+</div>
 
-    <h2>Service tidak mengimpor Echo</h2>
-    <p>
-      Buka <span class="path-badge">internal/course/service.go</span> dan lihat daftar impornya:
-      hanya <code>context</code>, <code>errors</code>, <code>slices</code>, <code>strings</code>, dan
-      <code>internal/apperr</code>. Tidak ada <code>echo</code>. Itu bukan kebetulan.
-    </p>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Kalau aturan “judul wajib diisi” ditulis di handler, aturan yang sama harus ditulis ulang saat
+  ada fitur impor data atau CLI (Command Line Interface, program yang dijalankan lewat terminal).
+  Lebih buruk lagi, dua tempat bisa memberi aturan berbeda.
+  Service memusatkan aturan di satu tempat.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi koki</span>
+  Koki tidak peduli pesanan datang dari meja 1 atau lewat aplikasi. Yang ia tahu: bahan apa yang
+  boleh dipakai, porsi seperti apa yang benar, dan kapan pesanan harus ditolak.
+  Pelayan tetap yang menyampaikan penolakan ke pelanggan.
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/service.go</span><span class="lang">Go</span></div>
-      <pre><code>type Service struct {
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Menulis service yang bergantung pada interface repository.</li>
+    <li>Membaca urutan normalisasi → validasi → simpan.</li>
+    <li>Mengembalikan error per field dengan <code>ValidationError</code>.</li>
+  </ul>
+</div>
+
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/service.go</span><span class="lang">Go</span></div>
+  <pre><code>type Service struct {
+    repo Repository
+}
+
+func (s *Service) Create(ctx context.Context, in Input) (Course, error) {
+    if in.Title == "" {
+        return Course{}, apperr.ErrValidation
+    }
+    return s.repo.CreateCourse(ctx, in)
+}</code></pre>
+</div>
+
+<h2>Bedah kode baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>type Service struct { repo Repository }</code></td><td>Service menyimpan satu field <code>repo</code> bertipe interface <code>Repository</code>. Ia tidak menyimpan koneksi database langsung.</td></tr>
+      <tr><td><code>func (s *Service) Create</code></td><td>Method pada service. Receiver <code>s</code> adalah service yang sedang bekerja.</td></tr>
+      <tr><td><code>ctx context.Context</code></td><td>Pembawa pembatalan request, diteruskan ke repository.</td></tr>
+      <tr><td><code>in Input</code></td><td>Data yang sudah diubah handler menjadi tipe milik service.</td></tr>
+      <tr><td><code>(Course, error)</code></td><td>Mengembalikan course hasil simpan, atau error bila gagal.</td></tr>
+      <tr><td><code>s.repo.CreateCourse(...)</code></td><td>Meminta repository menyimpan. Service tidak tahu SQL-nya.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Kenapa interface, bukan <code>*PostgresRepository</code>?</h2>
+<p>
+  Service hanya butuh perilaku, bukan implementasi. Di tes, <code>Repository</code> diganti struct
+  palsu di memori. Di produksi, repository PostgreSQL yang dipasang. Service tidak berubah.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/service.go</span><span class="lang">Go</span></div>
+  <pre><code>type Service struct {
     repo Repository
 }
 
 func NewService(repo Repository) *Service {
-    return &Service{repo: repo}
+    return &amp;Service{repo: repo}
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>NewService</code> menerima apa pun yang memenuhi <code>Repository</code>. Tidak ada kata
+  kunci <code>implements</code>; kecocokan method sudah cukup. Ini yang membuat fake repository
+  bisa dipakai di tes tanpa mengubah service.
+</p>
 
-    <div class="callout why">
-      <span class="callout-title">Kenapa interface, bukan <code>*PostgresRepository</code>?</span>
-      Karena service hanya butuh perilaku, bukan implementasi. Di tes, <code>Repository</code> diganti
-      struct palsu di memori. Tidak perlu PostgreSQL, tidak perlu Docker, dan tes berjalan dalam milidetik.
-      Di produksi, <code>NewPostgresRepository(queries)</code> yang dipasang.
-    </div>
-
-    <div class="callout why">
-      <span class="callout-title">Interface tanpa <code>implements</code></span>
-      Di Java, <code>Service</code> akan menulis <code>implements Repository</code>. Di sini tidak
-      ada deklarasi itu: <code>*PostgresRepository</code> cukup punya method dengan tanda tangan
-      yang sama, dan compiler menerimanya. Itu sebabnya <code>NewService(repo)</code> bisa menerima
-      repository asli maupun fake tanpa mengubah service — polimorfisme tanpa kata kunci khusus.
-      Receiver <code>s *Service</code> di method <code>Create</code> mengikuti pola yang sama
-      seperti <code>h</code> di handler.
-    </div>
-
-    <h2>Urutan yang selalu sama: normalisasi, validasi, simpan</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/service.go</span><span class="lang">Go</span></div>
-      <pre><code>func (s *Service) Create(ctx context.Context, in Input) (Course, error) {
+<h2>Urutan yang selalu sama: normalisasi, validasi, simpan</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/service.go</span><span class="lang">Go</span></div>
+  <pre><code>func (s *Service) Create(ctx context.Context, in Input) (Course, error) {
     in = normalize(in)
     if err := s.validate(ctx, in, 0); err != nil {
         return Course{}, err
     }
     return s.repo.CreateCourse(ctx, in)
 }</code></pre>
-    </div>
-
-    <p>
-      <strong>Normalisasi</strong> membereskan input sebelum dinilai: memangkas spasi, dan menghapus
-      <code>exam_body</code> bila tipenya <code>regular</code>. <strong>Validasi</strong> menilai hasil
-      normalisasi, bukan input mentah. <strong>Simpan</strong> baru dipanggil setelah keduanya lolos.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/service.go</span><span class="lang">Go</span></div>
-      <pre><code>func normalize(in Input) Input {
+</div>
+<p>
+  <strong>Normalisasi</strong> merapikan input sebelum dinilai: memangkas spasi dan menghapus
+  <code>exam_body</code> bila tipenya <code>regular</code>. <strong>Validasi</strong> menilai hasil
+  normalisasi, bukan input mentah. <strong>Simpan</strong> baru dipanggil setelah keduanya lolos.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/service.go</span><span class="lang">Go</span></div>
+  <pre><code>func normalize(in Input) Input {
     in.Level = strings.TrimSpace(in.Level)
     in.Title = strings.TrimSpace(in.Title)
     in.Type = strings.TrimSpace(in.Type)
     in.ExamBody = strings.TrimSpace(in.ExamBody)
     in.Description = strings.TrimSpace(in.Description)
     if in.Type == "regular" {
-        in.ExamBody = "" // regular tidak boleh punya exam_body
+        in.ExamBody = ""
     }
     return in
 }</code></pre>
-    </div>
+</div>
 
-    <h2>Validasi mengumpulkan semua kesalahan, bukan berhenti di yang pertama</h2>
-    <p>
-      Kalau kamu mengisi form dengan tiga kesalahan, kamu ingin melihat ketiganya sekaligus.
-      Karena itu <code>validate</code> mengumpulkan pesan ke dalam map, lalu mengembalikan satu
-      <code>ValidationError</code> di akhir.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/service.go — potongan</span><span class="lang">Go</span></div>
-      <pre><code>fields := map[string]string{}
+<h2>Validasi mengumpulkan semua kesalahan</h2>
+<p>
+  Kalau kamu mengisi form dengan tiga kesalahan, kamu ingin melihat ketiganya sekaligus.
+  Karena itu validasi mengumpulkan pesan ke dalam map, lalu mengembalikan satu
+  <code>ValidationError</code> di akhir.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/service.go — potongan</span><span class="lang">Go</span></div>
+  <pre><code>fields := map[string]string{}
 
 if !slices.Contains(levels, in.Level) {
     fields["level"] = "harus salah satu A1, A2, B1, B2, C1"
@@ -165,35 +199,26 @@ if in.DefaultQuota &lt;= 0 {
     fields["default_quota"] = "harus lebih dari 0"
 }
 
-switch {
-case in.Type == "exam_prep" &amp;&amp; !slices.Contains(examBodies, in.ExamBody):
-    fields["exam_body"] = "wajib goethe atau telc untuk kelas persiapan ujian"
-case in.Type == "regular" &amp;&amp; in.ExamBody != "":
-    fields["exam_body"] = "hanya untuk kelas persiapan ujian"
-}
-
 if len(fields) &gt; 0 {
     return &amp;apperr.ValidationError{Fields: fields}
 }
 return nil</code></pre>
-    </div>
+</div>
+<div class="callout tip">
+  <span class="callout-title">Kunci map = nama field form</span>
+  <code>Fields["level"]</code> cocok dengan <code>name="level"</code> di HTML. Handler memindahkannya
+  ke <code>Form.Errors</code>, dan template menampilkannya tepat di bawah input yang salah.
+  Inilah yang membuat pesan error terasa “menempel” pada kesalahannya.
+</div>
 
-    <div class="callout tip">
-      <span class="callout-title">Kunci map = nama field form</span>
-      <code>Fields["level"]</code> cocok dengan <code>name="level"</code> di HTML. Handler memindahkannya
-      ke <code>Form.Errors</code>, dan template menampilkannya tepat di bawah input itu.
-      Inilah yang membuat pesan error terasa “menempel” pada kesalahannya.
-    </div>
-
-    <h2>Error yang bisa ditanya, bukan hanya dibaca</h2>
-    <p>
-      <code>ValidationError</code> punya method <code>Unwrap()</code> yang mengembalikan
-      <code>apperr.ErrValidation</code>. Karena itu kode lain bisa bertanya:
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">pemakaian di handler/web</span><span class="lang">Go</span></div>
-      <pre><code>if errors.Is(err, apperr.ErrValidation) {
+<h2>Error yang bisa ditanya, bukan hanya dibaca</h2>
+<p>
+  <code>ValidationError</code> punya method <code>Unwrap()</code> yang mengembalikan
+  <code>apperr.ErrValidation</code>. Karena itu kode lain bisa bertanya:
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">pemakaian di handler/web</span><span class="lang">Go</span></div>
+  <pre><code>if errors.Is(err, apperr.ErrValidation) {
     // input tidak valid → 422
 }
 
@@ -203,33 +228,22 @@ if errors.As(err, &amp;verr) {
         form.Errors[field] = message
     }
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>errors.Is</code> menjawab “apakah ini jenis error itu?”. <code>errors.As</code> mengambil
+  detailnya. Tanpa <code>Unwrap</code>, <code>errors.Is</code> gagal karena
+  <code>ValidationError</code> bukan variabel yang sama dengan <code>ErrValidation</code>.
+</p>
 
-    <p>
-      <code>errors.Is</code> menjawab “apakah ini jenis error itu?”. <code>errors.As</code> mengambil
-      detailnya. Tanpa <code>Unwrap</code>, <code>errors.Is</code> akan gagal karena
-      <code>ValidationError</code> bukan variabel yang sama dengan <code>ErrValidation</code>.
-    </p>
-
-    <div class="callout tip">
-      <span class="callout-title">Error bukan hierarki class</span>
-      Kalau di Java kamu terbiasa dengan <code>extends Exception</code>, di Go <code>error</code>
-      hanyalah interface dengan satu method: <code>Error() string</code>.
-      <code>*ValidationError</code> memenuhinya lewat <code>Error()</code>, dan
-      <code>Unwrap()</code> bukan warisan atau <em>override</em> — itu method tambahan yang dibaca
-      <code>errors.Is</code> dan <code>errors.As</code> untuk menelusuri rantai error.
-    </div>
-
-    <h2>Prasyarat: validasi yang butuh database</h2>
-    <p>
-      Sebagian aturan tidak bisa dinilai dari input saja. Contoh: <code>prerequisite_course_id</code>
-      harus menunjuk course lain yang benar-benar ada. Service tetap yang memutuskan, tetapi ia
-      bertanya lewat repository.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/service.go — potongan</span><span class="lang">Go</span></div>
-      <pre><code>if in.PrerequisiteCourseID != nil {
+<h2>Prasyarat: validasi yang butuh database</h2>
+<p>
+  Sebagian aturan tidak bisa dinilai dari input saja. Contoh: <code>prerequisite_course_id</code>
+  harus menunjuk course lain yang benar-benar ada. Service tetap yang memutuskan, tetapi ia bertanya
+  lewat repository.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/service.go — potongan</span><span class="lang">Go</span></div>
+  <pre><code>if in.PrerequisiteCourseID != nil {
     if *in.PrerequisiteCourseID == selfID {
         fields["prerequisite_course_id"] = "tidak boleh menunjuk course sendiri"
     } else if _, err := s.repo.GetCourse(ctx, *in.PrerequisiteCourseID); err != nil {
@@ -240,70 +254,71 @@ if errors.As(err, &amp;verr) {
         }
     }
 }</code></pre>
-    </div>
+</div>
+<p>
+  Perhatikan pembedaan error: “tidak ditemukan” menjadi pesan field, sedangkan error lain
+  (misalnya database mati) dikembalikan apa adanya. Jangan mengubah semua error menjadi pesan
+  validasi; pengguna akan mendapat informasi menyesatkan dan masalah asli tersembunyi.
+</p>
 
-    <p>
-      Perhatikan pembedaan error: “tidak ditemukan” menjadi pesan field, sedangkan error lain
-      (misalnya database mati) dikembalikan apa adanya. Jangan mengubah semua error menjadi pesan
-      validasi — pengguna akan mendapat informasi yang menyesatkan dan masalah asli tersembunyi.
-    </p>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Mengimpor Echo di service.</strong> Service harus bisa dipanggil dari tes atau CLI tanpa HTTP.</li>
+  <li><strong>Memvalidasi input mentah sebelum normalisasi.</strong> Spasi di awal/akhir bisa membuat aturan “wajib diisi” memberi hasil salah.</li>
+  <li><strong>Berhenti di error pertama.</strong> Form jadi terasa menyebalkan karena pengguna harus memperbaiki satu per satu.</li>
+</ul>
 
-    <h2>Faded example: isi bagian kosong</h2>
-    <div class="exercise">
-      <h3>Tambahkan aturan baru</h3>
-      <p>
-        Aturan: judul course minimal 3 karakter setelah dipangkas. Lengkapi dua bagian kosong.
-        Jangan lihat jawaban dulu.
-      </p>
-      <pre style="background:#161a20;color:#e8e3d8;padding:14px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6"><code>title := strings.TrimSpace(in.Title)
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Service memegang aturan bisnis dan bergantung pada interface repository.</li>
+  <li>Urutannya: normalisasi → validasi → simpan.</li>
+  <li><code>ValidationError</code> membawa map field → pesan, dan bisa diperiksa dengan <code>errors.Is</code>/<code>As</code>.</li>
+</ol>
+
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Lengkapi aturan judul minimal 3 karakter</h3>
+  <pre><code>title := strings.TrimSpace(in.Title)
 switch {
 case title == "":
     fields["title"] = "wajib diisi"
 case ______(title) &lt; 3:
     fields["title"] = "______"
 }</code></pre>
-      <details class="reveal">
-        <summary>Lihat jawaban</summary>
-        <div>
-          <pre><code>title := strings.TrimSpace(in.Title)
-switch {
-case title == "":
-    fields["title"] = "wajib diisi"
-case len(title) &lt; 3:
-    fields["title"] = "minimal 3 karakter"
-}</code></pre>
-          <p class="muted">Mengapa memakai <code>len</code>, bukan menghitung kata? Karena aturannya tentang panjang karakter, bukan jumlah kata. Untuk teks non-ASCII, <code>len</code> menghitung byte; kalau aturannya benar-benar soal karakter, gunakan <code>utf8.RuneCountInString</code>. Menyadari bedanya adalah bagian dari memahami Go.</p>
-        </div>
-      </details>
-    </div>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><pre><code>case len(title) &lt; 3:
+    fields["title"] = "minimal 3 karakter"</code></pre><p><code>len</code> menghitung byte. Untuk teks non-ASCII, aturan “jumlah karakter” sebaiknya memakai <code>utf8.RuneCountInString</code>. Menyadari bedanya penting.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Prediksi field error</h3>
+  <p>Input: level “A1”, title “  ”, type “exam_prep”, exam_body “”, quota 10. Field apa yang muncul?</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><code>title</code> (“wajib diisi”) dan <code>exam_body</code> (“wajib goethe atau telc untuk kelas persiapan ujian”). Level dan quota valid.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Mengapa regular dengan exam_body tidak error?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Karena <code>normalize</code> menghapus <code>exam_body</code> lebih dulu saat tipenya regular. Validasi menerima input yang sudah bersih, sehingga aturan “regular tidak boleh punya exam_body” tidak terpicu. Urutan normalisasi → validasi mencegah error palsu.</p></div>
+  </details>
+</div>
 
-    <h2>Cek pemahaman</h2>
+<h2>Cek pemahaman</h2>
+<p class="muted">Lima soal dipilih acak dari bank 20 soal. Tekan “Ganti soal” untuk set lain.</p>
+<div class="quiz-bank" data-quiz-bank="03" data-quiz-count="5"></div>
+<noscript>
+  <p class="callout warn">Kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+</noscript>
 
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
-
-    <div class="quiz-bank" data-quiz-bank="03" data-quiz-count="5"></div>
-
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
-
-    <div class="exercise">
-      <h3>Latihan: prediksi hasil validasi</h3>
-      <p>
-        Input: <code>level="A1"</code>, <code>title="  "</code>, <code>type="exam_prep"</code>,
-        <code>exam_body=""</code>, <code>default_quota=10</code>. Field apa saja yang muncul di
-        <code>ValidationError</code>? Bagaimana kalau <code>type="regular"</code> dan
-        <code>exam_body="goethe"</code>?
-      </p>
-      <details class="reveal">
-        <summary>Lihat jawaban</summary>
-        <div>
-          <p>Kasus pertama: <code>title</code> (“wajib diisi”) dan <code>exam_body</code> (“wajib goethe atau telc…”).</p>
-          <p>Kasus kedua: <code>normalize</code> menghapus <code>exam_body</code> karena tipe regular, sehingga aturan “regular tidak boleh punya exam_body” tidak pernah terpicu. Hasilnya hanya error title bila judul kosong.</p>
-          <p class="muted">Ini contoh mengapa urutan normalisasi → validasi penting. Validasi yang dijalankan sebelum normalisasi akan memberi error palsu.</p>
-        </div>
-      </details>
-    </div>
+<h2>Penghubung</h2>
+<p>
+  Aturan sudah diputuskan. Halaman berikutnya turun ke gudang: <strong>repository</strong>
+  dan <strong>sqlc</strong>, tempat aturan itu bertemu database.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="03"> Saya sudah paham bagian ini</label>
@@ -317,10 +332,11 @@ case len(title) &lt; 3:
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>07 · Template &amp; HTMX — Paham Backend Go</title>
-<meta name="description" content="Cara repo Website-Go merender halaman penuh dan fragment HTMX: layout, flash, redirect, dan error.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Template dan HTMX untuk pemula: halaman penuh vs fragment, redirect, dan flash.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="07">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,172 +17,160 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07" class="is-active" aria-current="page"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07" class="is-active" aria-current="page"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Bagian 07</span>
-    <h1>Template &amp; HTMX: satu rute, dua bentuk respons</h1>
-    <p class="lead">
-      Rute yang sama melayani navigasi biasa dan permintaan HTMX. Navigasi biasa mendapat halaman
-      penuh dengan layout; HTMX mendapat potongan HTML yang ditukar di tempat. Handler memilih
-      bentuknya lewat header <code>HX-Request</code>.
-    </p>
+<h1>Template dan HTMX: satu rute, dua bentuk respons</h1>
+<p class="lead">
+  Rute yang sama melayani dua jenis permintaan. Navigasi biasa mendapat <strong>halaman penuh</strong>
+  dengan layout dan <code>&lt;html&gt;</code>. <strong>HTMX</strong> mendapat <strong>fragmen</strong>,
+  yaitu potongan HTML yang ditukar di tempat tanpa memuat ulang halaman.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Menjelaskan konvensi layout dan fragment di <code>internal/render</code>.</li>
-        <li>Memilih halaman penuh atau fragment berdasarkan <code>HX-Request</code>.</li>
-        <li>Membaca alur flash, <code>HX-Redirect</code>, <code>HX-Retarget</code>, dan <code>HX-Trigger</code>.</li>
-      </ul>
-    </div>
+<div class="callout tip">
+  <span class="callout-title">Posisi halaman ini</span>
+  Kita sedang di ujung alur: hasil dari <strong>handler</strong> disusun oleh template lalu dikirim
+  ke browser. HTMX hanya mengubah cara browser menerima dan memasang hasil itu.
+</div>
 
-    <h2>Mesin template tidak tahu Echo</h2>
-    <p>
-      <span class="path-badge">internal/render/engine.go</span> hanya memakai <code>html/template</code>
-      dan <code>io.Writer</code>. Echo disambungkan lewat adapter kecil
-      <span class="path-badge">internal/web/renderer.go</span>. Pemisahan ini membuat mesin template
-      bisa diuji tanpa server.
-    </p>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Kalau semua respons berupa halaman penuh, setiap klik tombol akan memuat ulang seluruh halaman.
+  Kalau semua respons berupa fragmen, navigasi langsung lewat URL akan menampilkan HTML setengah jadi.
+  Repo memilih keduanya, ditentukan oleh header request.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi piring</span>
+  Navigasi biasa meminta satu set meja lengkap: piring, sendok, dan hiasan. HTMX meminta satu
+  piring tambahan untuk mengganti piring yang sudah ada di meja. Isinya sama; yang berbeda hanya
+  cara menyajikannya.
+</div>
 
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Nama template</th><th>Perlakuan</th></tr></thead>
-        <tbody>
-          <tr><td><code>public/home.html</code></td><td>Dibungkus <code>layouts/base.html</code>.</td></tr>
-          <tr><td><code>admin/course/index.html</code></td><td>Dibungkus <code>layouts/admin.html</code>.</td></tr>
-          <tr><td><code>admin/partials/course-form.html</code></td><td>Dirender apa adanya, tanpa layout.</td></tr>
-          <tr><td><code>error.html</code></td><td>Halaman akar, tanpa layout.</td></tr>
-        </tbody>
-      </table>
-    </div>
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Membaca konvensi layout dan fragmen di <code>internal/render</code>.</li>
+    <li>Memilih halaman penuh atau fragmen berdasarkan <code>HX-Request</code>.</li>
+    <li>Membaca alur flash, <code>HX-Redirect</code>, <code>HX-Retarget</code>, dan <code>HX-Trigger</code>.</li>
+  </ul>
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">templates/admin/course/index.html — kerangka</span><span class="lang">HTML</span></div>
-      <pre><code>{{define "content"}}
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">templates/admin/course/index.html</span><span class="lang">HTML</span></div>
+  <pre><code>{{define "content"}}
 &lt;section class="page-head"&gt;
   &lt;h2&gt;Course&lt;/h2&gt;
   &lt;p&gt;Course adalah jenis kursus per level.&lt;/p&gt;
 &lt;/section&gt;
 {{end}}</code></pre>
-    </div>
+</div>
 
-    <p>
-      Halaman yang dibungkus wajib mendefinisikan <code>content</code>. Layout memanggilnya dengan
-      <code>{{template "content" .}}</code>. Nama template memakai path penuh agar
-      <code>content</code> dari halaman lain tidak saling menimpa.
-    </p>
+<h2>Bedah baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>{{define "content"}}</code></td><td>Mendefinisikan potongan bernama <code>content</code>. Layout akan memanggilnya.</td></tr>
+      <tr><td><code>&lt;section&gt;...&lt;/section&gt;</code></td><td>Isi halaman yang khas untuk halaman ini.</td></tr>
+      <tr><td><code>{{end}}</code></td><td>Menutup definisi.</td></tr>
+      <tr><td><code>{{template "content" .}}</code></td><td>Di layout: memanggil potongan <code>content</code> dan meneruskan data halaman.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Halaman yang dibungkus wajib mendefinisikan <code>content</code>. Nama template memakai path penuh
+  agar <code>content</code> dari halaman lain tidak saling menimpa.
+</p>
 
-    <h2>Satu handler, dua respons</h2>
-    <figure class="diagram">
-      <svg viewBox="0 0 760 230" role="img" aria-labelledby="d7-title d7-desc">
-        <title id="d7-title">Percabangan halaman penuh dan fragment</title>
-        <desc id="d7-desc">Request tanpa HX-Request mendapat halaman penuh berlayout. Request dengan HX-Request true mendapat fragment untuk target HTMX.</desc>
-        <defs>
-          <marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#646b75"/>
-          </marker>
-        </defs>
-        <g font-family="Inter, system-ui, sans-serif" font-size="12.5">
-          <rect x="22" y="84" width="140" height="62" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="92" y="108" text-anchor="middle" font-weight="700" fill="#1d2025">Handler</text>
-          <text x="92" y="126" text-anchor="middle" fill="#646b75" font-size="11">c.Render(...)</text>
+<h2>Halaman penuh vs fragmen</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Jenis</th><th>Isi</th><th>Dipakai saat</th></tr></thead>
+    <tbody>
+      <tr><td>Halaman penuh</td><td>Layout + <code>&lt;html&gt;</code> + <code>content</code></td><td>Navigasi biasa, buka URL langsung, refresh.</td></tr>
+      <tr><td>Fragmen</td><td>Potongan HTML saja, tanpa layout</td><td>Request HTMX yang menukar target tertentu.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Pembedanya header <code>HX-Request</code>. HTMX menambahkannya otomatis pada setiap request.
+  Handler dapat memeriksa header itu untuk memilih template.
+</p>
 
-          <rect x="230" y="44" width="150" height="58" rx="8" fill="#e8eef8" stroke="#1f4e8c"/>
-          <text x="305" y="68" text-anchor="middle" font-weight="700" fill="#1f4e8c">HX-Request: true</text>
-          <text x="305" y="85" text-anchor="middle" fill="#3d434c" font-size="11">fragment</text>
+<h2>Ringkasan sejauh ini</h2>
+<p>
+  Halaman penuh memakai layout; fragmen hanya potongan HTML. Header <code>HX-Request</code>
+  memberi tahu handler bahwa request datang dari HTMX. Berikutnya: redirect, flash, dan
+  penanganan error untuk kedua bentuk respons.
+</p>
 
-          <rect x="230" y="140" width="150" height="58" rx="8" fill="#f4f8f4" stroke="#176b45"/>
-          <text x="305" y="164" text-anchor="middle" font-weight="700" fill="#176b45">tanpa header</text>
-          <text x="305" y="181" text-anchor="middle" fill="#3d434c" font-size="11">halaman penuh</text>
-
-          <rect x="450" y="30" width="286" height="86" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="593" y="52" text-anchor="middle" font-weight="700" fill="#1d2025">ditukar ke target</text>
-          <text x="593" y="70" text-anchor="middle" fill="#646b75" font-size="11">hx-target · hx-swap</text>
-          <text x="593" y="87" text-anchor="middle" fill="#646b75" font-size="11">form, baris tabel, #flash</text>
-          <text x="593" y="104" text-anchor="middle" fill="#646b75" font-size="11">tanpa layout, tanpa &lt;html&gt;</text>
-
-          <rect x="450" y="126" width="286" height="86" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="593" y="148" text-anchor="middle" font-weight="700" fill="#1d2025">layout + content</text>
-          <text x="593" y="166" text-anchor="middle" fill="#646b75" font-size="11">layouts/base.html</text>
-          <text x="593" y="183" text-anchor="middle" fill="#646b75" font-size="11">atau layouts/admin.html</text>
-          <text x="593" y="200" text-anchor="middle" fill="#646b75" font-size="11">navigasi penuh dari browser</text>
-
-          <line x1="162" y1="105" x2="226" y2="75" stroke="#646b75" stroke-width="1.5" marker-end="url(#a7)"/>
-          <line x1="162" y1="125" x2="226" y2="165" stroke="#646b75" stroke-width="1.5" marker-end="url(#a7)"/>
-          <line x1="380" y1="73" x2="446" y2="73" stroke="#646b75" stroke-width="1.5" marker-end="url(#a7)"/>
-          <line x1="380" y1="169" x2="446" y2="169" stroke="#646b75" stroke-width="1.5" marker-end="url(#a7)"/>
-        </g>
-      </svg>
-      <figcaption>Header yang sama juga memengaruhi redirect dan penanganan error.</figcaption>
-    </figure>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/web/redirect.go</span><span class="lang">Go</span></div>
-      <pre><code>func RedirectOrHX(c *echo.Context, target string) error {
+<h2>Redirect yang bekerja untuk keduanya</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/web/redirect.go</span><span class="lang">Go</span></div>
+  <pre><code>func RedirectOrHX(c *echo.Context, target string) error {
     if isHTMXRequest(c) {
         c.Response().Header().Set(HeaderHXRedirect, target)
         return c.NoContent(http.StatusOK)
     }
     return c.Redirect(http.StatusSeeOther, target)
 }</code></pre>
-    </div>
+</div>
+<p>
+  Request biasa mendapat <strong>303</strong> + <code>Location</code>; browser mengikuti redirect.
+  Request HTMX mendapat <strong>200</strong> tanpa body + <code>HX-Redirect</code>; HTMX memindahkan
+  seluruh browser ke URL tujuan. Handler tidak perlu bercabang sendiri.
+</p>
 
-    <p>
-      Sukses membuat data biasanya berakhir dengan redirect. Untuk HTMX, redirect biasa tidak
-      berguna karena ia hanya mengikuti URL dan menukar target dengan halaman penuh. Karena itu
-      repo memakai <code>HX-Redirect</code>: HTMX memindahkan seluruh browser ke URL tujuan.
-    </p>
-
-    <h2>Mengapa 422 bisa menukar form?</h2>
-    <p>
-      Bawaan HTMX tidak menukar respons 4xx. Repo mengubah perilaku itu lewat
-      <code>htmx-config</code> di layout, sehingga fragment validasi tetap masuk ke target:
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">templates/layouts/base.html — htmx-config</span><span class="lang">HTML</span></div>
-      <pre><code>&lt;meta name="htmx-config" content='{
+<h2>Mengapa 422 bisa menukar form?</h2>
+<p>
+  Bawaan HTMX tidak menukar respons 4xx. Repo mengubah perilaku itu lewat <code>htmx-config</code>
+  di layout, sehingga fragmen validasi tetap masuk ke target.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">templates/layouts/base.html — htmx-config</span><span class="lang">HTML</span></div>
+  <pre><code>&lt;meta name="htmx-config" content='{
   "allowEval": false,
   "selfRequestsOnly": true,
   "responseHandling": [
@@ -192,23 +180,21 @@
     {"code": "[45]..", "swap": false, "error": true}
   ]
 }'&gt;</code></pre>
-    </div>
+</div>
+<p>
+  Baris <code>40[39]|422|429</code> membuat 403, 409, 422, dan 429 ditukar tanpa dianggap error
+  global. Respons 500 tetap tidak ditukar. Tanpa konfigurasi ini, fragmen error yang dikirim server
+  tidak akan muncul di halaman.
+</p>
 
-    <p>
-      Baris <code>40[39]|422|429</code> membuat 403, 409, 422, dan 429 ditukar tanpa dianggap
-      error global. Respons 500 tetap tidak ditukar. Tanpa konfigurasi ini, fragment error yang
-      dikirim server tidak akan muncul di halaman.
-    </p>
-
-    <h2>Flash: pesan yang bertahan melewati redirect</h2>
-    <p>
-      Setelah redirect, handler berikutnya perlu tahu bahwa aksi sebelumnya berhasil. Repo
-      menyimpan pesan singkat di cookie <code>flash</code>, lalu menghapusnya saat dibaca.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/web/page.go — pola flash</span><span class="lang">Go</span></div>
-      <pre><code>func SetFlash(c *echo.Context, kind, message string) {
+<h2>Flash: pesan yang bertahan melewati redirect</h2>
+<p>
+  Setelah redirect, handler berikutnya perlu tahu bahwa aksi sebelumnya berhasil. Repo menyimpan
+  pesan singkat di cookie <code>flash</code>, lalu menghapusnya saat dibaca.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/web/page.go — pola flash</span><span class="lang">Go</span></div>
+  <pre><code>func SetFlash(c *echo.Context, kind, message string) {
     value := base64.RawURLEncoding.EncodeToString([]byte(kind + "\n" + message))
     c.SetCookie(&amp;http.Cookie{
         Name: flashCookieName, Value: value, Path: "/",
@@ -219,30 +205,27 @@
 func TakeFlash(c *echo.Context) *Flash {
     // baca cookie, hapus dengan MaxAge -1, lalu decode
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>BuildPage</code> memanggil <code>TakeFlash</code>, jadi setiap halaman penuh otomatis membawa
+  pesan yang menunggu. Template layout menampilkannya di elemen <code>#flash</code>.
+</p>
+<div class="callout why">
+  <span class="callout-title">Kenapa cookie, bukan variabel global?</span>
+  HTTP tidak menyimpan state antar-request. Cookie flash mengikuti browser, bukan proses server,
+  sehingga tetap bekerja walau aplikasi dijalankan ulang. <code>MaxAge</code> 60 detik dan
+  penghapusan saat dibaca mencegah pesan muncul dua kali.
+</div>
 
-    <p>
-      <code>BuildPage</code> memanggil <code>TakeFlash</code>, jadi setiap halaman penuh otomatis
-      membawa pesan yang menunggu. Template layout menampilkannya di elemen <code>#flash</code>.
-    </p>
-
-    <div class="callout why">
-      <span class="callout-title">Kenapa cookie, bukan variabel global?</span>
-      HTTP tidak menyimpan state antar-request. Cookie flash mengikuti browser, bukan proses server,
-      sehingga tetap bekerja walau aplikasi dijalankan ulang. <code>MaxAge</code> 60 detik dan
-      penghapusan saat dibaca mencegah pesan muncul dua kali.
-    </div>
-
-    <h2>Error dan aksi tanpa form</h2>
-    <p>
-      Untuk aksi seperti hapus baris, handler tidak ingin menimpa baris dengan pesan error.
-      <code>web.ErrorToFlash</code> mengarahkan pertukaran ke <code>#flash</code> lewat
-      <code>HX-Retarget</code> dan <code>HX-Reswap</code>.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/web/redirect.go</span><span class="lang">Go</span></div>
-      <pre><code>func ErrorToFlash(c *echo.Context, status int, message string) error {
+<h2>Error pada aksi tanpa form</h2>
+<p>
+  Untuk aksi seperti hapus baris, handler tidak ingin menimpa baris dengan pesan error.
+  <code>web.ErrorToFlash</code> mengarahkan pertukaran ke <code>#flash</code> lewat
+  <code>HX-Retarget</code> dan <code>HX-Reswap</code>.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/web/redirect.go</span><span class="lang">Go</span></div>
+  <pre><code>func ErrorToFlash(c *echo.Context, status int, message string) error {
     retargetToFlash(c)
     return c.HTML(status, failedFragment(message))
 }
@@ -253,19 +236,19 @@ func Toast(c *echo.Context, kind, message string) {
     })
     c.Response().Header().Set(HeaderHXTrigger, string(payload))
 }</code></pre>
-    </div>
+</div>
+<div class="callout warn">
+  <span class="callout-title">Fragmen error memakai teks statis</span>
+  Pesan di <code>failedFragment</code> tidak boleh memuat data pengguna. Fragmen dibentuk sebagai
+  string HTML, sehingga data yang tidak di-escape bisa menjadi celah XSS (skrip jahat yang ikut
+  terkirim ke browser). Pesan error yang berasal
+  dari database harus tetap di-escape oleh template, bukan dirangkai manual.
+</div>
 
-    <div class="callout warn">
-      <span class="callout-title">Fragment error memakai teks statis</span>
-      Pesan di <code>failedFragment</code> tidak boleh memuat data pengguna. Fragment dibentuk
-      sebagai string HTML, sehingga data yang tidak di-escape bisa menjadi celah XSS. Pesan error
-      yang berasal dari database harus tetap di-escape oleh template, bukan dirangkai manual.
-    </div>
-
-    <h2>Contoh nyata di template</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">templates/admin/course/index.html — form hapus</span><span class="lang">HTML</span></div>
-      <pre><code>&lt;form method="post" action="/admin/course/{{.ID}}/hapus"
+<h2>Contoh nyata di template</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">templates/admin/course/index.html — form hapus</span><span class="lang">HTML</span></div>
+  <pre><code>&lt;form method="post" action="/admin/course/{{.ID}}/hapus"
       hx-post="/admin/course/{{.ID}}/hapus"
       hx-target="closest tr" hx-swap="outerHTML"
       hx-confirm="Hapus course {{.Title}}?"
@@ -273,42 +256,63 @@ func Toast(c *echo.Context, kind, message string) {
   &lt;input type="hidden" name="_csrf" value="{{$.CSRFToken}}"&gt;
   &lt;button class="btn btn-danger btn-sm" type="submit"&gt;Hapus&lt;/button&gt;
 &lt;/form&gt;</code></pre>
-    </div>
+</div>
+<p>
+  Karena ada <code>method</code> dan <code>action</code>, form tetap bisa dikirim tanpa JavaScript.
+  Atribut <code>hx-*</code> meningkatkan pengalaman bila JavaScript tersedia: baris hilang tanpa
+  memuat ulang halaman, dengan konfirmasi dan tombol nonaktif saat menunggu.
+</p>
 
-    <p>
-      Karena ada <code>method</code> dan <code>action</code>, form tetap bisa dikirim tanpa
-      JavaScript. Atribut <code>hx-*</code> meningkatkan pengalaman bila JavaScript tersedia:
-      baris hilang tanpa memuat ulang halaman, dengan konfirmasi dan tombol nonaktif saat menunggu.
-    </p>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Mengirim halaman penuh sebagai jawaban HTMX.</strong> Hasilnya layout muncul di dalam baris tabel. Pilih fragmen saat <code>HX-Request</code> ada.</li>
+  <li><strong>Memakai redirect biasa untuk HTMX.</strong> Gunakan <code>RedirectOrHX</code> agar browser dipindahkan, bukan target ditukar dengan halaman penuh.</li>
+  <li><strong>Merangkai HTML dari input pengguna tanpa escape.</strong> Gunakan template; <code>html/template</code> meng-escape otomatis.</li>
+</ul>
 
-    <h2>Cek pemahaman</h2>
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Halaman penuh memakai layout; fragmen hanya potongan untuk target HTMX.</li>
+  <li><code>HX-Request</code> membedakan keduanya; <code>HX-Redirect</code> memindahkan browser.</li>
+  <li>Flash menyimpan pesan singkat di cookie dan menghapusnya setelah dibaca.</li>
+</ol>
 
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Prediksi respons setelah simpan sukses</h3>
+  <p>Handler memanggil <code>SetFlash</code> lalu <code>RedirectOrHX(c, "/admin/course")</code>. Apa respons untuk form biasa dan form HTMX?</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><strong>Form biasa:</strong> 303 + <code>Location: /admin/course</code>. Browser mengikuti redirect, halaman berikutnya membaca cookie flash dan menampilkannya sekali.</p><p><strong>Form HTMX:</strong> 200 tanpa body + <code>HX-Redirect: /admin/course</code>. HTMX memindahkan browser ke URL itu; GET berikutnya juga membaca flash.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Mengapa fragmen validasi perlu konfigurasi khusus?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Karena bawaan HTMX tidak menukar respons 4xx seperti 422. Tanpa konfigurasi <code>responseHandling</code>, fragmen error tidak dipasang ke form dan pengguna tidak melihat pesan.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Apa fungsi <code>hx-target="closest tr"</code>?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Menukar elemen baris tabel terdekat (<code>tr</code>) dengan respons server. Saat hapus berhasil, baris itu hilang tanpa memuat ulang halaman.</p></div>
+  </details>
+</div>
 
-    <div class="quiz-bank" data-quiz-bank="07" data-quiz-count="5"></div>
+<h2>Cek pemahaman</h2>
+<p class="muted">Lima soal dipilih acak dari bank 20 soal. Tekan “Ganti soal” untuk set lain.</p>
+<div class="quiz-bank" data-quiz-bank="07" data-quiz-count="5"></div>
+<noscript>
+  <p class="callout warn">Kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+</noscript>
 
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
-
-    <div class="exercise">
-      <h3>Latihan: prediksi respons</h3>
-      <p>
-        <code>POST /admin/course</code> sukses, lalu handler memanggil
-        <code>SetFlash</code> dan <code>RedirectOrHX(c, "/admin/course")</code>.
-        Jelaskan respons untuk (a) form tanpa JavaScript, (b) form HTMX.
-      </p>
-      <details class="reveal">
-        <summary>Lihat jawaban</summary>
-        <div>
-          <p><strong>(a)</strong> 303 + <code>Location: /admin/course</code>. Browser mengikuti redirect,
-          halaman penuh berikutnya membaca cookie flash dan menampilkannya sekali.</p>
-          <p><strong>(b)</strong> 200 tanpa body + <code>HX-Redirect: /admin/course</code>. HTMX
-          memindahkan browser ke URL itu, lalu GET berikutnya juga membaca flash. Pesan tetap muncul
-          karena flash disimpan di cookie, bukan di body respons.</p>
-        </div>
-      </details>
-    </div>
+<h2>Penghubung</h2>
+<p>
+  Semua lapisan sudah dibahas. Halaman berikutnya membuktikan bahwa lapisan-lapisan itu bekerja:
+  <strong>testing</strong> dengan fake repository, handler test, dan integration test.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="07"> Saya sudah paham bagian ini</label>
@@ -322,10 +326,11 @@ func Toast(c *echo.Context, kind, message string) {
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>08 · Testing — Paham Backend Go</title>
-<meta name="description" content="Cara repo Website-Go menguji service dengan fake repository, handler dengan httptest, dan integrasi dengan PostgreSQL.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Testing backend Go untuk pemula: unit test dengan fake, handler test, dan integration test.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="08">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,87 +17,100 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08" class="is-active" aria-current="page"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08" class="is-active" aria-current="page"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Bagian 08</span>
-    <h1>Testing: dua jenis tes, dua tujuan</h1>
-    <p class="lead">
-      Tes cepat di setiap modul memakai repository palsu. Tes integrasi memakai PostgreSQL
-      sungguhan untuk membuktikan SQL, constraint, dan transaksi bekerja bersama.
-      Keduanya punya tempat; jangan memaksa satu jenis mengerjakan semuanya.
-    </p>
+<h1>Testing: dua jenis tes, dua tujuan</h1>
+<p class="lead">
+  Tes cepat di setiap modul memakai repository palsu. Tes integrasi memakai PostgreSQL sungguhan
+  untuk membuktikan SQL, constraint, dan transaksi bekerja bersama. Keduanya punya tempat;
+  jangan memaksa satu jenis mengerjakan semuanya.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Menjelaskan apa yang diuji unit, handler, dan integration test.</li>
-        <li>Membaca tes handler yang merekam template dan data.</li>
-        <li>Menjalankan tes yang benar dan memahami mengapa tes integrasi bisa di-skip.</li>
-      </ul>
-    </div>
+<div class="callout tip">
+  <span class="callout-title">Posisi halaman ini</span>
+  Tes menguji rantai yang sudah kita bangun: <strong>Handler → Service → Repository → Database</strong>.
+  Unit test memotong rantai di service, integration test menjalankannya utuh.
+</div>
 
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Jenis</th><th>Lokasi</th><th>Yang dibuktikan</th><th>Butuh DB?</th></tr></thead>
-        <tbody>
-          <tr><td>Unit service</td><td><code>internal/&lt;modul&gt;/service_test.go</code></td><td>Aturan bisnis dan pemetaan error, dengan repository palsu.</td><td>Tidak</td></tr>
-          <tr><td>Handler</td><td><code>internal/&lt;modul&gt;/handler_test.go</code></td><td>Status, template, data, dan header respons.</td><td>Tidak</td></tr>
-          <tr><td>Repository</td><td><code>internal/&lt;modul&gt;/repository_test.go</code></td><td>Pemetaan error driver memakai query palsu atau DB test.</td><td>Tergantung</td></tr>
-          <tr><td>Integrasi</td><td><code>tests/integration/</code></td><td>SQL, constraint, transaksi, dan alur lintas lapisan.</td><td>Ya</td></tr>
-        </tbody>
-      </table>
-    </div>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Aturan bisnis backend mudah rusak saat ada perubahan kecil. Tanpa tes, kamu baru tahu setelah
+  pengguna melapor. Tes yang baik memberi tahu kesalahan sebelum kode di-commit.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi cek rasa</span>
+  Unit test seperti mencicipi satu saus di dapur. Integration test seperti menyajikan satu porsi
+  lengkap dan memastikan rasa, porsi, dan suhu cocok. Keduanya dibutuhkan.
+</div>
 
-    <h2>Unit test: ganti repository dengan palsu</h2>
-    <p>
-      Karena service hanya bergantung pada interface, tes bisa memberi implementasi kecil
-      di memori. Tes seperti ini tidak menyentuh Docker dan selesai dalam milidetik.
-    </p>
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Membedakan unit test, handler test, dan integration test.</li>
+    <li>Membaca tes service yang memakai fake repository.</li>
+    <li>Menjalankan tes dan memahami mengapa integration test bisa di-skip.</li>
+  </ul>
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">pola umum di internal/&lt;modul&gt;/service_test.go</span><span class="lang">Go</span></div>
-      <pre><code>repo := &amp;fakeRepository{
+<h2>Empat jenis tes</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Jenis</th><th>Lokasi</th><th>Yang dibuktikan</th><th>Butuh DB?</th></tr></thead>
+    <tbody>
+      <tr><td>Unit service</td><td><code>internal/&lt;modul&gt;/service_test.go</code></td><td>Aturan bisnis dan pemetaan error, dengan repository palsu.</td><td>Tidak</td></tr>
+      <tr><td>Handler</td><td><code>internal/&lt;modul&gt;/handler_test.go</code></td><td>Status, template, data, dan header respons.</td><td>Tidak</td></tr>
+      <tr><td>Repository</td><td><code>internal/&lt;modul&gt;/repository_test.go</code></td><td>Pemetaan error driver, dengan query palsu atau DB test.</td><td>Tergantung</td></tr>
+      <tr><td>Integrasi</td><td><code>tests/integration/</code></td><td>SQL, constraint, transaksi, dan alur lintas lapisan.</td><td>Ya</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/service_test.go</span><span class="lang">Go</span></div>
+  <pre><code>repo := &amp;fakeRepository{
     courses: []Course{{ID: 1, Level: "A1", Title: "Dasar"}},
 }
 svc := NewService(repo)
@@ -107,33 +120,38 @@ if err != nil {
     t.Fatalf("List: %v", err)
 }
 if len(got) != 1 {
-    t.Fatalf("jumlah course = %d; want 1", len(got))
+    t.Fatalf("jumlah course = %d; ingin 1", len(got))
 }</code></pre>
-    </div>
+</div>
 
-    <div class="callout why">
-      <span class="callout-title">Yang diuji adalah keputusan, bukan SQL</span>
-      Unit test menjawab: apakah input tidak valid ditolak? Apakah error yang benar dikembalikan?
-      Apakah prasyarat yang tidak ada menjadi pesan field? SQL dan constraint diuji di lapisan integrasi.
-    </div>
+<h2>Bedah baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>&amp;fakeRepository{...}</code></td><td>Membuat repository palsu berisi satu course. Tanda <code>&amp;</code> mengirim alamatnya.</td></tr>
+      <tr><td><code>NewService(repo)</code></td><td>Service menerima interface, jadi fake diterima tanpa perubahan.</td></tr>
+      <tr><td><code>context.Background()</code></td><td>Context kosong untuk tes yang tidak terikat request.</td></tr>
+      <tr><td><code>t.Fatalf</code></td><td>Menandai gagal dan menghentikan tes saat itu, karena langkah berikutnya tidak bisa dipercaya.</td></tr>
+      <tr><td><code>len(got)</code></td><td>Memeriksa jumlah hasil. <code>got</code> adalah slice course.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout why">
+  <span class="callout-title">Yang diuji adalah keputusan, bukan SQL</span>
+  Unit test menjawab: apakah input tidak valid ditolak? Apakah error yang benar dikembalikan?
+  Apakah prasyarat yang tidak ada menjadi pesan field? SQL dan constraint diuji di lapisan integrasi.
+</div>
 
-    <div class="callout why">
-      <span class="callout-title">Fake repository bukan trik khusus tes</span>
-      Karena <code>Service</code> menyimpan <code>Repository</code> (interface), bukan
-      <code>*PostgresRepository</code>, tes cukup mengisi field itu dengan struct yang punya method
-      sama. Tidak perlu framework mocking seperti di Java. Ini juga contoh
-      <em>dependency inversion</em>: lapisan aturan bisnis tidak bergantung pada database.
-    </div>
-
-    <h2>Handler test: tangkap respons tanpa server</h2>
-    <p>
-      Tes handler memakai <code>httptest</code> dan renderer palsu yang hanya mencatat nama template
-      serta data. Jadi tes tidak perlu file HTML sungguhan, tetapi tetap memeriksa kontrak handler.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/handler_test.go — ringkas</span><span class="lang">Go</span></div>
-      <pre><code>type renderRekam struct {
+<h2>Handler test: tangkap respons tanpa server</h2>
+<p>
+  Tes handler memakai <code>httptest</code>, yaitu paket bawaan Go untuk mengirim request palsu
+  tanpa membuka port sungguhan, dan renderer palsu yang hanya mencatat nama template serta data.
+  Jadi tes tidak perlu file HTML sungguhan, tetapi tetap memeriksa kontrak handler.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/handler_test.go — renderer palsu</span><span class="lang">Go</span></div>
+  <pre><code>type renderRekam struct {
     name string
     data any
 }
@@ -144,99 +162,79 @@ func (r *renderRekam) Render(_ *echo.Context, w io.Writer, name string, data any
     _, err := w.Write([]byte("ok"))
     return err
 }</code></pre>
-    </div>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/handler_test.go</span><span class="lang">Go</span></div>
-      <pre><code>func TestCreateValidasi422Fragment(t *testing.T) {
+</div>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/handler_test.go</span><span class="lang">Go</span></div>
+  <pre><code>func TestCreateValidasi422Fragment(t *testing.T) {
     e, rr := appCourse(newFake())
 
     rec := jalan(e, http.MethodPost, "/admin/course", nil, url.Values{"level": {"D1"}})
 
     if rec.Code != http.StatusUnprocessableEntity {
-        t.Fatalf("status = %d; want 422", rec.Code)
+        t.Fatalf("status = %d; ingin 422", rec.Code)
     }
     if rr.name != formFragTemplate {
-        t.Errorf("template = %q; want %q", rr.name, formFragTemplate)
-    }
-    form, ok := rr.data.(web.Form)
-    if !ok {
-        t.Fatalf("data = %T; want web.Form", rr.data)
-    }
-    if form.Errors["level"] == "" || form.Errors["title"] == "" {
-        t.Errorf("Errors = %v; want level dan title", form.Errors)
+        t.Errorf("template = %q; ingin %q", rr.name, formFragTemplate)
     }
 }</code></pre>
-    </div>
+</div>
+<p>
+  Tiga hal diperiksa: <strong>status</strong>, <strong>template</strong>, dan <strong>isi data</strong>.
+  Ketiganya adalah kontrak antara handler dan frontend. Kalau salah satu berubah tanpa sengaja,
+  tes menangkapnya. <code>jalan</code> dan <code>appCourse</code> adalah helper tes; tugasnya
+  menjalankan request ke handler dan menyiapkan aplikasi kecil.
+</p>
 
-    <p>
-      Perhatikan tiga hal yang diperiksa: <strong>status</strong>, <strong>template</strong>, dan
-      <strong>isi data</strong>. Ketiganya adalah kontrak antara handler dan frontend. Kalau salah
-      satu berubah tanpa sengaja, tes menangkapnya.
-    </p>
-
-    <h2>Integration test: PostgreSQL sungguhan</h2>
-    <p>
-      <span class="path-badge">tests/integration/harness_test.go</span> menyiapkan database test:
-      membuat ulang database, menerapkan semua migrasi, dan mengosongkan tabel sebelum tiap tes.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">tests/integration/harness_test.go — pengaman</span><span class="lang">Go</span></div>
-      <pre><code>name, err := databaseName(raw)
+<h2>Integration test: PostgreSQL sungguhan</h2>
+<p>
+  <span class="path-badge">tests/integration/harness_test.go</span> menyiapkan database test:
+  membuat ulang database, menerapkan semua migrasi, dan mengosongkan tabel sebelum tiap tes.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">tests/integration/harness_test.go — pengaman</span><span class="lang">Go</span></div>
+  <pre><code>name, err := databaseName(raw)
 if err != nil {
     return err
 }
 if !strings.Contains(name, "_test") {
-    return fmt.Errorf("nama database %q wajib mengandung \"_test\" agar database lain tidak terhapus", name)
+    return fmt.Errorf("nama database %q wajib mengandung \"_test\"", name)
 }</code></pre>
-    </div>
-
-    <p>
-      Pengaman itu penting: harness menghapus dan membuat ulang database. Tanpa pengecekan nama,
-      salah konfigurasi bisa menghapus database development.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">tests/integration/batch_test.go</span><span class="lang">Go</span></div>
-      <pre><code>func TestUpdateQuotaBelowSeatsTaken(t *testing.T) {
+</div>
+<p>
+  Pengaman itu penting: harness menghapus dan membuat ulang database. Tanpa pengecekan nama,
+  salah konfigurasi bisa menghapus database development.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">tests/integration/batch_test.go</span><span class="lang">Go</span></div>
+  <pre><code>func TestUpdateQuotaBelowSeatsTaken(t *testing.T) {
     needDB(t)
     resetDB(t)
 
     courseID := seedCourse(t, "A1", "Deutsch A1")
     batch := seedBatchUpcoming(t, courseID, 5)
     seedEnrollment(t, seedStudent(t, "Budi", uniqueEmail("budi")), batch.ID, "pending", nil)
-    seedEnrollment(t, seedStudent(t, "Siti", uniqueEmail("siti")), batch.ID, "completed", nil)
 
     svc := newBatchService(t)
     _, err := svc.Update(context.Background(), batch.ID, batchInput(courseID, 1))
     if !errors.Is(err, apperr.ErrQuotaBelowTaken) {
-        t.Fatalf("error = %v; want ErrQuotaBelowTaken", err)
+        t.Fatalf("error = %v; ingin ErrQuotaBelowTaken", err)
     }
 
     if got := scanOne[int](t, `SELECT quota FROM batches WHERE id = $1`, batch.ID); got != 5 {
-        t.Fatalf("quota di DB = %d; want 5 (tidak berubah)", got)
+        t.Fatalf("quota di DB = %d; ingin 5 (tidak berubah)", got)
     }
 }</code></pre>
-    </div>
+</div>
+<p>
+  Tes ini tidak hanya memeriksa error. Ia membaca ulang database untuk memastikan
+  <strong>tidak ada perubahan</strong> saat operasi ditolak. Itu yang membuat tes integrasi bernilai:
+  ia membuktikan janji “tanpa mengubah data”, bukan hanya janji “mengembalikan error”.
+</p>
 
-    <p>
-      Tes ini tidak hanya memeriksa error. Ia juga membaca ulang database untuk memastikan
-      <strong>tidak ada perubahan</strong> saat operasi ditolak. Itu yang membuat tes integrasi
-      bernilai: ia membuktikan janji “tanpa mengubah data”, bukan hanya janji “mengembalikan error”.
-    </p>
-
-    <div class="callout tip">
-      <span class="callout-title">Kalau <code>TEST_DATABASE_URL</code> kosong</span>
-      Tiap tes memanggil <code>needDB(t)</code> dan di-skip. Dengan begitu, <code>go test ./...</code>
-      di mesin tanpa PostgreSQL tetap hijau; job CI khusus integrasi menyediakan database dan
-      menjalankan tes yang sama.
-    </div>
-
-    <h2>Menjalankan</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">perintah harian</span><span class="lang">Shell</span></div>
-      <pre><code># semua tes unit + handler
+<h2>Menjalankan</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">perintah harian</span><span class="lang">sh</span></div>
+  <pre><code># semua tes unit + handler
 task test
 
 # integration test dengan PostgreSQL test
@@ -244,55 +242,78 @@ task test:integration
 
 # gate lengkap seperti CI: format, vet, test, sqlc diff, build
 task ci</code></pre>
-    </div>
+</div>
+<div class="callout tip">
+  <span class="callout-title">Kalau <code>TEST_DATABASE_URL</code> kosong</span>
+  Tiap tes memanggil <code>needDB(t)</code> dan di-skip. Dengan begitu, <code>go test ./...</code>
+  di mesin tanpa PostgreSQL tetap hijau; job CI (Continuous Integration, pemeriksaan otomatis)
+  khusus integrasi menyediakan database dan menjalankan tes yang sama.
+</div>
 
-    <p class="muted">
-      Semua perintah dijalankan di dalam container <code>app</code>, sehingga versi Go dan tool
-      sama di semua mesin. Tes integrasi memakai <code>-count=1</code> agar hasil tidak diambil
-      dari cache.
-    </p>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Hanya memeriksa “ada error”.</strong> Periksa jenis error dan pesannya, karena keduanya bagian dari kontrak dengan pengguna.</li>
+  <li><strong>Menjalankan integration test ke database development.</strong> Harness menghapus database; pastikan namanya mengandung <code>_test</code>.</li>
+  <li><strong>Menguji terlalu banyak hal dalam satu tes.</strong> Satu tes sebaiknya menjawab satu pertanyaan agar pesan gagalnya jelas.</li>
+</ul>
 
-    <h2>Cek pemahaman</h2>
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Unit test memakai fake repository; integration test memakai PostgreSQL sungguhan.</li>
+  <li>Handler test memeriksa status, template, dan data respons.</li>
+  <li>Integration test juga memeriksa bahwa data tidak berubah saat operasi ditolak.</li>
+</ol>
 
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
-
-    <div class="quiz-bank" data-quiz-bank="08" data-quiz-count="5"></div>
-
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
-
-    <div class="exercise">
-      <h3>Latihan: tulis satu kasus uji</h3>
-      <p>
-        Aturan baru: judul course minimal 3 karakter. Tulis satu kasus uji service yang membuktikan
-        judul <code>"ab"</code> ditolak dan <code>Errors["title"]</code> terisi.
-      </p>
-      <details class="reveal">
-        <summary>Lihat jawaban</summary>
-        <div>
-          <pre><code>func TestCreateJudulTerlaluPendek(t *testing.T) {
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Tulis kasus uji judul terlalu pendek</h3>
+  <p>Aturan: judul minimal 3 karakter. Buktikan <code>"ab"</code> ditolak dan <code>Errors["title"]</code> terisi.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><pre><code>func TestCreateJudulTerlaluPendek(t *testing.T) {
     svc := NewService(newFake())
 
     _, err := svc.Create(context.Background(), Input{
-        Level:        "A1",
-        Title:        "ab",
-        Type:         "regular",
-        DefaultQuota: 10,
+        Level: "A1", Title: "ab", Type: "regular", DefaultQuota: 10,
     })
 
     var verr *apperr.ValidationError
     if !errors.As(err, &amp;verr) {
-        t.Fatalf("error = %v; want ValidationError", err)
+        t.Fatalf("error = %v; ingin ValidationError", err)
     }
     if verr.Fields["title"] != "minimal 3 karakter" {
         t.Fatalf("pesan title = %q", verr.Fields["title"])
     }
-}</code></pre>
-          <p class="muted">Perhatikan: tes memeriksa pesan spesifik dan jenis error, bukan hanya “ada error”. Pesan adalah bagian dari kontrak dengan pengguna.</p>
-        </div>
-      </details>
-    </div>
+}</code></pre><p>Tes memeriksa jenis error dan pesan spesifik, bukan hanya “ada error”.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Mengapa tes integrasi di-skip saat database tidak ada?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Agar <code>go test ./...</code> tetap bisa dijalankan di mesin tanpa PostgreSQL. Tes yang membutuhkan database memanggil <code>needDB(t)</code>, dan job CI khusus menyediakan database untuk menjalankannya.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Apa yang diperiksa <code>renderRekam</code>?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Nama template dan data yang dikirim handler. Dengan begitu tes bisa memastikan handler memilih fragmen yang benar dan mengirim form berisi error, tanpa perlu merender HTML sungguhan.</p></div>
+  </details>
+</div>
+
+<h2>Cek pemahaman</h2>
+<p class="muted">Lima soal dipilih acak dari bank 20 soal. Tekan “Ganti soal” untuk set lain.</p>
+<div class="quiz-bank" data-quiz-bank="08" data-quiz-count="5"></div>
+<noscript>
+  <p class="callout warn">Kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+</noscript>
+
+<h2>Penghubung</h2>
+<p>
+  Tes sudah membuktikan rantai bekerja. Halaman terakhir backend menunjukkan cara menyalakannya
+  di komputermu: <strong>Docker Compose, perintah harian, dan alur menambah fitur</strong>.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="08"> Saya sudah paham bagian ini</label>
@@ -306,10 +327,11 @@ task ci</code></pre>
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

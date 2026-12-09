@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>G10 · Konkurensi &amp; context — Paham Backend Go</title>
-<meta name="description" content="Dasar Go: goroutine, channel buffered dan unbuffered, select, worker pool, sync, mutex, waitgroup, fan-in fan-out, race detection, dan context.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Dasar Go untuk pemula: goroutine, channel, dan context dijelaskan dengan analogi dapur.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="g10">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,145 +17,155 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10" class="is-active" aria-current="page"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10" class="is-active" aria-current="page"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Dasar Go · G10</span>
-    <h1>Konkurensi, channel, dan context</h1>
-    <p class="lead">
-      Go membuat konkurensi terasa seperti bagian biasa dari bahasa. Goroutine menjalankan
-      pekerjaan bersamaan, channel memindahkan nilai, dan context membawa pembatalan. Kuncinya
-      bukan menghafal pola, tetapi tahu siapa menunggu siapa.
-    </p>
+<h1>Konkurensi dan context: bekerja bersamaan, berhenti dengan rapi</h1>
+<p class="lead">
+  <strong>Goroutine</strong> adalah pekerjaan ringan yang berjalan bersamaan. <strong>Channel</strong>
+  adalah pipa untuk mengirim nilai antar-pekerjaan. <strong>Context</strong> membawa sinyal
+  “batalkan pekerjaan ini” dan tenggat waktu.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Menjalankan goroutine dan menunggunya dengan benar.</li>
-        <li>Membedakan channel berpenyangga dan tak berpenyangga, termasuk <code>close</code> dan <code>select</code>.</li>
-        <li>Memakai <code>sync</code>, mutex, dan waitgroup untuk data bersama.</li>
-        <li>Mengenali worker pool, fan-in/fan-out, race detection, dan <code>context</code>.</li>
-      </ul>
-    </div>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Server menangani banyak request sekaligus. Kalau satu request menunggu database, request lain
+  tidak boleh ikut berhenti. Konkurensi membuat pekerjaan berjalan bersamaan; context membuat
+  pekerjaan yang sudah tidak dibutuhkan berhenti.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi dapur</span>
+  Goroutine adalah beberapa koki yang bekerja bersamaan. Channel adalah jalur tempat mereka
+  mengoper piring; piring tidak diletakkan sembarangan. Context adalah pemberitahuan “meja ini
+  sudah pergi, hentikan pesanannya” agar koki tidak memasak untuk pelanggan yang sudah pulang.
+</div>
 
-    <h2>Goroutine dan WaitGroup</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/goroutine.go</span><span class="lang">Go</span></div>
-      <pre><code>var wg sync.WaitGroup
-for i := 0; i &lt; 3; i++ {
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Menjalankan goroutine dan menunggunya dengan <code>WaitGroup</code>.</li>
+    <li>Mengirim dan menerima nilai lewat channel, serta memilih dengan <code>select</code>.</li>
+    <li>Meneruskan <code>context</code> agar pekerjaan berhenti saat request dibatalkan.</li>
+  </ul>
+</div>
+
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">main.go</span><span class="lang">Go</span></div>
+  <pre><code>func main() {
+    var wg sync.WaitGroup
     wg.Add(1)
-    go func(n int) {
+
+    go func() {
         defer wg.Done()
-        fmt.Println("kerja", n)
-    }(i)
-}
-wg.Wait()</code></pre>
-    </div>
+        fmt.Println("kerja di latar")
+    }()
 
-    <p>
-      Saat <code>main</code> selesai, program berhenti tanpa menunggu goroutine lain.
-      <code>WaitGroup</code> membuat penantian eksplisit; jangan mengandalkan <code>time.Sleep</code>.
-    </p>
+    wg.Wait()
+    fmt.Println("selesai")
+}</code></pre>
+</div>
 
-    <h2>Channel dan select</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/channel.go</span><span class="lang">Go</span></div>
-      <pre><code>ch := make(chan int, 2) // berpenyangga
-ch &lt;- 1
-ch &lt;- 2
-close(ch)
+<h2>Bedah kode baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>var wg sync.WaitGroup</code></td><td>Penghitung pekerjaan yang sedang ditunggu.</td></tr>
+      <tr><td><code>wg.Add(1)</code></td><td>Mencatat bahwa ada satu pekerjaan yang akan dijalankan.</td></tr>
+      <tr><td><code>go func() { ... }()</code></td><td>Kata kunci <code>go</code> menjalankan fungsi di goroutine baru.</td></tr>
+      <tr><td><code>defer wg.Done()</code></td><td>Mengurangi hitungan saat fungsi selesai, termasuk bila terjadi error.</td></tr>
+      <tr><td><code>wg.Wait()</code></td><td>Menunggu sampai hitungan kembali nol. Tanpa ini, <code>main</code> bisa selesai lebih dulu dan program berhenti.</td></tr>
+    </tbody>
+  </table>
+</div>
 
-for v := range ch {
-    fmt.Println(v) // 1, 2, lalu berhenti
-}
+<h2>Channel: mengirim nilai antar-goroutine</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/channel.go</span><span class="lang">Go</span></div>
+  <pre><code>ch := make(chan int)
 
-select {
+go func() {
+    ch &lt;- 42
+}()
+
+fmt.Println(&lt;-ch) // 42</code></pre>
+</div>
+<p>
+  <code>ch &lt;- 42</code> mengirim, <code>&lt;-ch</code> menerima. Channel tanpa penyangga membuat
+  pengirim menunggu sampai ada penerima. Channel berpenyangga, misalnya <code>make(chan int, 2)</code>,
+  bisa menampung beberapa nilai lebih dulu.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/select.go</span><span class="lang">Go</span></div>
+  <pre><code>select {
 case v := &lt;-ch:
     fmt.Println(v)
 case &lt;-ctx.Done():
     fmt.Println("dibatalkan")
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>select</code> memilih salah satu case yang siap. Ini cara umum menggabungkan hasil
+  pekerjaan dengan sinyal pembatalan.
+</p>
 
-    <p>
-      Channel tak berpenyangga menyinkronkan pengirim dan penerima. Channel berpenyangga
-      menampung beberapa nilai sebelum pengiriman menunggu. Setelah ditutup, pengiriman baru
-      panic; penerima masih membaca sisa nilai.
-    </p>
+<h2>Ringkasan sejauh ini</h2>
+<p>
+  <code>go</code> menjalankan goroutine, <code>WaitGroup</code> menunggunya, dan channel memindahkan
+  nilai. <code>select</code> memilih jalur yang siap. Berikutnya: melindungi data bersama dan
+  membatalkan pekerjaan dengan context.
+</p>
 
-    <h2>Worker pool</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/worker.go</span><span class="lang">Go</span></div>
-      <pre><code>jobs := make(chan int)
-hasil := make(chan int)
-
-for w := 0; w &lt; 3; w++ {
-    go func() {
-        for j := range jobs {
-            hasil &lt;- j * j
-        }
-    }()
-}</code></pre>
-    </div>
-
-    <h2>fan-in, fan-out, dan pipeline</h2>
-    <p>
-      Beberapa goroutine bisa membaca dari satu channel (fan-out) atau hasilnya digabung
-      kembali ke satu channel (fan-in). Pipeline adalah rangkaian tahap yang masing-masing
-      membaca channel lalu menulis ke channel berikutnya. Pastikan setiap tahap menutup
-      channel keluarannya agar tahap berikutnya tahu kapan berhenti.
-    </p>
-
-    <h2>Mutex dan data race</h2>
-    <p>
-      Goroutine berbagi memori. Akses tulis bersamaan tanpa sinkronisasi adalah data race.
-      <code>sync.Mutex</code> melindungi bagian kritis, dan <code>go test -race</code>
-      membantu menemukannya.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/mutex.go</span><span class="lang">Go</span></div>
-      <pre><code>var (
+<h2>Data bersama dan mutex</h2>
+<p>
+  Goroutine berbagi memori. Kalau dua goroutine menulis variabel yang sama tanpa sinkronisasi,
+  hasilnya bisa kacau. <code>sync.Mutex</code> mengunci bagian kritis.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/mutex.go</span><span class="lang">Go</span></div>
+  <pre><code>var (
     mu      sync.Mutex
     counter int
 )
@@ -165,18 +175,20 @@ func tambah() {
     defer mu.Unlock()
     counter++
 }</code></pre>
-    </div>
+</div>
+<p>
+  Jalankan <code>go test -race</code> untuk mendeteksi data race. Lebih baik menemukannya saat tes
+  daripada saat produksi.
+</p>
 
-    <h2>Context</h2>
-    <p>
-      <code>context.Context</code> membawa pembatalan, tenggat, dan nilai request. Konvensinya,
-      <code>ctx</code> menjadi parameter pertama dan diteruskan ke pekerjaan turunan.
-      Saat dibatalkan, <code>ctx.Done()</code> ditutup.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/context.go</span><span class="lang">Go</span></div>
-      <pre><code>ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+<h2>Context: membawa pembatalan</h2>
+<p>
+  <code>context.Context</code> biasanya menjadi parameter pertama fungsi. Ia membawa tenggat,
+  pembatalan, dan nilai request. Saat dibatalkan, <code>ctx.Done()</code> ditutup.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/context.go</span><span class="lang">Go</span></div>
+  <pre><code>ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 defer cancel()
 
 select {
@@ -185,32 +197,53 @@ case &lt;-ctx.Done():
 case hasil := &lt;-kerja:
     return hasil, nil
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>defer cancel()</code> wajib. Tanpa itu, timer dan sumber daya context tidak dibersihkan.
+  Fungsi turunan menerima <code>ctx</code> yang sama agar pembatalan merambat ke bawah.
+</p>
 
-    <section class="lab" data-lab="g10">
-      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Jumlahkan secara paralel</h3></div>
-      <div class="lab-split">
-        <div class="lab-problem">
-          <h4>Soal</h4>
-          <p>Buat fungsi <code>JumlahParalel(xs []int) int</code> yang membagi slice menjadi dua
-          goroutine, mengirim hasil masing-masing ke channel, lalu menjumlahkan keduanya di
-          pemanggil.</p>
-          <pre class="lab-io">JumlahParalel([]int{1,2,3,4}) → 10</pre>
-          <ul>
-            <li>Gunakan dua goroutine dan satu channel hasil.</li>
-            <li>Pastikan pemanggil menunggu kedua hasil sebelum kembali.</li>
-          </ul>
-        </div>
-        <div class="lab-work">
-          <div class="lab-toolbar">
-            <span class="lab-file">jumlah.go</span>
-            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
-            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
-          </div>
-          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G10" placeholder="func JumlahParalel(xs []int) int {
-    ...
-}"></textarea>
-          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>func JumlahParalel(xs []int) int {
+<h2>Kode asli dari repo</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/handler.go &amp; service.go</span><span class="lang">Go</span></div>
+  <pre><code>courses, err := h.svc.List(c.Request().Context())
+if err != nil {
+    return err
+}</code></pre>
+</div>
+<p>
+  <code>c.Request().Context()</code> adalah context milik request HTTP. Ia diteruskan ke service
+  dan repository. Kalau browser membatalkan request, pekerjaan database ikut berhenti.
+  Di service, parameter itu biasanya diberi nama <code>ctx</code>:
+  <code>func (s *Service) List(ctx context.Context) ([]Course, error)</code>.
+</p>
+<p>
+  Transaksi database juga menerima context:
+  <code>database.WithTx(ctx, pool, func(q *db.Queries) error { ... })</code>.
+  Context yang sama mengalir ke semua query di dalam transaksi.
+</p>
+
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Tidak menunggu goroutine.</strong> Kalau <code>main</code> selesai, program berhenti; goroutine yang belum selesai ikut hilang.</li>
+  <li><strong>Mengirim ke channel yang sudah ditutup.</strong> Pengiriman setelah <code>close</code> membuat panic. Hanya pengirim yang boleh menutup.</li>
+  <li><strong>Lupa <code>cancel()</code>.</strong> Selalu <code>defer cancel()</code> setelah membuat context dengan timeout atau pembatalan.</li>
+</ul>
+
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li><code>go</code> menjalankan goroutine; <code>WaitGroup</code> membuat penantian eksplisit.</li>
+  <li>Channel memindahkan nilai; <code>select</code> memilih jalur yang siap.</li>
+  <li><code>context</code> diteruskan sebagai parameter pertama agar pekerjaan bisa dibatalkan.</li>
+</ol>
+
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Jumlahkan slice dengan dua goroutine</h3>
+  <p>Bagi slice menjadi dua, kirim masing-masing total ke channel, lalu jumlahkan.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><pre><code>func JumlahParalel(xs []int) int {
     tengah := len(xs) / 2
     ch := make(chan int, 2)
 
@@ -225,17 +258,29 @@ case hasil := &lt;-kerja:
     go jumlah(xs[:tengah])
     go jumlah(xs[tengah:])
     return &lt;-ch + &lt;-ch
-}</code></pre>
-        </div>
-      </div>
-    </section>
+}</code></pre><p>Dua goroutine mengirim total, lalu pemanggil menerima dua nilai. Channel berpenyangga dua mencegah goroutine menunggu bila penerima belum siap.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Apa yang terjadi bila <code>wg.Wait()</code> dihapus?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><code>main</code> bisa selesai sebelum goroutine mencetak apa pun, lalu program berhenti. Hasilnya tidak bisa diprediksi. Itu sebabnya penantian harus eksplisit, bukan mengandalkan <code>time.Sleep</code>.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Mengapa context diteruskan ke repository?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Agar query database berhenti bila request dibatalkan atau melewati tenggat. Tanpa context, pekerjaan mahal bisa terus berjalan untuk pengguna yang sudah pergi.</p></div>
+  </details>
+</div>
 
-    <h2>Cek pemahaman</h2>
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal yang sudah ada.</p>
-    <div class="quiz-bank" data-quiz-bank="g4" data-quiz-count="5"></div>
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
+<h2>Penghubung</h2>
+<p>
+  Kamu sudah bisa menjalankan pekerjaan bersamaan dan membatalkannya. Halaman terakhir Dasar Go
+  membahas cara membuktikan kode bekerja: <strong>testing</strong>, lalu peta standard library dan ekosistem.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="g10"> Saya sudah paham bagian ini</label>
@@ -249,10 +294,10 @@ case hasil := &lt;-kerja:
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paham Backend Go — belajar Go dari nol sampai backend</title>
-<meta name="description" content="Situs belajar Go dan backend: track Dasar Go G1-G11 mengikuti roadmap, latihan bergaya soal-jawaban, lalu handler, service, repository, sqlc, auth, HTMX, dan testing dari repo Website-Go.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<title>Paham Backend Go — belajar Go dan backend dari nol</title>
+<meta name="description" content="Situs belajar Go dan backend untuk pemula total: analogi restoran, dasar Go G1-G11, lalu handler, service, repository, sqlc, auth, HTMX, dan testing dari repo Website-Go.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body class="landing" data-page="home">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -13,26 +13,106 @@
 <header class="topbar">
   <a class="brand" href="index.html"><span class="brand-mark">Go</span> Paham Backend</a>
   <nav class="topbar-links" aria-label="Navigasi utama">
+    <a href="mulai.html">Mulai belajar</a>
     <a href="g1-pengenalan.html">Dasar Go</a>
     <a href="01-peta.html">Backend</a>
     <a href="kuis.html">Latihan</a>
-    <a href="mulai.html">Mulai belajar</a>
   </nav>
 </header>
 
 <main class="content content--wide" id="isi">
   <section class="landing-hero">
-    <span class="eyebrow">Belajar dari kode nyata</span>
-    <h1>Belajar Go dari nol, sampai backend yang benar-benar jalan.</h1>
+    <span class="eyebrow">Belajar dari kode nyata · tanpa istilah yang belum dijelaskan</span>
+    <h1>Belajar backend Go dari nol, pelan-pelan.</h1>
     <p class="lead">
-      Dua jalur yang menyambung. <strong>Dasar Go</strong> mengikuti roadmap dari pengenalan
-      sampai konkurensi, testing, dan ekosistem. <strong>Backend Go</strong> membedah repo
-      <code>Website-Go</code>: handler, service, repository, database, auth, dan HTMX.
+      Kamu tidak perlu sudah tahu Go, SQL (Structured Query Language, bahasa untuk mengakses
+      database), atau istilah backend. Situs ini mulai dari program
+      pertama, lalu membaca repo <strong>Website-Go</strong> lapis demi lapis:
+      handler, service, repository, database, auth, dan HTMX (pustaka untuk menukar sebagian
+      halaman tanpa memuat ulang).
     </p>
     <div class="landing-actions">
-      <a class="btn btn--primary" href="mulai.html">Mulai belajar →</a>
+      <a class="btn btn--primary" href="mulai.html">Mulai dari sini →</a>
       <a class="btn" href="g1-pengenalan.html">Lihat Dasar Go</a>
       <a class="btn" href="kuis.html">Kerjakan latihan</a>
+    </div>
+  </section>
+
+  <section class="landing-section" aria-labelledby="kenapa-h">
+    <h2 id="kenapa-h">Kenapa ini penting?</h2>
+    <p>
+      Belajar backend sering terasa seperti masuk ruangan yang semua orang sudah kenal istilahnya.
+      Kamu berhenti di kalimat pertama karena ada <em>handler</em>, <em>service</em>, dan
+      <em>repository</em> yang belum dijelaskan.
+    </p>
+    <p>
+      Di sini urutannya dibalik. Kita mulai dari gambaran restoran, lalu masuk ke dapur satu per satu.
+      Kamu akan tahu siapa menerima pesanan dan siapa mengambil bahan sebelum melihat kodenya.
+    </p>
+  </section>
+
+  <section class="landing-section" aria-labelledby="pelajari-h">
+    <h2 id="pelajari-h">Yang akan kamu pelajari</h2>
+    <div class="objectives">
+      <ul>
+        <li>Membaca alur satu request dari browser sampai database dan kembali.</li>
+        <li>Membedakan tugas handler, service, dan repository.</li>
+        <li>Menjalankan dan mengubah proyek dengan percaya diri.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="landing-section" aria-labelledby="apa-h">
+    <h2 id="apa-h">Apa itu backend?</h2>
+    <p>
+      Saat kamu membuka halaman web, browser mengirim <strong>request</strong>, yaitu pesan
+      “tolong kirimkan halaman ini”. <strong>Backend</strong> adalah program di server yang menerima
+      pesan itu, memeriksa data, lalu mengirim jawaban berupa HTML (HyperText Markup Language,
+      bahasa penyusun halaman web).
+    </p>
+    <p>
+      Kadang jawabannya perlu diambil dari <strong>database</strong>, yaitu tempat penyimpanan data
+      yang rapi seperti gudang. Backend juga yang memutuskan apakah kamu boleh mengubah data,
+      apakah form sudah benar, dan apa yang ditampilkan saat terjadi kesalahan.
+    </p>
+    <p class="muted">
+      Situs ini menjelaskan backend yang ditulis dengan Go. Kodenya berasal dari repo kursus bahasa
+      Jerman, tetapi konsepnya berlaku untuk hampir semua aplikasi web.
+    </p>
+  </section>
+
+  <section class="landing-section" aria-labelledby="analogi-h">
+    <h2 id="analogi-h">Satu analogi untuk semua halaman</h2>
+    <p>
+      Bayangkan aplikasi ini restoran. Analogi ini dipakai konsisten sampai halaman terakhir,
+      supaya kamu selalu punya gambar besar saat detailnya mulai banyak.
+    </p>
+    <div class="landing-grid">
+      <div class="track-card">
+        <span class="track-tag">Pesanan</span>
+        <h3>Request</h3>
+        <p>Permintaan dari browser: “tampilkan daftar course” atau “simpan form ini”.</p>
+      </div>
+      <div class="track-card">
+        <span class="track-tag">Pelayan</span>
+        <h3>Handler</h3>
+        <p>Menerima pesanan, membaca form, memanggil dapur, lalu mengantar hasil.</p>
+      </div>
+      <div class="track-card">
+        <span class="track-tag">Koki</span>
+        <h3>Service</h3>
+        <p>Tahu aturan dapur: apa yang boleh dimasak, apa yang harus ditolak.</p>
+      </div>
+      <div class="track-card">
+        <span class="track-tag">Petugas gudang</span>
+        <h3>Repository</h3>
+        <p>Mengambil dan menyimpan bahan. Hanya dia yang boleh masuk gudang.</p>
+      </div>
+      <div class="track-card">
+        <span class="track-tag">Gudang</span>
+        <h3>Database</h3>
+        <p>Tempat semua data disimpan dan dijaga aturannya.</p>
+      </div>
     </div>
   </section>
 
@@ -42,22 +122,22 @@
       <div class="track-card">
         <span class="track-tag">11 halaman · G1–G11</span>
         <h3>Dasar Go</h3>
-        <p>Mengikuti roadmap Go: tipe dan variabel, komposit, kontrol alur, fungsi, pointer,
-        interface, error, generics, modul, konkurensi, testing, dan ekosistem.</p>
+        <p>Program pertama, tipe, slice, struct, loop, fungsi, pointer, interface, error, modul,
+        context, dan testing. Semua istilah dijelaskan saat pertama muncul.</p>
         <a href="g1-pengenalan.html">Mulai dari G1 →</a>
       </div>
       <div class="track-card">
         <span class="track-tag">9 halaman · 01–09</span>
         <h3>Backend Go</h3>
-        <p>Membaca repo nyata lapis demi lapis: Echo, handler, service, repository, sqlc,
-        migrasi, auth, template/HTMX, testing, dan cara menjalankan proyek.</p>
+        <p>Alur request, handler, service, repository, sqlc, migrasi, auth, template/HTMX,
+        testing, dan cara menjalankan proyek.</p>
         <a href="01-peta.html">Buka peta backend →</a>
       </div>
       <div class="track-card">
-        <span class="track-tag">Latihan statis + MCQ</span>
+        <span class="track-tag">Kuis + glosarium</span>
         <h3>Latihan</h3>
-        <p>Tiap halaman Dasar Go punya latihan belah dua: soal di kiri, ruang jawaban di kanan,
-        dan tombol lihat jawaban. Pilihan ganda lama tetap tersedia dan diacak.</p>
+        <p>Kuis acak untuk menguji ingatan, soal-jawaban di tiap halaman, dan glosarium
+        yang bisa dibuka kapan saja.</p>
         <a href="kuis.html">Uji diri →</a>
       </div>
     </div>
@@ -66,8 +146,8 @@
   <section class="landing-section" aria-labelledby="demo-h">
     <h2 id="demo-h">Contoh latihan: satu halaman, dua sisi</h2>
     <p>
-      Ini persis bentuk latihan di track Dasar Go. Tulis jawabanmu di kanan, lalu bandingkan
-      dengan referensi bila sudah selesai. Semua berjalan di browser, tanpa server.
+      Tulis jawabanmu di kanan, lalu bandingkan dengan referensi setelah selesai.
+      Semua berjalan di browser, tanpa server.
     </p>
 
     <section class="lab" data-lab="demo">
@@ -117,22 +197,81 @@
     </ul>
   </section>
 
-  <section class="landing-band">
-    <h2>Buka dari mana?</h2>
+  <section class="landing-section" aria-labelledby="backend-h">
+    <h2 id="backend-h">Isi track Backend Go</h2>
+    <ul class="landing-list">
+      <li><span class="num">01</span><a href="01-peta.html">Peta &amp; alur request</a></li>
+      <li><span class="num">02</span><a href="02-handler.html">Handler &amp; Echo</a></li>
+      <li><span class="num">03</span><a href="03-service.html">Service &amp; aturan bisnis</a></li>
+      <li><span class="num">04</span><a href="04-repository.html">Repository &amp; sqlc</a></li>
+      <li><span class="num">05</span><a href="05-database.html">Database &amp; migrasi</a></li>
+      <li><span class="num">06</span><a href="06-auth.html">Auth &amp; sesi</a></li>
+      <li><span class="num">07</span><a href="07-template-htmx.html">Template &amp; HTMX</a></li>
+      <li><span class="num">08</span><a href="08-testing.html">Testing</a></li>
+      <li><span class="num">09</span><a href="09-jalankan.html">Menjalankan proyek</a></li>
+    </ul>
+  </section>
+
+  <section class="landing-section" aria-labelledby="umum-h">
+    <h2 id="umum-h">Kesalahan umum pemula</h2>
+    <ul>
+      <li><strong>Langsung ke backend.</strong> Tanpa dasar Go, istilah seperti pointer dan interface akan terasa seperti hafalan.</li>
+      <li><strong>Mengira backend hanya database.</strong> Database hanya ujung rantai; ada handler, service, dan repository sebelum sampai ke sana.</li>
+      <li><strong>Membaca tanpa mencoba.</strong> Jalankan program kecil dan jawab latihan; membaca saja cepat lupa.</li>
+    </ul>
+  </section>
+
+  <section class="landing-section" aria-labelledby="ingat-h">
+    <h2 id="ingat-h">Yang perlu kamu ingat</h2>
+    <ol>
+      <li>Backend menerima request, memproses data, lalu mengirim respons.</li>
+      <li>Handler, service, repository, dan database punya tugas berbeda.</li>
+      <li>Belajar backend butuh urutan: dasar Go dulu, baru lapisan backend.</li>
+    </ol>
+  </section>
+
+  <section class="landing-section" aria-labelledby="latihan-h">
+    <h2 id="latihan-h">Latihan</h2>
+    <div class="exercise">
+      <h3>1. Apa bedanya request dan response?</h3>
+      <details class="reveal">
+        <summary>Lihat jawaban</summary>
+        <div><p>Request adalah pesan dari browser ke server, misalnya “tampilkan daftar course”. Response adalah jawaban server, misalnya HTML halaman itu atau redirect ke halaman lain.</p></div>
+      </details>
+    </div>
+    <div class="exercise">
+      <h3>2. Siapa yang boleh masuk gudang?</h3>
+      <details class="reveal">
+        <summary>Lihat jawaban</summary>
+        <div><p>Repository. Handler dan service meminta lewat repository; mereka tidak menulis SQL sendiri.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="landing-section" aria-labelledby="hubung-h">
+    <h2 id="hubung-h">Penghubung</h2>
     <p>
-      Baru mengenal Go: mulai di <a href="g1-pengenalan.html">G1</a> dan lanjut berurutan.
-      Sudah nyaman dengan dasar: lompat ke <a href="01-peta.html">peta backend</a>, lalu kembali
-      ke topik dasar yang terasa bolong. Progres belajar disimpan di browser ini.
+      Kamu sudah tahu gambar besarnya. Halaman berikutnya memberi panduan cara memakai situs ini,
+      lalu memulai program Go pertama di G1.
+    </p>
+  </section>
+
+  <section class="landing-band">
+    <h2>Mulai dari mana?</h2>
+    <p>
+      Baru mengenal coding atau Go: mulai di <a href="mulai.html">panduan awal</a>, lalu
+      <a href="g1-pengenalan.html">G1</a> dan lanjut berurutan. Sudah nyaman dengan dasar:
+      buka <a href="01-peta.html">peta backend</a>, lalu kembali ke topik dasar yang terasa bolong.
+      Progres belajar disimpan di browser ini.
     </p>
   </section>
 </main>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
   <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

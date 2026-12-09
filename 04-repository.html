@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>04 · Repository &amp; sqlc — Paham Backend Go</title>
-<meta name="description" content="Alur sqlc di repo Website-Go: query SQL, kode generated, repository, dan pemetaan error PostgreSQL.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Repository dan sqlc untuk pemula: SQL menjadi kode Go, pemetaan tipe, dan error database.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="04">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,143 +17,131 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04" class="is-active" aria-current="page"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04" class="is-active" aria-current="page"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Bagian 04</span>
-    <h1>Repository &amp; sqlc: SQL jadi kode Go</h1>
-    <p class="lead">
-      Kamu menulis SQL biasa di <code>queries/</code>. sqlc membacanya bersama skema migrasi,
-      lalu menghasilkan fungsi Go yang type-safe. Repository membungkus fungsi itu dan
-      menerjemahkan baris database menjadi tipe milik modul.
-    </p>
+<h1>Repository dan sqlc: SQL menjadi kode Go</h1>
+<p class="lead">
+  Kamu menulis SQL biasa di folder <code>queries/</code>. <strong>sqlc</strong> membaca SQL itu
+  bersama skema migrasi, lalu menghasilkan fungsi Go yang type-safe. <strong>Repository</strong>
+  membungkus fungsi tersebut dan menerjemahkan baris database menjadi tipe milik modul.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Menjelaskan alur query SQL → kode generated → repository.</li>
-        <li>Membaca kode hasil sqlc dan tipe nullable <code>pgtype</code>.</li>
-        <li>Memetakan error PostgreSQL ke error domain yang dikenal handler.</li>
-      </ul>
-    </div>
+<div class="callout tip">
+  <span class="callout-title">Posisi halaman ini</span>
+  Kita sedang di kotak ketiga: <strong>Handler → Service → Repository → Database</strong>.
+  Repository adalah petugas gudang. Hanya ia yang boleh membuka rak database.
+</div>
 
-    <h2>Alur sqlc</h2>
-    <figure class="diagram">
-      <svg viewBox="0 0 760 190" role="img" aria-labelledby="d4-title d4-desc">
-        <title id="d4-title">Alur sqlc</title>
-        <desc id="d4-desc">Berkas queries dan migrations dibaca sqlc, menghasilkan generated/db, yang dipakai repository dan service.</desc>
-        <defs>
-          <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#646b75"/>
-          </marker>
-        </defs>
-        <g font-family="Inter, system-ui, sans-serif" font-size="12.5">
-          <rect x="12" y="28" width="150" height="58" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="87" y="50" text-anchor="middle" font-weight="700" fill="#1d2025">queries/*.sql</text>
-          <text x="87" y="67" text-anchor="middle" fill="#646b75" font-size="11">SQL + nama query</text>
+<h2>Kenapa ini penting?</h2>
+<p>
+  SQL yang ditulis sebagai teks biasa rawan salah ketik: nama kolom keliru, tipe tidak cocok,
+  atau hasil query tidak dipetakan. sqlc memeriksa query terhadap skema saat generate, sehingga
+  banyak kesalahan ketahuan sebelum aplikasi berjalan.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi daftar belanja</span>
+  <code>queries/</code> adalah daftar belanja. sqlc mengubahnya menjadi lembar kerja rapi:
+  “ambil satu course berdasarkan ID” menjadi fungsi siap pakai. Repository adalah petugas yang
+  benar-benar pergi ke gudang dan menyerahkan bahan dalam bentuk yang diminta koki.
+</div>
 
-          <rect x="12" y="104" width="150" height="58" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="87" y="126" text-anchor="middle" font-weight="700" fill="#1d2025">migrations/*.sql</text>
-          <text x="87" y="143" text-anchor="middle" fill="#646b75" font-size="11">skema untuk tipe</text>
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Alur query SQL → kode generated → repository.</li>
+    <li>Membaca kode hasil sqlc dan tipe nullable <code>pgtype</code>.</li>
+    <li>Memetakan error PostgreSQL ke error domain yang dikenal handler.</li>
+  </ul>
+</div>
 
-          <rect x="222" y="58" width="130" height="74" rx="8" fill="#e8eef8" stroke="#1f4e8c"/>
-          <text x="287" y="88" text-anchor="middle" font-weight="700" fill="#1f4e8c">sqlc generate</text>
-          <text x="287" y="106" text-anchor="middle" fill="#3d434c" font-size="11">go tool sqlc</text>
-
-          <rect x="412" y="58" width="150" height="74" rx="8" fill="#fffdf7" stroke="#c7bda8"/>
-          <text x="487" y="82" text-anchor="middle" font-weight="700" fill="#1d2025">generated/db</text>
-          <text x="487" y="99" text-anchor="middle" fill="#646b75" font-size="11">fungsi + struct</text>
-          <text x="487" y="116" text-anchor="middle" fill="#646b75" font-size="11">jangan diedit tangan</text>
-
-          <rect x="622" y="58" width="126" height="74" rx="8" fill="#f4f8f4" stroke="#176b45"/>
-          <text x="685" y="82" text-anchor="middle" font-weight="700" fill="#176b45">repository</text>
-          <text x="685" y="99" text-anchor="middle" fill="#3d434c" font-size="11">map tipe &amp; error</text>
-          <text x="685" y="116" text-anchor="middle" fill="#3d434c" font-size="11">untuk service</text>
-
-          <line x1="162" y1="57" x2="218" y2="78" stroke="#646b75" stroke-width="1.5" marker-end="url(#a4)"/>
-          <line x1="162" y1="133" x2="218" y2="112" stroke="#646b75" stroke-width="1.5" marker-end="url(#a4)"/>
-          <line x1="352" y1="95" x2="408" y2="95" stroke="#646b75" stroke-width="1.5" marker-end="url(#a4)"/>
-          <line x1="562" y1="95" x2="618" y2="95" stroke="#646b75" stroke-width="1.5" marker-end="url(#a4)"/>
-        </g>
-      </svg>
-      <figcaption>sqlc tidak berjalan saat aplikasi start. Ia dijalankan saat pengembangan (atau lewat <code>docker compose</code>), dan hasilnya di-commit.</figcaption>
-    </figure>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">sqlc.yaml</span><span class="lang">YAML</span></div>
-      <pre><code>version: "2"
-sql:
-  - engine: postgresql
-    queries: queries
-    schema: migrations
-    gen:
-      go:
-        package: db
-        out: generated/db
-        sql_package: pgx/v5</code></pre>
-    </div>
-
-    <h2>Dari SQL ke fungsi Go</h2>
-    <p>
-      Query diberi nama dengan komentar khusus. <code>:one</code> berarti satu baris,
-      <code>:many</code> banyak baris, <code>:exec</code> tidak mengembalikan baris.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">queries/courses.sql</span><span class="lang">SQL</span></div>
-      <pre><code>-- name: GetCourse :one
-SELECT id, level, title, type, exam_body, default_quota, prerequisite_course_id, description, created_at
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">queries/courses.sql</span><span class="lang">SQL</span></div>
+  <pre><code>-- name: GetCourse :one
+SELECT id, level, title, type, exam_body,
+       default_quota, prerequisite_course_id,
+       description, created_at
 FROM courses
-WHERE id = $1;
-
--- name: DeleteCourse :exec
-DELETE FROM courses
 WHERE id = $1;</code></pre>
-    </div>
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">generated/db/courses.sql.go — hasil generate</span><span class="lang">Go</span></div>
-      <pre><code>func (q *Queries) GetCourse(ctx context.Context, id int64) (Course, error) {
+<h2>Bedah baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>-- name: GetCourse :one</code></td><td>Nama fungsi Go yang akan dibuat, dan jumlah hasil: satu baris.</td></tr>
+      <tr><td><code>SELECT ...</code></td><td>Kolom yang diambil. sqlc memakai skema untuk mengetahui tipe tiap kolom.</td></tr>
+      <tr><td><code>FROM courses</code></td><td>Tabel sumber.</td></tr>
+      <tr><td><code>WHERE id = $1</code></td><td><code>$1</code> adalah parameter pertama. sqlc menjadikannya argumen fungsi.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Penanda hasil ada tiga: <code>:one</code> untuk satu baris, <code>:many</code> untuk banyak baris,
+  dan <code>:exec</code> untuk perintah tanpa hasil (INSERT, UPDATE, DELETE).
+</p>
+
+<h2>Alur sqlc</h2>
+<ol class="steps">
+  <li>Tulis query bernama di <code>queries/&lt;modul&gt;.sql</code>.</li>
+  <li>Pastikan kolom yang dirujuk ada di migrasi.</li>
+  <li>Jalankan <code>go tool sqlc generate</code> (atau <code>task sqlc</code>).</li>
+  <li>Panggil fungsi hasil generate dari repository.</li>
+  <li>Petakan baris dan error database ke tipe serta error domain.</li>
+</ol>
+<div class="callout tip">
+  <span class="callout-title">Kapan sqlc berjalan?</span>
+  Bukan saat aplikasi start. sqlc dijalankan saat pengembangan, dan hasilnya di-commit.
+  Saat aplikasi berjalan, yang dipakai adalah kode Go di <code>generated/db</code>.
+</div>
+
+<h2>Kode hasil generate</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">generated/db/courses.sql.go — hasil generate</span><span class="lang">Go</span></div>
+  <pre><code>func (q *Queries) GetCourse(ctx context.Context, id int64) (Course, error) {
     row := q.db.QueryRow(ctx, getCourse, id)
     var i Course
     err := row.Scan(
@@ -163,23 +151,22 @@ WHERE id = $1;</code></pre>
     )
     return i, err
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>q *Queries</code> adalah receiver. <code>q.db</code> adalah koneksi database.
+  <code>QueryRow</code> menjalankan SQL dan mengembalikan satu baris. <code>row.Scan</code>
+  menyalin kolom ke field struct <code>Course</code>. Tanda <code>&amp;</code> memberi alamat field
+  agar <code>Scan</code> bisa menulis ke sana.
+</p>
+<p>
+  Nama method, tipe parameter, dan struct hasil semuanya berasal dari SQL dan skema. Tanpa migrasi,
+  sqlc tidak tahu tipe kolom; tanpa query, sqlc tidak menghasilkan fungsi.
+</p>
 
-    <p>
-      Nama method, tipe parameter, dan struct hasil semuanya berasal dari SQL dan skema.
-      Karena itu sqlc butuh <strong>keduanya</strong>: query tanpa skema tidak tahu tipe kolom,
-      skema tanpa query tidak menghasilkan fungsi.
-    </p>
-
-    <h2>Repository: satu-satunya pintu ke generated/db</h2>
-    <p>
-      Service berbicara dengan interface sederhana. <code>PostgresRepository</code> yang
-      menerjemahkan ke method sqlc, lalu mengubah baris database menjadi tipe modul.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/repository.go</span><span class="lang">Go</span></div>
-      <pre><code>type Repository interface {
+<h2>Repository: satu-satunya pintu ke <code>generated/db</code></h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/repository.go</span><span class="lang">Go</span></div>
+  <pre><code>type Repository interface {
     CreateCourse(ctx context.Context, in Input) (Course, error)
     ListCourses(ctx context.Context) ([]Course, error)
     GetCourse(ctx context.Context, id int64) (Course, error)
@@ -190,21 +177,15 @@ WHERE id = $1;</code></pre>
 type PostgresRepository struct {
     q *db.Queries
 }</code></pre>
-    </div>
-
-    <div class="callout why">
-      <span class="callout-title">Kontrak dan implementasinya dipisah</span>
-      <code>Repository</code> adalah kontrak yang dibaca service; <code>*PostgresRepository</code>
-      adalah salah satu implementasinya, dan fake di tes adalah implementasi lain. Di sini kamu
-      juga melihat komposisi: <code>PostgresRepository</code> memegang <code>q *db.Queries</code>
-      sebagai field, bukan mewarisinya. Method
-      <code>func (r *PostgresRepository) GetCourse(...)</code> memakai receiver <code>r</code>
-      untuk mencapai field itu.
-    </div>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/repository.go</span><span class="lang">Go</span></div>
-      <pre><code>func (r *PostgresRepository) GetCourse(ctx context.Context, id int64) (Course, error) {
+</div>
+<p>
+  <code>Repository</code> adalah kontrak yang dibaca service. <code>*PostgresRepository</code>
+  adalah salah satu implementasinya; fake di tes adalah implementasi lain.
+  <code>PostgresRepository</code> memegang <code>q *db.Queries</code> sebagai field, bukan mewarisinya.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/repository.go</span><span class="lang">Go</span></div>
+  <pre><code>func (r *PostgresRepository) GetCourse(ctx context.Context, id int64) (Course, error) {
     row, err := r.q.GetCourse(ctx, id)
     if err != nil {
         if errors.Is(err, pgx.ErrNoRows) {
@@ -214,19 +195,22 @@ type PostgresRepository struct {
     }
     return mapCourse(row), nil
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>r.q.GetCourse</code> memanggil fungsi sqlc. Bila tidak ada baris, <code>pgx.ErrNoRows</code>
+  diterjemahkan menjadi <code>apperr.ErrNotFound</code>. Bila error lain, error asli dikembalikan.
+  <code>mapCourse</code> mengubah tipe database menjadi tipe modul.
+</p>
 
-    <div class="callout why">
-      <span class="callout-title">Kenapa tidak mengembalikan baris sqlc langsung?</span>
-      Baris sqlc adalah tipe database: <code>pgtype.Text</code>, <code>pgtype.Int8</code>, dan sebagainya.
-      Kalau tipe itu bocor ke service dan template, seluruh aplikasi ikut bergantung pada detail PostgreSQL.
-      Repository mengubahnya menjadi <code>Course</code> dengan <code>string</code> dan <code>*int64</code> biasa.
-    </div>
-
-    <h2>Tipe nullable dan pemetaan</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/repository.go — potongan</span><span class="lang">Go</span></div>
-      <pre><code>func mapCourse(c db.Course) Course {
+<h2>Mengapa tidak mengembalikan baris sqlc langsung?</h2>
+<p>
+  Baris sqlc adalah tipe database: <code>pgtype.Text</code>, <code>pgtype.Int8</code>, dan sebagainya.
+  Kalau tipe itu bocor ke service dan template, seluruh aplikasi ikut bergantung pada detail PostgreSQL.
+  Repository mengubahnya menjadi <code>Course</code> dengan <code>string</code> dan <code>*int64</code> biasa.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/repository.go — potongan</span><span class="lang">Go</span></div>
+  <pre><code>func mapCourse(c db.Course) Course {
     out := Course{
         ID:           c.ID,
         Level:        c.Level,
@@ -243,32 +227,27 @@ type PostgresRepository struct {
     }
     return out
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>pgtype.Text{Valid: false}</code> berarti kolomnya <code>NULL</code>. Repo memilih string
+  kosong untuk field opsional yang hanya ditampilkan, dan <code>nil</code> untuk ID yang keberadaannya
+  bermakna. <code>&amp;v</code> mengembalikan alamat nilai lokal; Go memindahkannya ke heap bila perlu.
+</p>
 
-    <p>
-      <code>pgtype.Text{Valid: false}</code> berarti kolomnya <code>NULL</code>. Repo memilih
-      memetakannya menjadi string kosong untuk field yang memang opsional secara tampilan,
-      dan <code>nil</code> untuk ID yang keberadaannya bermakna.
-    </p>
-
-    <h2>Error database juga diterjemahkan</h2>
-    <p>
-      Service tidak boleh tahu kode SQLSTATE. Dua pemetaan yang paling sering muncul:
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Dari driver</th><th>Menjadi</th><th>Alasan</th></tr></thead>
-        <tbody>
-          <tr><td><code>pgx.ErrNoRows</code></td><td><code>apperr.ErrNotFound</code></td><td>Query <code>:one</code> tidak menemukan baris.</td></tr>
-          <tr><td>SQLSTATE <code>23503</code> (foreign key)</td><td><code>apperr.ErrConflict</code></td><td>Data masih dipakai baris lain; hapus ditolak.</td></tr>
-          <tr><td>SQLSTATE <code>23505</code> (unique)</td><td><code>apperr.ErrConflict</code></td><td>Duplikat; operasi tidak boleh dilanjutkan.</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/repository.go — potongan</span><span class="lang">Go</span></div>
-      <pre><code>func (r *PostgresRepository) DeleteCourse(ctx context.Context, id int64) error {
+<h2>Error database juga diterjemahkan</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Dari driver</th><th>Menjadi</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td><code>pgx.ErrNoRows</code></td><td><code>apperr.ErrNotFound</code></td><td>Query <code>:one</code> tidak menemukan baris.</td></tr>
+      <tr><td>SQLSTATE <code>23503</code> (kode error PostgreSQL; foreign key)</td><td><code>apperr.ErrConflict</code></td><td>Foreign key adalah referensi ke baris tabel lain; data masih dipakai, jadi hapus ditolak.</td></tr>
+      <tr><td>SQLSTATE <code>23505</code> (unique)</td><td><code>apperr.ErrConflict</code></td><td>Duplikat; operasi tidak boleh dilanjutkan.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/repository.go — potongan</span><span class="lang">Go</span></div>
+  <pre><code>func (r *PostgresRepository) DeleteCourse(ctx context.Context, id int64) error {
     if err := r.q.DeleteCourse(ctx, id); err != nil {
         if isForeignKeyViolation(err) {
             return apperr.ErrConflict
@@ -282,59 +261,69 @@ func isForeignKeyViolation(err error) bool {
     var pgErr *pgconn.PgError
     return errors.As(err, &amp;pgErr) &amp;&amp; pgErr.Code == "23503"
 }</code></pre>
-    </div>
+</div>
+<div class="callout warn">
+  <span class="callout-title">Query <code>:exec</code> tidak memberi tahu “tidak ada”</span>
+  <code>DeleteCourse</code> mengembalikan <code>nil</code> walau tidak ada baris yang terhapus.
+  Karena itu service memanggil <code>GetCourse</code> lebih dulu untuk memastikan ID ada, baru menghapus.
+  Jangan menghapus pengecekan itu tanpa pengganti yang bisa membedakan “tidak ada” dan “sukses”.
+</div>
 
-    <div class="callout warn">
-      <span class="callout-title">Jebakan: query <code>:exec</code> tidak memberi tahu “tidak ada”</span>
-      <code>DeleteCourse</code> mengembalikan <code>nil</code> walau tidak ada baris yang terhapus.
-      Karena itu service memanggil <code>GetCourse</code> lebih dulu untuk memastikan ID ada,
-      baru menghapus. Kalau kamu menulis ulang alur ini, jangan menghapus pengecekan itu tanpa
-      menggantinya dengan cara lain untuk membedakan “tidak ada” dan “sukses”.
-    </div>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Mengedit <code>generated/db</code> dengan tangan.</strong> Perubahan akan hilang saat generate ulang. Ubah SQL atau migrasinya.</li>
+  <li><strong>Menjalankan sqlc tanpa migrasi yang lengkap.</strong> Tipe kolom tidak dikenal, generate gagal.</li>
+  <li><strong>Mengembalikan <code>pgx.ErrNoRows</code> ke service.</strong> Service jadi tahu driver database. Petakan ke error domain dulu.</li>
+</ul>
 
-    <h2>Parsons: urutkan alur menambah query</h2>
-    <div class="parsons" data-order="1,2,3,4,5">
-      <p><strong>Susun langkah menambah query baru.</strong> Gunakan tombol ↑ ↓.</p>
-      <ol class="parsons-list">
-        <li data-step="3">Jalankan <code>go tool sqlc generate</code> (atau <code>task sqlc</code>).</li>
-        <li data-step="1">Tulis query bernama di <code>queries/&lt;modul&gt;.sql</code>.</li>
-        <li data-step="5">Petakan baris dan error database ke tipe serta error domain.</li>
-        <li data-step="2">Pastikan kolom yang dirujuk sudah ada di migrasi.</li>
-        <li data-step="4">Panggil method hasil generate dari repository.</li>
-      </ol>
-      <button type="button" class="btn check">Periksa urutan</button>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>sqlc mengubah SQL + skema menjadi fungsi Go; hasilnya di-commit, bukan dijalankan saat start.</li>
+  <li>Repository adalah satu-satunya lapisan yang boleh menyentuh <code>generated/db</code> dan pgx.</li>
+  <li>Repository memetakan tipe database dan error driver ke tipe serta error domain.</li>
+</ol>
 
-    <h2>Cek pemahaman</h2>
+<h2>Latihan</h2>
+<div class="parsons" data-order="1,2,3,4,5">
+  <p><strong>Susun langkah menambah query baru.</strong> Gunakan tombol ↑ ↓.</p>
+  <ol class="parsons-list">
+    <li data-step="3">Jalankan <code>go tool sqlc generate</code> (atau <code>task sqlc</code>).</li>
+    <li data-step="1">Tulis query bernama di <code>queries/&lt;modul&gt;.sql</code>.</li>
+    <li data-step="5">Petakan baris dan error database ke tipe serta error domain.</li>
+    <li data-step="2">Pastikan kolom yang dirujuk sudah ada di migrasi.</li>
+    <li data-step="4">Panggil method hasil generate dari repository.</li>
+  </ol>
+  <button type="button" class="btn check">Periksa urutan</button>
+  <p class="feedback" aria-live="polite"></p>
+</div>
+<div class="exercise">
+  <h3>Lacak error “masih dipakai”</h3>
+  <p>Course ID 3 masih dipakai sebuah batch. Kamu menekan Hapus. Lacak dari PostgreSQL sampai pesan muncul.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><ol><li>PostgreSQL menolak DELETE karena foreign key → SQLSTATE <code>23503</code>.</li><li>Repository mendeteksi lewat <code>isForeignKeyViolation</code>, mengembalikan <code>apperr.ErrConflict</code>.</li><li>Handler memetakan conflict ke status 409.</li><li>Handler memanggil <code>web.ErrorToFlash</code>: fragmen pesan dikirim ke <code>#flash</code>.</li><li>HTMX menukar isi elemen flash; baris tabel tidak berubah.</li></ol></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>Mengapa service tidak boleh melihat <code>pgtype.Text</code>?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Karena itu detail driver PostgreSQL. Kalau bocor ke service dan template, mengganti database atau menguji tanpa PostgreSQL menjadi sulit. Repository memetakannya ke tipe modul yang sederhana.</p></div>
+  </details>
+</div>
 
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
+<h2>Cek pemahaman</h2>
+<p class="muted">Lima soal dipilih acak dari bank 20 soal. Tekan “Ganti soal” untuk set lain.</p>
+<div class="quiz-bank" data-quiz-bank="04" data-quiz-count="5"></div>
+<noscript>
+  <p class="callout warn">Kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+</noscript>
 
-    <div class="quiz-bank" data-quiz-bank="04" data-quiz-count="5"></div>
-
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
-
-    <div class="exercise">
-      <h3>Latihan: lacak satu error</h3>
-      <p>
-        Course ID 3 masih dipakai sebuah batch. Kamu menekan Hapus. Lacak perjalanan error dari
-        PostgreSQL sampai pengguna melihat pesan “Course tidak bisa dihapus karena masih dipakai”.
-      </p>
-      <details class="reveal">
-        <summary>Lihat jawaban</summary>
-        <div>
-          <ol>
-            <li>PostgreSQL menolak DELETE karena foreign key → SQLSTATE <code>23503</code>.</li>
-            <li><span class="path-badge">internal/course/repository.go</span> — <code>isForeignKeyViolation</code> mendeteksi, mengembalikan <code>apperr.ErrConflict</code>.</li>
-            <li><span class="path-badge">internal/course/handler.go</span> — <code>Delete</code> memeriksa <code>web.StatusFromError(err) == 409</code>.</li>
-            <li>Handler memanggil <code>web.ErrorToFlash</code>: fragment pesan ke <code>#flash</code> dengan <code>HX-Retarget</code>.</li>
-            <li>HTMX menaruh pesan di elemen flash, bukan menimpa baris tabel.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+<h2>Penghubung</h2>
+<p>
+  Query sudah berbicara dengan tabel. Halaman berikutnya melihat gudangnya langsung:
+  <strong>skema database, migrasi, constraint, dan transaksi</strong>.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="04"> Saya sudah paham bagian ini</label>
@@ -348,10 +337,11 @@ func isForeignKeyViolation(err error) bool {
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

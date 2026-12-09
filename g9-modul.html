@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>G9 · Modul &amp; paket — Paham Backend Go</title>
-<meta name="description" content="Dasar Go: go mod init, tidy, vendor, struktur modul dan paket, aturan import, paket pihak ketiga, dan publikasi modul.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Dasar Go untuk pemula: go.mod, paket, import, nama exported, dan folder internal.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="g9">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,120 +17,140 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9" class="is-active" aria-current="page"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9" class="is-active" aria-current="page"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Dasar Go · G9</span>
-    <h1>Modul, paket, dan dependency</h1>
-    <p class="lead">
-      Modul adalah satuan versioning dan dependency. Paket adalah satuan kompilasi di dalam
-      modul. Memahami keduanya membuat import, dependency, dan struktur proyek tidak lagi
-      terasa magis.
-    </p>
+<h1>Modul, paket, dan dependency</h1>
+<p class="lead">
+  <strong>Modul</strong> adalah satu proyek Go dengan nama dan versi. <strong>Paket</strong> adalah
+  folder berisi kode yang dikompilasi bersama. Kamu mengimpor paket, dan hanya nama berhuruf besar
+  yang bisa dipakai dari luar paket.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Membuat modul dengan <code>go mod init</code> dan merapikannya dengan <code>go mod tidy</code>.</li>
-        <li>Menjelaskan hubungan path modul, path import, dan direktori paket.</li>
-        <li>Memakai paket pihak ketiga dan <code>go mod vendor</code>.</li>
-        <li>Mengetahui aturan ekspor dan cara menerbitkan modul.</li>
-      </ul>
-    </div>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Repo backend dibagi menjadi banyak folder: <code>internal/course</code>, <code>internal/auth</code>,
+  <code>generated/db</code>. Kalau kamu tidak tahu aturan import, kamu akan bingung mengapa sebuah
+  fungsi bisa dipanggil di satu tempat tetapi tidak di tempat lain.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi gedung</span>
+  Modul adalah gedung dengan alamat. Paket adalah ruangan di dalamnya. Pintu ruangan hanya terbuka
+  untuk nama yang sengaja dipasang di depan (huruf besar). Folder <code>internal/</code> seperti
+  ruang staf: hanya orang dalam gedung yang boleh masuk.
+</div>
 
-    <h2>go.mod dan go.sum</h2>
-    <p>
-      <code>go.mod</code> mendeklarasikan path modul, versi Go, dan dependency. <code>go.sum</code>
-      menyimpan checksum dependency agar unduhan bisa diverifikasi.
-    </p>
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Membaca <code>go.mod</code> dan membuat modul dengan <code>go mod init</code>.</li>
+    <li>Menghubungkan path modul, folder paket, dan baris <code>import</code>.</li>
+    <li>Membedakan nama exported dan unexported, serta aturan folder <code>internal/</code>.</li>
+  </ul>
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">go.mod</span><span class="lang">go.mod</span></div>
-      <pre><code>module example.com/app
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">go.mod</span><span class="lang">go.mod</span></div>
+  <pre><code>module example.com/app
 
-go 1.23
+go 1.23</code></pre>
+</div>
+<div class="code-card">
+  <div class="code-head"><span class="path">halo/halo.go</span><span class="lang">Go</span></div>
+  <pre><code>package halo
 
-require github.com/jackc/pgx/v5 v5.7.1</code></pre>
-    </div>
+func Sapa(nama string) string {
+    return "Halo, " + nama
+}</code></pre>
+</div>
+<div class="code-card">
+  <div class="code-head"><span class="path">main.go</span><span class="lang">Go</span></div>
+  <pre><code>package main
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">terminal</span><span class="lang">sh</span></div>
-      <pre><code>go mod init example.com/app  # mulai modul
+import (
+    "fmt"
+
+    "example.com/app/halo"
+)
+
+func main() {
+    fmt.Println(halo.Sapa("Budi"))
+}</code></pre>
+</div>
+
+<h2>Bedah kode baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>module example.com/app</code></td><td>Nama modul. Semua import internal dimulai dengan nama ini.</td></tr>
+      <tr><td><code>package halo</code></td><td>Nama paket untuk folder <code>halo/</code>. Biasanya sama dengan nama folder.</td></tr>
+      <tr><td><code>func Sapa(...)</code></td><td>Nama berhuruf besar, jadi bisa dipanggil dari paket lain.</td></tr>
+      <tr><td><code>"example.com/app/halo"</code></td><td>Path import = nama modul + path folder.</td></tr>
+      <tr><td><code>halo.Sapa("Budi")</code></td><td>Nama paket di depan, lalu nama fungsi yang diekspor.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Perintah modul</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">terminal</span><span class="lang">sh</span></div>
+  <pre><code>go mod init example.com/app   # mulai modul
 go get github.com/jackc/pgx/v5
-go mod tidy                  # tambah yang kurang, buang yang tak dipakai
-go mod vendor                # salin dependency ke ./vendor</code></pre>
-    </div>
+go mod tidy                   # lengkapi yang kurang, buang yang tak dipakai
+go mod vendor                 # salin dependency ke folder vendor</code></pre>
+</div>
+<p>
+  <code>go.mod</code> mencatat dependency. <code>go.sum</code> mencatat checksum agar unduhan bisa
+  diverifikasi. Keduanya biasanya di-commit bersama kode.
+</p>
 
-    <h2>Paket dan aturan import</h2>
-    <p>
-      Satu direktori adalah satu paket. Path import = path modul + path direktori. Nama paket
-      di klausa <code>package</code> tidak harus sama dengan nama direktori, tetapi sebaiknya
-      sama agar tidak membingungkan.
-    </p>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Import</th><th>Arti</th></tr></thead>
-        <tbody>
-          <tr><td><code>fmt</code></td><td>Paket standar dari pustaka Go</td></tr>
-          <tr><td><code>example.com/app/internal/store</code></td><td>Paket di modul sendiri</td></tr>
-          <tr><td><code>github.com/jackc/pgx/v5</code></td><td>Modul pihak ketiga</td></tr>
-          <tr><td><code>_ "net/http/pprof"</code></td><td>Import untuk efek samping, bukan dipakai langsung</td></tr>
-          <tr><td><code>m "example.com/app/model"</code></td><td>Alias agar nama paket lebih pendek</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>Ekspor dan paket internal</h2>
-    <p>
-      Nama yang diawali huruf besar diekspor dan bisa dipakai dari paket lain. Nama berhuruf
-      kecil hanya terlihat di paketnya sendiri. Direktori <code>internal/</code> membatasi
-      import: hanya kode di dalam induk <code>internal</code> yang boleh mengimpornya.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/store/store.go</span><span class="lang">Go</span></div>
-      <pre><code>package store
+<h2>Exported vs unexported</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/store/store.go</span><span class="lang">Go</span></div>
+  <pre><code>package store
 
 type Repo struct{ q *db.Queries } // diekspor
 
@@ -138,69 +158,111 @@ func New(q *db.Queries) *Repo {    // diekspor
     return &amp;Repo{q: q}
 }
 
-func (r *Repo) mapRow() Row {      // hanya dalam paket store
+func (r *Repo) mapRow() Row {      // hanya di dalam paket store
     return Row{}
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>Repo</code> dan <code>New</code> diawali huruf besar, sehingga bisa dipakai dari paket lain.
+  <code>mapRow</code> diawali huruf kecil, sehingga hanya bisa dipanggil di dalam paket
+  <code>store</code>. Aturan ini berlaku per paket, bukan per class.
+</p>
 
-    <h2>Menerbitkan modul</h2>
-    <p>
-      Modul Go diterbitkan lewat repositori Git. Tag versi memakai format semantik seperti
-      <code>v1.2.0</code>. Untuk modul mayor 2 ke atas, path modul menyertakan <code>/v2</code>.
-      Setelah tag dibuat, pengguna bisa <code>go get example.com/app@v1.2.0</code>.
-    </p>
+<h2>Folder <code>internal/</code></h2>
+<p>
+  Folder bernama <code>internal</code> membatasi import. Kode di dalamnya hanya boleh diimpor oleh
+  kode yang berada di bawah folder induk yang sama. Di repo, hampir semua kode aplikasi ada di
+  <code>internal/</code>, sehingga tidak bisa dipakai proyek lain secara tidak sengaja.
+</p>
 
-    <div class="callout tip">
-      <span class="callout-title">Tidy dulu sebelum commit</span>
-      Jalankan <code>go mod tidy</code> sebelum commit. Perintah itu memastikan dependency
-      yang dipakai tercatat dan yang tidak dipakai dibuang, sehingga <code>go.mod</code> dan
-      <code>go.sum</code> tetap jujur.
-    </div>
+<h2>Bandingkan dengan Python dan JavaScript</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Hal</th><th>Python / JavaScript</th><th>Go</th></tr></thead>
+    <tbody>
+      <tr><td>Satuan proyek</td><td>Folder + virtualenv / <code>package.json</code></td><td>Modul + <code>go.mod</code></td></tr>
+      <tr><td>Import</td><td><code>import modul</code> / <code>import x from "./x"</code></td><td><code>import "example.com/app/halo"</code></td></tr>
+      <tr><td>Visibilitas</td><td><code>_private</code> / <code>export</code></td><td>Huruf awal nama</td></tr>
+    </tbody>
+  </table>
+</div>
 
-    <section class="lab" data-lab="g9">
-      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Rakit import yang benar</h3></div>
-      <div class="lab-split">
-        <div class="lab-problem">
-          <h4>Soal</h4>
-          <p>Modul bernama <code>example.com/app</code> punya direktori
-          <code>internal/store</code> dan memakai pgx. Tulis blok <code>import</code> untuk
-          sebuah berkas di <code>cmd/server</code> yang memakai <code>fmt</code>,
-          <code>context</code>, paket store, dan <code>github.com/jackc/pgx/v5/pgxpool</code>
-          dengan alias <code>pgxpool</code>.</p>
-          <pre class="lab-io">import (
+<h2>Kode asli dari repo</h2>
+<p>
+  Service hanya mengimpor hal yang dibutuhkannya. Perhatikan tidak ada <code>echo</code> di daftar:
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/service.go — daftar import</span><span class="lang">Go</span></div>
+  <pre><code>import (
     "context"
-    "fmt"
-    "example.com/app/internal/store"
-    "github.com/jackc/pgx/v5/pgxpool"
-)</pre>
-          <ul>
-            <li>Paket standar dan paket luar boleh satu blok.</li>
-            <li>Alias hanya perlu bila nama paket berbeda atau ingin dipersingkat.</li>
-          </ul>
-        </div>
-        <div class="lab-work">
-          <div class="lab-toolbar">
-            <span class="lab-file">cmd/server/main.go</span>
-            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
-            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
-          </div>
-          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G9" placeholder="package main
+    "errors"
+    "slices"
+    "strings"
 
-import (
-    ...
-)"></textarea>
-          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>package main
-
-import (
-    "context"
-    "fmt"
-
-    "example.com/app/internal/store"
-    "github.com/jackc/pgx/v5/pgxpool"
+    "dein-eigener-accord-academy/internal/apperr"
 )</code></pre>
-        </div>
-      </div>
-    </section>
+</div>
+<p>
+  Nama modul repo adalah <code>dein-eigener-accord-academy</code>, tertulis di baris pertama
+  <span class="path-badge">go.mod</span>. Paket internal diimpor lewat path modul + folder,
+  bukan lewat nama folder saja.
+</p>
+<p>
+  Repository adalah satu-satunya lapisan yang mengimpor <code>generated/db</code> dan driver
+  PostgreSQL. Service mengimpor <code>apperr</code>. Pembatasan ini membuat ketergantungan jelas.
+</p>
+
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Mengimpor dengan nama folder saja.</strong> Import memakai path modul lengkap, misalnya <code>example.com/app/halo</code>.</li>
+  <li><strong>Memberi nama paket dengan huruf besar.</strong> Konvensi Go memakai huruf kecil, misalnya <code>package course</code>.</li>
+  <li><strong>Mengimpor paket yang tidak dipakai.</strong> Kompilasi gagal; hapus import atau gunakan <code>_</code> bila memang hanya butuh efek samping.</li>
+</ul>
+
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li><code>go.mod</code> mendefinisikan modul; satu folder adalah satu paket.</li>
+  <li>Path import = nama modul + path folder.</li>
+  <li>Huruf besar mengekspor nama; <code>internal/</code> membatasi akses dari luar.</li>
+</ol>
+
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Modul <code>example.com/app</code>, folder <code>internal/store</code>. Tulis import-nya.</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><pre><code>import (
+    "context"
+    "fmt"
+
+    "example.com/app/internal/store"
+)</code></pre><p>Path dimulai dengan nama modul, lalu folder. Paket standar dan paket internal boleh berada dalam satu blok, biasanya dipisah baris kosong agar rapi.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Mana yang bisa dipanggil dari paket lain?</h3>
+  <pre><code>func Hitung() {}
+func hitung() {}
+type Repo struct{}
+type repo struct{}</code></pre>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><code>Hitung</code> dan <code>Repo</code>, karena diawali huruf besar. <code>hitung</code> dan <code>repo</code> hanya terlihat di dalam paketnya.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Apa fungsi <code>go mod tidy</code>?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Menambahkan dependency yang dipakai kode tetapi belum tercatat, dan membuang yang sudah tidak dipakai. Jalankan sebelum commit agar <code>go.mod</code> dan <code>go.sum</code> jujur.</p></div>
+  </details>
+</div>
+
+<h2>Penghubung</h2>
+<p>
+  Kode sudah tertata dalam paket. Halaman berikutnya membahas cara menjalankan beberapa pekerjaan
+  sekaligus dan cara membatalkannya: <strong>konkurensi</strong> dan <strong>context</strong>.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="g9"> Saya sudah paham bagian ini</label>
@@ -214,10 +276,10 @@ import (
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

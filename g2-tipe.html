@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>G2 · Tipe data &amp; variabel — Paham Backend Go</title>
-<meta name="description" content="Dasar Go: tipe angka bertanda dan tidak, float, complex, bool, rune, string mentah dan interpreted, nilai nol, var vs :=, const/iota, konversi, dan shadowing.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Dasar Go untuk pemula: tipe data, variabel, nilai nol, konstanta, dan konversi tanpa konversi diam-diam.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="g2">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,203 +17,255 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2" class="is-active" aria-current="page"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2" class="is-active" aria-current="page"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Dasar Go · G2</span>
-    <h1>Tipe data dan variabel, tanpa konversi diam-diam</h1>
-    <p class="lead">
-      Go kecil tetapi tegas soal tipe. Angka punya lebar dan tanda yang berbeda, string tidak
-      bisa diubah di tempat, dan tidak ada konversi implisit. Halaman ini memetakan semua tipe
-      dasar, nilai nol, serta cara mendeklarasikan variabel dan konstanta.
-    </p>
+<h1>Tipe data dan variabel: setiap nilai punya jenis</h1>
+<p class="lead">
+  Di Go, setiap nilai punya <strong>tipe</strong>, yaitu jenis isi yang boleh disimpan.
+  Angka bulat, teks, dan benar/salah adalah tipe yang berbeda. Kamu juga harus menyebut tipe
+  saat membuat variabel, atau membiarkan Go menyimpulkannya dari nilai awal.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Memilih tipe angka yang tepat: bertanda, tidak bertanda, float, complex.</li>
-        <li>Membedakan <code>rune</code>, <code>byte</code>, string mentah, dan string interpreted.</li>
-        <li>Memakai <code>var</code>, <code>:=</code>, <code>const</code>, dan <code>iota</code> sesuai tempatnya.</li>
-        <li>Menjelaskan nilai nol, konversi eksplisit, dan shadowing.</li>
-      </ul>
-    </div>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Go tidak menebak tipe diam-diam. Kalau kamu mencampur angka bulat dan pecahan tanpa konversi,
+  program tidak mau dikompilasi. Awalnya terasa kaku, tetapi justru di situ kesalahan ketahuan lebih cepat.
+</p>
+<p>
+  Bayangkan wadah di dapur: mangkuk sup tidak dipakai untuk menyimpan garpu, dan gelas tidak dipakai
+  untuk memanggang. Tipe adalah label wadah. Isi yang salah bentuk langsung ditolak sebelum dimasak.
+</p>
 
-    <h2>Tipe angka</h2>
-    <p>
-      Bilangan bulat punya versi bertanda (<code>int8</code> sampai <code>int64</code>) dan
-      tidak bertanda (<code>uint8</code> sampai <code>uint64</code>). <code>int</code> mengikuti
-      lebar mesin, biasanya 64-bit. Untuk uang atau ID lintas sistem, pilih lebar eksplisit.
-    </p>
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Empat tipe dasar: <code>int</code>, <code>float64</code>, <code>string</code>, <code>bool</code>.</li>
+    <li>Perbedaan <code>var</code> dan <code>:=</code>, serta nilai nol.</li>
+    <li>Konversi eksplisit dan akibat pembagian bilangan bulat.</li>
+  </ul>
+</div>
 
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Kategori</th><th>Tipe</th><th>Contoh</th></tr></thead>
-        <tbody>
-          <tr><td>Bulat bertanda</td><td><code>int</code>, <code>int8</code>..<code>int64</code></td><td><code>var n int = -3</code></td></tr>
-          <tr><td>Bulat tak bertanda</td><td><code>uint</code>, <code>uint8</code>..<code>uint64</code>, <code>uintptr</code></td><td><code>var n uint = 3</code></td></tr>
-          <tr><td>Pecahan</td><td><code>float32</code>, <code>float64</code></td><td><code>var x float64 = 3.14</code></td></tr>
-          <tr><td>Kompleks</td><td><code>complex64</code>, <code>complex128</code></td><td><code>var z complex128 = 1 + 2i</code></td></tr>
-          <tr><td>Logika</td><td><code>bool</code></td><td><code>var ok bool = true</code></td></tr>
-          <tr><td>Karakter</td><td><code>byte</code> = <code>uint8</code>, <code>rune</code> = <code>int32</code></td><td><code>var c rune = 'é'</code></td></tr>
-          <tr><td>Teks</td><td><code>string</code></td><td><code>var s string = "halo"</code></td></tr>
-        </tbody>
-      </table>
-    </div>
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">main.go</span><span class="lang">Go</span></div>
+  <pre><code>func main() {
+    var umur int = 20
+    nama := "Budi"
+    tinggi := 170.5
+    aktif := true
 
-    <h2>String: mentah dan interpreted</h2>
-    <p>
-      String interpreted memakai tanda kutip ganda dan memproses escape seperti <code>\n</code>.
-      String mentah memakai backtick dan menampilkan semua karakter apa adanya, termasuk baris baru.
-      String di Go tidak bisa diubah; untuk mengubah isinya, salin ke <code>[]byte</code>.
-    </p>
+    fmt.Println(umur, nama, tinggi, aktif)
+}</code></pre>
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/string.go</span><span class="lang">Go</span></div>
-      <pre><code>a := "baris\nbaru"      // escape diproses
-b := `baris\nbaru`      // backslash ditampilkan apa adanya
-c := `baris
-baru`                   // baris baru ikut
+<h2>Bedah kode baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Nama</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>var umur int = 20</code></td><td>variabel <code>umur</code></td><td><code>var</code> membuat variabel, <code>int</code> adalah tipe angka bulat, <code>20</code> adalah nilainya.</td></tr>
+      <tr><td><code>nama := "Budi"</code></td><td>variabel <code>nama</code></td><td><code>:=</code> membuat variabel sekaligus menyimpulkan tipenya dari nilai. Di sini tipenya <code>string</code>.</td></tr>
+      <tr><td><code>tinggi := 170.5</code></td><td>variabel <code>tinggi</code></td><td>Angka pecahan disimpulkan sebagai <code>float64</code>.</td></tr>
+      <tr><td><code>aktif := true</code></td><td>variabel <code>aktif</code></td><td>Tipe <code>bool</code>, hanya berisi <code>true</code> atau <code>false</code>.</td></tr>
+      <tr><td><code>fmt.Println(...)</code></td><td>pemanggilan fungsi</td><td>Mencetak semua nilai yang dipisahkan koma.</td></tr>
+    </tbody>
+  </table>
+</div>
 
-// s[0] = 'x' // gagal: string tidak bisa diubah</code></pre>
-    </div>
+<div class="callout tip">
+  <span class="callout-title">Aturan singkat <code>var</code> vs <code>:=</code></span>
+  Pakai <code>var</code> bila kamu ingin menulis tipe secara eksplisit atau membuat variabel di luar fungsi.
+  Pakai <code>:=</code> di dalam fungsi saat tipe sudah jelas dari nilainya. <code>:=</code> tidak boleh dipakai di luar fungsi.
+</div>
 
-    <h2>Deklarasi, nilai nol, dan konstanta</h2>
-    <p>
-      <code>var</code> menulis tipe eksplisit dan boleh dipakai di level paket.
-      <code>:=</code> adalah deklarasi singkat yang hanya boleh di dalam fungsi.
-      Tanpa nilai, variabel langsung mendapat nilai nol tipenya.
-    </p>
+<h2>Tipe dasar yang paling sering muncul</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Tipe</th><th>Isi</th><th>Contoh</th></tr></thead>
+    <tbody>
+      <tr><td><code>int</code></td><td>Angka bulat</td><td><code>20</code>, <code>-3</code></td></tr>
+      <tr><td><code>float64</code></td><td>Angka pecahan</td><td><code>170.5</code></td></tr>
+      <tr><td><code>string</code></td><td>Teks</td><td><code>"Budi"</code></td></tr>
+      <tr><td><code>bool</code></td><td>Benar atau salah</td><td><code>true</code>, <code>false</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Ada juga <code>byte</code> (satu byte) dan <code>rune</code> (satu karakter Unicode). Kamu belum perlu
+  memakainya sekarang. Yang penting: teks adalah <code>string</code>, bukan kumpulan karakter yang bisa diubah di tempat.
+</p>
 
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Tipe</th><th>Nilai nol</th></tr></thead>
-        <tbody>
-          <tr><td>angka</td><td><code>0</code></td></tr>
-          <tr><td><code>string</code></td><td><code>""</code></td></tr>
-          <tr><td><code>bool</code></td><td><code>false</code></td></tr>
-          <tr><td>pointer, slice, map, interface, func</td><td><code>nil</code></td></tr>
-        </tbody>
-      </table>
-    </div>
+<h2>Nilai nol: isi bawaan saat kamu tidak memberi nilai</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/nilai-nol.go</span><span class="lang">Go</span></div>
+  <pre><code>var total int       // 0
+var nama string     // ""
+var aktif bool      // false
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/konstanta.go</span><span class="lang">Go</span></div>
-      <pre><code>const Pi = 3.14
+fmt.Println(total, nama, aktif)</code></pre>
+</div>
+<p>
+  Variabel tanpa nilai tidak dibiarkan kosong. Go mengisi dengan <strong>nilai nol</strong> sesuai tipenya:
+  angka menjadi <code>0</code>, teks menjadi string kosong, dan bool menjadi <code>false</code>.
+  Ini membuat program tidak pernah membaca sampah memori.
+</p>
 
-const (
-    A = iota // 0
-    B        // 1
-    C        // 2
-)
+<h2>Ringkasan sejauh ini</h2>
+<p>
+  Tipe menentukan isi yang boleh disimpan. <code>var</code> menulis tipe secara eksplisit,
+  <code>:=</code> menyimpulkannya di dalam fungsi, dan variabel tanpa nilai berisi nilai nol.
+  Berikutnya: mengubah tipe dengan konversi.
+</p>
 
-var total int   // 0
-var nama string // ""</code></pre>
-    </div>
-
-    <p>
-      Konstanta bertipe mengikuti tipe yang ditulis. Konstanta tanpa tipe seperti
-      <code>const x = 5</code> menyesuaikan konteks, sehingga bisa dipakai sebagai
-      <code>int</code> atau <code>float64</code>.
-    </p>
-
-    <h2>Konversi dan cakupan</h2>
-    <p>
-      Konversi selalu ditulis: <code>int64(n)</code>, <code>float64(n)</code>,
-      <code>string(r)</code>. Tidak ada konversi otomatis antar tipe angka. Variabel yang
-      dideklarasikan di blok dalam membayangi variabel luar dengan nama sama.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/konversi.go</span><span class="lang">Go</span></div>
-      <pre><code>var n int = 42
+<h2>Konversi harus ditulis</h2>
+<p>
+  Go tidak mengubah tipe otomatis. Untuk mengubah <code>int</code> menjadi <code>float64</code>,
+  tulis <code>float64(n)</code>. Tanpa itu, dua tipe dianggap berbeda.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/konversi.go</span><span class="lang">Go</span></div>
+  <pre><code>var n int = 42
 var besar int64 = int64(n)
 var x float64 = float64(n)
 
-x := 1
-{
-    x := 2 // variabel baru, membayangi x luar
-    _ = x
-}
-fmt.Println(x) // 1</code></pre>
-    </div>
+fmt.Println(besar, x)</code></pre>
+</div>
+<div class="callout warn">
+  <span class="callout-title">Pembagian bulat membuang pecahan</span>
+  <code>7 / 2</code> menghasilkan <code>3</code>, bukan <code>3.5</code>. Kalau butuh pecahan,
+  ubah dulu: <code>float64(7) / float64(2)</code>.
+</div>
 
-    <section class="lab" data-lab="g2">
-      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Hitung rata-rata dengan tipe yang benar</h3></div>
-      <div class="lab-split">
-        <div class="lab-problem">
-          <h4>Soal</h4>
-          <p>Buat fungsi <code>RataRata(a, b int) float64</code> yang mengembalikan rata-rata
-          dua bilangan sebagai <code>float64</code>. Tanpa konversi eksplisit, pembagian
-          <code>int</code> akan membuang pecahan.</p>
-          <pre class="lab-io">RataRata(3, 4) → 3.5
-RataRata(2, 2) → 2</pre>
-          <ul>
-            <li>Konversi kedua angka ke <code>float64</code> sebelum membagi.</li>
-            <li>Kembalikan <code>float64</code>, bukan <code>int</code>.</li>
-          </ul>
-        </div>
-        <div class="lab-work">
-          <div class="lab-toolbar">
-            <span class="lab-file">rata.go</span>
-            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
-            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
-          </div>
-          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G2" placeholder="func RataRata(a, b int) float64 {
-    ...
-}"></textarea>
-          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>func RataRata(a, b int) float64 {
-    return (float64(a) + float64(b)) / 2
+<h2>Bandingkan dengan JavaScript dan Python</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Hal</th><th>JavaScript / Python</th><th>Go</th></tr></thead>
+    <tbody>
+      <tr><td>Membuat variabel</td><td><code>let x = 1</code> / <code>x = 1</code></td><td><code>var x int = 1</code> atau <code>x := 1</code></td></tr>
+      <tr><td>Tipe</td><td>Ditentukan saat program berjalan</td><td>Ditentukan saat kompilasi dan tidak berubah</td></tr>
+      <tr><td>Campur angka</td><td>Boleh, otomatis</td><td>Harus dikonversi eksplisit</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Kode asli dari repo</h2>
+<p>
+  Di repo, tipe yang sama muncul di aturan validasi. Potongan ini memeriksa kuota kelas:
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/service.go — potongan</span><span class="lang">Go</span></div>
+  <pre><code>if in.DefaultQuota &lt;= 0 {
+    fields["default_quota"] = "harus lebih dari 0"
 }</code></pre>
-        </div>
-      </div>
-    </section>
+</div>
+<p>
+  <code>in.DefaultQuota</code> bertipe <code>int</code>, jadi bisa dibandingkan dengan angka <code>0</code>.
+  <code>in</code> adalah <strong>struct</strong>, yaitu kumpulan field bernama. Kita bahas struct di halaman
+  berikutnya; untuk sekarang cukup lihat bahwa field juga punya tipe.
+</p>
 
-    <h2>Cek pemahaman</h2>
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Soal ini tidak diubah dari sebelumnya.</p>
-    <div class="quiz-bank" data-quiz-bank="g1" data-quiz-count="5"></div>
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Membagi dua bilangan bulat lalu heran hasilnya bulat.</strong> <code>3 / 2</code> adalah <code>1</code>. Konversi dulu ke <code>float64</code>.</li>
+  <li><strong>Memakai <code>:=</code> di luar fungsi.</strong> Di level paket, gunakan <code>var</code>.</li>
+  <li><strong>Mendeklarasikan variabel lalu tidak memakainya.</strong> Go menolak variabel lokal yang tidak dipakai.</li>
+</ul>
+
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Tipe menentukan isi yang boleh disimpan dan operasi yang boleh dilakukan.</li>
+  <li><code>var</code> menulis tipe; <code>:=</code> menyimpulkan tipe di dalam fungsi.</li>
+  <li>Tanpa nilai, variabel berisi nilai nol: <code>0</code>, <code>""</code>, atau <code>false</code>.</li>
+</ol>
+
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Apa hasil <code>7 / 2</code> di Go?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><code>3</code>. Kedua angka bertipe <code>int</code>, jadi hasilnya juga <code>int</code> dan pecahannya dibuang. Untuk mendapat <code>3.5</code>, tulis <code>float64(7) / float64(2)</code>.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Hitung rata-rata dua bilangan bulat</h3>
+  <p>Buat fungsi <code>RataRata(a, b int) float64</code>.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><pre><code>func RataRata(a, b int) float64 {
+    return (float64(a) + float64(b)) / 2
+}</code></pre><p>Konversi dilakukan sebelum pembagian. Kalau membagi <code>int</code> lebih dulu, pecahannya hilang sebelum sempat disimpan sebagai <code>float64</code>.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Tipe apa untuk menyimpan uang?</h3>
+  <p>Pilih antara <code>float64</code> dan <code>int</code>, lalu jelaskan.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Simpan dalam satuan terkecil (misalnya rupiah utuh) sebagai <code>int</code> atau <code>int64</code>. <code>float64</code> bisa menghasilkan pembulatan aneh pada perhitungan uang. Repo ini memakai <code>BIGINT</code> di database untuk alasan yang sama.</p></div>
+  </details>
+</div>
+
+<h2>Ringkasan sejauh ini</h2>
+<p>
+  Kamu sudah punya nilai dan wadahnya. Berikutnya kita susun banyak nilai menjadi satu:
+  daftar (<strong>slice</strong>), pasangan kunci-nilai (<strong>map</strong>), dan kelompok field
+  bernama (<strong>struct</strong>).
+</p>
+
+<h2>Cek pemahaman</h2>
+<p class="muted">Lima soal dipilih acak dari bank 20 soal. Tekan “Ganti soal” untuk set lain.</p>
+<div class="quiz-bank" data-quiz-bank="g2" data-quiz-count="5"></div>
+<noscript>
+  <p class="callout warn">Kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+</noscript>
+
+<h2>Penghubung</h2>
+<p>
+  Satu nilai sudah bisa disimpan. Halaman berikutnya menggabungkan banyak nilai menjadi
+  slice, map, dan struct — bahan dasar semua data aplikasi.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="g2"> Saya sudah paham bagian ini</label>
@@ -227,10 +279,11 @@ RataRata(2, 2) → 2</pre>
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

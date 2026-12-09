@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>09 · Menjalankan proyek — Paham Backend Go</title>
-<meta name="description" content="Menjalankan repo Website-Go dengan Docker Compose, perintah harian, dan checklist menambah fitur backend.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Menjalankan proyek Go dengan Docker Compose, perintah harian, dan alur menambah fitur.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="09">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,214 +17,256 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09" class="is-active" aria-current="page"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09" class="is-active" aria-current="page"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Bagian 09</span>
-    <h1>Menjalankan proyek &amp; alur kerja</h1>
-    <p class="lead">
-      Semua perintah berjalan di dalam container. Go tidak perlu terpasang di host.
-      Satu perintah menyalakan database, menerapkan migrasi, menghasilkan kode sqlc, dan
-      menjalankan server dengan hot reload.
-    </p>
+<h1>Menjalankan proyek dan alur kerja</h1>
+<p class="lead">
+  Semua perintah berjalan di dalam <strong>container</strong>, yaitu lingkungan terisolasi yang
+  sudah berisi Go dan alat lain. Kamu tidak perlu memasang Go di komputer. Satu perintah menyalakan
+  database, menerapkan migrasi, menghasilkan kode sqlc, dan menjalankan server.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Menyalakan stack dan memeriksa kesehatan aplikasi.</li>
-        <li>Tahu perintah harian mana yang dipakai untuk tugas apa.</li>
-        <li>Mengikuti checklist menambah fitur dari migrasi sampai tes.</li>
-      </ul>
-    </div>
+<div class="callout tip">
+  <span class="callout-title">Posisi halaman ini</span>
+  Ini halaman terakhir backend. Semua lapisan yang sudah dibahas —
+  <strong>Request → Handler → Service → Repository → Database</strong> — dijalankan bersama di sini.
+</div>
 
-    <h2>Mulai</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">terminal</span><span class="lang">Shell</span></div>
-      <pre><code># dari root repo
+<h2>Kenapa ini penting?</h2>
+<p>
+  Kode yang tidak bisa dijalankan tidak bisa dipelajari dengan serius. Bagian ini memastikan kamu
+  bisa menyalakan proyek, melihat halaman, membuka database, dan tahu perintah mana yang dipakai
+  saat mengubah fitur.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi membuka restoran</span>
+  <strong>Docker Compose</strong> adalah manajer yang menyalakan dapur, gudang, dan ruang makan
+  sekaligus. Kamu tidak menyalakan satu per satu dan tidak perlu menyiapkan kompor dari nol.
+</div>
+
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Menyalakan stack dan memeriksa kesehatan aplikasi.</li>
+    <li>Tahu perintah harian mana yang dipakai untuk tugas apa.</li>
+    <li>Mengikuti checklist menambah fitur dari migrasi sampai tes.</li>
+  </ul>
+</div>
+
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">terminal</span><span class="lang">sh</span></div>
+  <pre><code># dari root repo
 docker compose up -d --build
 
 # cek server
 curl -s http://localhost:8080/health</code></pre>
-    </div>
+</div>
 
-    <p>
-      Saat service <code>app</code> start, perintah di <code>docker-compose.yml</code> menjalankan:
-    </p>
-    <ol>
-      <li><code>go mod tidy</code> — memastikan dependency sesuai.</li>
-      <li><code>go tool sqlc generate</code> — menghasilkan <code>generated/db</code> dari query dan skema.</li>
-      <li><code>go tool goose ... up</code> — menerapkan migrasi yang belum dijalankan.</li>
-      <li><code>go tool air</code> — menjalankan server dengan hot reload.</li>
-    </ol>
+<h2>Bedah perintah</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>docker compose</code></td><td>Menjalankan beberapa container yang didefinisikan di <code>docker-compose.yml</code>.</td></tr>
+      <tr><td><code>up</code></td><td>Menyalakan layanan.</td></tr>
+      <tr><td><code>-d</code></td><td>Berjalan di latar belakang, terminal tidak tertahan.</td></tr>
+      <tr><td><code>--build</code></td><td>Membangun ulang image bila Dockerfile atau dependency berubah.</td></tr>
+      <tr><td><code>curl ... /health</code></td><td>Mengirim request GET ke rute kesehatan dan mencetak responsnya.</td></tr>
+    </tbody>
+  </table>
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">GET /health</span><span class="lang">JSON</span></div>
-      <pre><code>{
+<h2>Apa yang terjadi saat start?</h2>
+<ol>
+  <li><code>go mod tidy</code> — memastikan dependency sesuai.</li>
+  <li><code>go tool sqlc generate</code> — menghasilkan <code>generated/db</code> dari query dan skema.</li>
+  <li><code>go tool goose ... up</code> — menerapkan migrasi yang belum dijalankan.</li>
+  <li><code>go tool air</code> — menjalankan server dengan <strong>hot reload</strong>, yaitu restart otomatis saat kode berubah.</li>
+</ol>
+<p>
+  Kalau salah satu langkah gagal, container berhenti. Lihat log untuk tahu langkah mana yang bermasalah.
+</p>
+
+<h2>Health check</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">GET /health</span><span class="lang">JSON</span></div>
+  <pre><code>{
   "status": "ok",
   "database": "connected",
   "timestamp": "2026-11-10T10:00:00+07:00",
   "service": "dein-eigener-accord-academy"
 }</code></pre>
-    </div>
+</div>
+<p>
+  Kalau database tidak terjangkau, status menjadi <strong>503</strong> dengan
+  <code>"database": "disconnected"</code>. Rute ini sengaja mengembalikan JSON; halaman lain
+  dirender sebagai HTML.
+</p>
 
-    <p>
-      Kalau database tidak terjangkau, status menjadi <code>503</code> dengan
-      <code>"database": "disconnected"</code>. Rute ini sengaja mengembalikan JSON; halaman lain
-      dirender sebagai HTML.
-    </p>
-
-    <h2>Data contoh dan akun admin</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">terminal</span><span class="lang">Shell</span></div>
-      <pre><code># isi data contoh development
+<h2>Data contoh dan akun admin</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">terminal</span><span class="lang">sh</span></div>
+  <pre><code># isi data contoh development
 task seed
 
-# buat akun admin (nilai dikirim lewat argumen CLI)
+# buat akun admin
 task seed:admin -- -username budi -password 'kata-sandi-panjang'</code></pre>
-    </div>
+</div>
+<div class="callout warn">
+  <span class="callout-title">Jangan menyentuh <code>.env</code></span>
+  Berkas <code>.env</code> milik pemilik repo dan tidak boleh dibaca, diubah, atau ditampilkan
+  isinya. Kalau kamu menyiapkan environment sendiri, isi variabel berikut tanpa membagikan
+  nilainya: <code>DATABASE_URL</code>, <code>SESSION_SECRET</code>, <code>FONNTE_TOKEN</code>,
+  <code>ADMIN_WA_NUMBER</code>, dan opsional kredensial Cloudinary.
+</div>
 
-    <div class="callout warn">
-      <span class="callout-title">Jangan menyentuh <code>.env</code></span>
-      Berkas <code>.env</code> milik pemilik repo dan tidak boleh dibaca, diubah, atau ditampilkan
-      isinya. Kalau kamu menyiapkan environment sendiri, isi variabel berikut tanpa membagikan
-      nilainya: <code>DATABASE_URL</code>, <code>SESSION_SECRET</code>, <code>FONNTE_TOKEN</code>,
-      <code>ADMIN_WA_NUMBER</code>, dan opsional kredensial Cloudinary.
-    </div>
+<h2>Perintah harian</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Perintah</th><th>Kegunaan</th></tr></thead>
+    <tbody>
+      <tr><td><code>task up</code></td><td>Nyalakan stack (build ulang bila perlu).</td></tr>
+      <tr><td><code>task down</code></td><td>Hentikan stack; data tetap.</td></tr>
+      <tr><td><code>task logs</code></td><td>Ikuti log aplikasi.</td></tr>
+      <tr><td><code>task fmt</code> / <code>task vet</code></td><td>Format dan analisis statis Go.</td></tr>
+      <tr><td><code>task test</code></td><td>Seluruh tes yang tidak butuh database.</td></tr>
+      <tr><td><code>task test:integration</code></td><td>Tes integrasi dengan PostgreSQL test.</td></tr>
+      <tr><td><code>task sqlc</code></td><td>Regenerate kode sqlc.</td></tr>
+      <tr><td><code>task sqlc:diff</code></td><td>Pastikan hasil generate tidak ketinggalan.</td></tr>
+      <tr><td><code>task goose:create -- create_nama_tabel</code></td><td>Buat file migrasi baru.</td></tr>
+      <tr><td><code>task ci</code></td><td>Gate lengkap: gofmt, vet, test, sqlc diff, build.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout tip">
+  <span class="callout-title">Melihat isi database</span>
+  <code>docker compose exec db psql -U app -d accord_academy</code>, lalu <code>\dt</code> untuk
+  daftar tabel dan <code>\d courses</code> untuk struktur. Keluar dengan <code>\q</code>.
+</div>
 
-    <h2>Perintah harian</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Perintah</th><th>Kegunaan</th></tr></thead>
-        <tbody>
-          <tr><td><code>task up</code></td><td>Nyalakan stack (build ulang bila perlu).</td></tr>
-          <tr><td><code>task down</code></td><td>Hentikan stack; data tetap.</td></tr>
-          <tr><td><code>task logs</code></td><td>Ikuti log aplikasi.</td></tr>
-          <tr><td><code>task fmt</code> / <code>task vet</code></td><td>Format dan analisis statis Go.</td></tr>
-          <tr><td><code>task test</code></td><td>Seluruh tes yang tidak butuh database.</td></tr>
-          <tr><td><code>task test:integration</code></td><td>Tes integrasi dengan PostgreSQL test.</td></tr>
-          <tr><td><code>task sqlc</code></td><td>Regenerate kode sqlc.</td></tr>
-          <tr><td><code>task sqlc:diff</code></td><td>Pastikan hasil generate tidak ketinggalan.</td></tr>
-          <tr><td><code>task goose:create -- create_nama_tabel</code></td><td>Buat file migrasi baru.</td></tr>
-          <tr><td><code>task ci</code></td><td>Gate lengkap: gofmt, vet, test, sqlc diff, build.</td></tr>
-        </tbody>
-      </table>
-    </div>
+<h2>Checklist menambah fitur backend</h2>
+<ol class="steps">
+  <li><strong>Baca requirement dan kontrak.</strong> Catat nomor R-xx, rute, field form, dan bentuk data. Kalau dokumen tidak menjawab, tanya — jangan menebak.</li>
+  <li><strong>Ubah skema lewat migrasi baru.</strong> Tulis blok <code>Up</code> dan <code>Down</code>; jangan mengedit migrasi lama.</li>
+  <li><strong>Tulis query</strong> di <code>queries/</code> dengan nama yang jelas (<code>:one</code>, <code>:many</code>, <code>:exec</code>).</li>
+  <li><strong>Generate dan cek.</strong> <code>task sqlc</code>, lalu <code>task sqlc:diff</code> harus bersih.</li>
+  <li><strong>Repository.</strong> Panggil query, petakan tipe database ke tipe modul, petakan error driver ke <code>apperr</code>.</li>
+  <li><strong>Service.</strong> Normalisasi, validasi, aturan bisnis, dan error domain. Jangan impor Echo.</li>
+  <li><strong>Handler dan rute.</strong> Baca request, panggil service, pilih template dan status. Daftarkan rute di <code>Register</code>.</li>
+  <li><strong>Template.</strong> Halaman penuh untuk navigasi, fragmen untuk HTMX. Sertakan token CSRF di setiap form ubah-data.</li>
+  <li><strong>Tes.</strong> Unit service untuk aturan, handler test untuk status/template, integration test bila menyentuh SQL atau constraint.</li>
+  <li><strong>Perbarui kontrak</strong> bila rute, field, atau data berubah. Commit migrasi + query + generated dalam satu PR (Pull Request, permintaan menggabungkan perubahan).</li>
+</ol>
 
-    <div class="callout tip">
-      <span class="callout-title">Melihat isi database</span>
-      <code>docker compose exec db psql -U app -d accord_academy</code>, lalu <code>\dt</code> untuk
-      daftar tabel dan <code>\d courses</code> untuk struktur. Keluar dengan <code>\q</code>.
-    </div>
+<h2>Masalah yang sering muncul</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Gejala</th><th>Penyebab umum</th><th>Tindakan</th></tr></thead>
+    <tbody>
+      <tr><td>Server hidup, halaman HTML gagal dirender</td><td>Folder <code>templates/</code> belum lengkap (development).</td><td>Di development hanya peringatan; pastikan template yang diminta ada. Di produksi server menolak start.</td></tr>
+      <tr><td><code>task sqlc:diff</code> gagal</td><td>Query atau migrasi berubah, hasil generate belum diperbarui.</td><td>Jalankan <code>task sqlc</code>, commit hasilnya.</td></tr>
+      <tr><td>Migrasi gagal karena constraint</td><td>Data lama tidak memenuhi aturan baru.</td><td>Perbaiki data lewat migrasi bertahap; jangan mematikan constraint diam-diam.</td></tr>
+      <tr><td>Port 8080/5432 sudah dipakai</td><td>Stack lain masih berjalan.</td><td><code>docker compose down</code> pada proyek lain, atau ubah port di konfigurasi lokal.</td></tr>
+      <tr><td>Tes integrasi dilewati</td><td><code>TEST_DATABASE_URL</code> kosong.</td><td>Jalankan <code>task test:integration</code> yang menyediakan URL database test.</td></tr>
+    </tbody>
+  </table>
+</div>
 
-    <h2>Checklist menambah fitur backend</h2>
-    <p>
-      Ini urutan yang menyatukan semua bagian sebelumnya. Ikuti dari atas; jangan melompat ke
-      handler sebelum database dan query siap.
-    </p>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Menjalankan perintah di folder yang salah.</strong> Pastikan terminal berada di root repo yang punya <code>docker-compose.yml</code>.</li>
+  <li><strong>Mengedit <code>generated/db</code> atau migrasi lama.</strong> Perubahan akan hilang atau tidak diterapkan di mesin lain.</li>
+  <li><strong>Mematikan constraint agar migrasi lewat.</strong> Perbaiki datanya; mematikan aturan hanya menunda masalah.</li>
+</ul>
 
-    <ol class="steps">
-      <li><strong>Baca requirement dan kontrak.</strong> Catat nomor R-xx, rute, field form, dan bentuk data. Kalau dokumen tidak menjawab, tanya — jangan menebak.</li>
-      <li><strong>Ubah skema lewat migrasi baru.</strong> Tulis blok <code>Up</code> dan <code>Down</code>; jangan mengedit migrasi lama.</li>
-      <li><strong>Tulis query</strong> di <code>queries/</code> dengan nama yang jelas (<code>:one</code>, <code>:many</code>, <code>:exec</code>).</li>
-      <li><strong>Generate dan cek.</strong> <code>task sqlc</code>, lalu <code>task sqlc:diff</code> harus bersih.</li>
-      <li><strong>Repository.</strong> Panggil query, petakan tipe database ke tipe modul, petakan error driver ke <code>apperr</code>.</li>
-      <li><strong>Service.</strong> Normalisasi, validasi, aturan bisnis, dan error domain. Jangan impor Echo.</li>
-      <li><strong>Handler dan rute.</strong> Baca request, panggil service, pilih template dan status. Daftarkan rute di <code>Register</code>.</li>
-      <li><strong>Template.</strong> Halaman penuh untuk navigasi, fragment untuk HTMX. Sertakan token CSRF di setiap form ubah-data.</li>
-      <li><strong>Tes.</strong> Unit service untuk aturan, handler test untuk status/template, integration test bila menyentuh SQL atau constraint.</li>
-      <li><strong>Perbarui kontrak</strong> bila rute, field, atau data berubah. Commit migrasi + query + generated dalam satu PR.</li>
-    </ol>
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li><code>docker compose up -d --build</code> menyalakan seluruh stack; cek dengan <code>/health</code>.</li>
+  <li>Perintah harian dibungkus <code>task</code> agar konsisten di semua mesin.</li>
+  <li>Alur fitur selalu dari migrasi → query → repository → service → handler → template → tes.</li>
+</ol>
 
-    <h2>Masalah yang sering muncul</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Gejala</th><th>Penyebab umum</th><th>Tindakan</th></tr></thead>
-        <tbody>
-          <tr><td>Server hidup, halaman HTML gagal dirender</td><td>Folder <code>templates/</code> belum lengkap (development).</td><td>Di development hanya peringatan; pastikan template yang diminta ada. Di produksi server menolak start.</td></tr>
-          <tr><td><code>task sqlc:diff</code> gagal</td><td>Query atau migrasi berubah, hasil generate belum diperbarui.</td><td>Jalankan <code>task sqlc</code>, commit hasilnya.</td></tr>
-          <tr><td>Migrasi gagal karena constraint</td><td>Data lama tidak memenuhi aturan baru.</td><td>Perbaiki data lewat migrasi bertahap; jangan mematikan constraint diam-diam.</td></tr>
-          <tr><td>Port 8080/5432 sudah dipakai</td><td>Stack lain masih berjalan.</td><td><code>docker compose down</code> pada proyek lain, atau ubah port di konfigurasi lokal.</td></tr>
-          <tr><td>Tes integrasi dilewati</td><td><code>TEST_DATABASE_URL</code> kosong.</td><td>Jalankan <code>task test:integration</code> yang menyediakan URL database test.</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>Cara kerja bersama</h2>
-    <ul>
-      <li>Satu branch = satu fitur kecil. <code>main</code> hanya menerima merge lewat Pull Request.</li>
-      <li>Format commit: <code>&lt;type&gt;(&lt;scope&gt;): &lt;kata kerja + perubahan&gt;</code>, mis. <code>feat(be-course): tambah validasi kuota</code>.</li>
-      <li>Perubahan kontrak (rute, field, bentuk data) diperbarui di PR yang sama dan direview dari sisi lain.</li>
-      <li>Jangan mengedit <code>generated/db/</code> dengan tangan; jangan mengubah migrasi yang sudah ter-merge.</li>
-    </ul>
-
-    <h2>Cek pemahaman</h2>
-
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
-
-    <div class="quiz-bank" data-quiz-bank="09" data-quiz-count="5"></div>
-
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
-
-    <div class="exercise">
-      <h3>Latihan: jalankan sendiri</h3>
-      <p>
-        Nyalakan stack, cek kesehatan, lalu buka database. Tulis tiga perintah yang kamu pakai
-        dan apa yang kamu lihat.
-      </p>
-      <details class="reveal">
-        <summary>Lihat contoh jawaban</summary>
-        <div>
-          <pre><code>docker compose up -d --build
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Nyalakan dan periksa</h3>
+  <p>Tulis tiga perintah: menyalakan stack, cek kesehatan, dan membuka database.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><pre><code>docker compose up -d --build
 curl -s http://localhost:8080/health
-docker compose exec db psql -U app -d accord_academy</code></pre>
-          <p class="muted">Di psql: <code>\dt</code> menampilkan tabel (termasuk <code>goose_db_version</code>),
-          <code>\d courses</code> menampilkan constraint, dan <code>\q</code> keluar.
-          Kalau <code>/health</code> mengembalikan 503, periksa log <code>task logs</code> dan status container <code>db</code>.</p>
-        </div>
-      </details>
-    </div>
+docker compose exec db psql -U app -d accord_academy</code></pre><p>Di psql, <code>\dt</code> menampilkan tabel, <code>\d courses</code> menampilkan struktur, dan <code>\q</code> keluar.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Health check mengembalikan 503. Apa yang diperiksa?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Lihat <code>task logs</code> dan status container <code>db</code>. 503 berarti server hidup tetapi database tidak terjangkau. Periksa apakah container database berjalan dan <code>DATABASE_URL</code> benar.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Urutan menambah kolom baru</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><ol><li>Buat migrasi baru dengan <code>Up</code>/<code>Down</code>.</li><li>Perbarui query di <code>queries/</code>.</li><li>Jalankan <code>task sqlc</code> dan cek <code>task sqlc:diff</code>.</li><li>Sesuaikan repository, service, handler, dan template.</li><li>Tambahkan tes.</li></ol></div>
+  </details>
+</div>
+
+<h2>Cek pemahaman</h2>
+<p class="muted">Lima soal dipilih acak dari bank 20 soal. Tekan “Ganti soal” untuk set lain.</p>
+<div class="quiz-bank" data-quiz-bank="09" data-quiz-count="5"></div>
+<noscript>
+  <p class="callout warn">Kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+</noscript>
+
+<h2>Penghubung</h2>
+<p>
+  Seluruh materi sudah dibahas. Halaman berikutnya adalah kuis campuran, lalu glosarium
+  untuk mengulang istilah tanpa membaca ulang semuanya.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="09"> Saya sudah paham bagian ini</label>
@@ -238,10 +280,11 @@ docker compose exec db psql -U app -d accord_academy</code></pre>
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

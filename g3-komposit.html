@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>G3 · Tipe komposit — Paham Backend Go</title>
-<meta name="description" content="Dasar Go: array, slice dan kapasitasnya, string, map dan comma-ok, struct, tag JSON, serta embedding.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Dasar Go untuk pemula: slice, map, dan struct dijelaskan dengan analogi dan contoh kecil.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="g3">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,197 +17,280 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3" class="is-active" aria-current="page"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3" class="is-active" aria-current="page"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Dasar Go · G3</span>
-    <h1>Array, slice, map, dan struct</h1>
-    <p class="lead">
-      Tipe komposit menyimpan banyak nilai. Yang paling penting dipahami: slice adalah header
-      yang menunjuk array dasar, map menyimpan pasangan kunci-nilai tanpa urutan, dan struct
-      mengelompokkan field bernama. Dari sini semua data aplikasi disusun.
-    </p>
+<h1>Slice, map, dan struct: menyimpan banyak nilai</h1>
+<p class="lead">
+  Satu variabel menyimpan satu nilai. Padahal aplikasi butuh daftar course, data murid, dan pasangan
+  nama-nilai. Go menyediakan tiga wadah: <strong>slice</strong> untuk urutan, <strong>map</strong>
+  untuk pasangan kunci-nilai, dan <strong>struct</strong> untuk kelompok field bernama.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Membedakan array dan slice, termasuk panjang dan kapasitas.</li>
-        <li>Memakai <code>make</code>, <code>append</code>, <code>copy</code>, dan konversi slice-array.</li>
-        <li>Membaca map dengan comma-ok dan memperlakukan map nil.</li>
-        <li>Menulis struct dengan tag JSON dan embedding.</li>
-      </ul>
-    </div>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Hampir semua data backend berbentuk salah satu dari tiga wadah ini. Daftar course adalah slice.
+  Pesan error per field adalah map. Satu course adalah struct. Kalau tiga bentuk ini belum jelas,
+  kode handler dan repository akan terasa acak.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi dapur</span>
+  <strong>Slice</strong> seperti deretan piring bernomor: urutannya penting dan bisa ditambah di belakang.
+  <strong>Map</strong> seperti rak berlabel: kamu mencari berdasarkan label, bukan urutan.
+  <strong>Struct</strong> seperti formulir pesanan: ada kolom nama, jumlah, dan catatan.
+</div>
 
-    <h2>Array: panjang tetap</h2>
-    <p>
-      Array punya panjang yang menjadi bagian dari tipenya. <code>[3]int</code> dan
-      <code>[4]int</code> adalah tipe berbeda. Karena kaku, array jarang dipakai langsung;
-      yang dipakai sehari-hari adalah slice.
-    </p>
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Membuat slice, menambah elemen, dan membaca berdasarkan indeks.</li>
+    <li>Menyimpan pasangan kunci-nilai di map dan memeriksa apakah kuncinya ada.</li>
+    <li>Mendefinisikan struct dan mengakses field-nya.</li>
+  </ul>
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/array.go</span><span class="lang">Go</span></div>
-      <pre><code>var a [3]int          // [0 0 0]
-b := [3]int{1, 2, 3}
-c := [...]int{1, 2, 3} // panjang disimpulkan
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">main.go</span><span class="lang">Go</span></div>
+  <pre><code>type Student struct {
+    Name string
+    Age  int
+}
 
-fmt.Println(len(a), b[0], len(c))</code></pre>
-    </div>
+func main() {
+    nilai := []int{80, 90, 75}
+    murid := Student{Name: "Budi", Age: 20}
 
-    <h2>Slice: header, bukan salinan</h2>
-    <p>
-      Slice berisi pointer ke elemen pertama, panjang, dan kapasitas. Menyalin slice hanya
-      menyalin header, sehingga dua slice bisa berbagi array dasar.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/slice.go</span><span class="lang">Go</span></div>
-      <pre><code>s := []int{1, 2, 3}
-t := s[:2]       // panjang 2, kapasitas 3
-t[0] = 9
-fmt.Println(s)   // [9 2 3]
-
-u := make([]int, 0, 4) // panjang 0, kapasitas 4
-u = append(u, 7)
-fmt.Println(len(u), cap(u)) // 1 4
-
-arr := [3]int{1, 2, 3}
-sl := arr[:]     // array ke slice
-arr2 := [3]int(sl) // slice ke array (butuh cukup panjang)</code></pre>
-    </div>
-
-    <p>
-      <code>append</code> menambah elemen. Kalau kapasitas habis, ia membuat array baru dan
-      menyalin isinya. Karena itu hasilnya harus ditangkap: <code>s = append(s, x)</code>.
-    </p>
-
-    <h2>Map: kunci-nilai</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/map.go</span><span class="lang">Go</span></div>
-      <pre><code>stok := make(map[string]int)
-stok["apel"] = 3
-
-n, ada := stok["jeruk"] // 0 false
-delete(stok, "apel")
-
-for nama := range stok {
-    fmt.Println(nama) // urutan tidak dijamin
+    fmt.Println(nilai[0], murid.Name)
 }</code></pre>
-    </div>
+</div>
 
-    <div class="callout warn">
-      <span class="callout-title">Map nil tidak bisa ditulisi</span>
-      <code>var m map[string]int</code> menghasilkan map nil. Membacanya aman, menulisnya panic.
-      Selalu <code>make</code> atau pakai literal <code>map[string]int{}</code> sebelum menulis.
-    </div>
+<h2>Bedah kode baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>type Student struct { ... }</code></td><td>Membuat tipe baru bernama <code>Student</code>. Isinya dua field: <code>Name</code> dan <code>Age</code>.</td></tr>
+      <tr><td><code>Name string</code></td><td>Field <code>Name</code> bertipe <code>string</code>. Huruf besar berarti bisa dipakai dari paket lain.</td></tr>
+      <tr><td><code>[]int{80, 90, 75}</code></td><td>Slice berisi tiga <code>int</code>. <code>[]</code> berarti panjangnya bebas.</td></tr>
+      <tr><td><code>nilai[0]</code></td><td>Elemen pertama. Indeks Go mulai dari <code>0</code>, bukan <code>1</code>.</td></tr>
+      <tr><td><code>Student{Name: "Budi", Age: 20}</code></td><td>Membuat nilai <code>Student</code> dan mengisi field-nya.</td></tr>
+      <tr><td><code>murid.Name</code></td><td>Mengambil field <code>Name</code> dari <code>murid</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
 
-    <h2>Struct, tag JSON, dan embedding</h2>
-    <p>
-      Struct mengelompokkan field bernama. Tag mengatur bagaimana field dikodekan ke JSON.
-      Field harus diekspor (huruf besar) agar bisa diisi dari paket lain dan dibaca encoder.
-    </p>
+<h2>Slice: daftar yang bisa bertambah</h2>
+<p>
+  Slice punya <strong>panjang</strong> (jumlah elemen saat ini) dan <strong>kapasitas</strong>
+  (ruang yang sudah disiapkan). Kamu menambah elemen dengan <code>append</code>, dan hasilnya harus
+  ditangkap kembali.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/slice.go</span><span class="lang">Go</span></div>
+  <pre><code>angka := []int{1, 2, 3}
+angka = append(angka, 4)
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">contoh/struct.go</span><span class="lang">Go</span></div>
-      <pre><code>type Student struct {
-    Name string `json:"name"`
-    Age  int    `json:"age,omitempty"`
+fmt.Println(len(angka)) // 4
+fmt.Println(angka[0])   // 1</code></pre>
+</div>
+<p>
+  Array sedikit berbeda: panjangnya bagian dari tipe, misalnya <code>[3]int</code>. Karena kaku,
+  array jarang dipakai langsung. Yang dipakai sehari-hari adalah slice.
+</p>
+
+<h2>Map: mencari berdasarkan kunci</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/map.go</span><span class="lang">Go</span></div>
+  <pre><code>stok := map[string]int{"apel": 3}
+stok["jeruk"] = 1
+
+jumlah, ada := stok["melon"]
+fmt.Println(jumlah, ada) // 0 false</code></pre>
+</div>
+<p>
+  Saat membaca map, kamu bisa meminta dua nilai: isinya dan tanda apakah kuncinya ada.
+  Ini disebut <em>comma-ok</em>. Tanpa tanda itu, kunci yang tidak ada menghasilkan nilai nol,
+  sehingga kamu tidak bisa membedakan “tidak ada” dari “isinya nol”.
+</p>
+<div class="callout warn">
+  <span class="callout-title">Map harus disiapkan sebelum diisi</span>
+  <code>var m map[string]int</code> menghasilkan map <code>nil</code>. Membacanya aman, tetapi menulis
+  ke map <code>nil</code> membuat program panic. Buat dengan <code>make(map[string]int)</code>
+  atau langsung dengan literal <code>map[string]int{}</code>.
+</div>
+
+<h2>Ringkasan sejauh ini</h2>
+<p>
+  Slice menyimpan urutan dan diakses dengan indeks. Map menyimpan pasangan kunci-nilai dan
+  diakses dengan kunci. Berikutnya: struct, wadah dengan field bernama tetap.
+</p>
+
+<h2>Struct: satu benda, banyak field</h2>
+<p>
+  Struct mengelompokkan field yang saling terkait. Nama field yang diawali huruf besar bisa dibaca
+  dari paket lain dan dari encoder JSON. Huruf kecil hanya terlihat di dalam paketnya.
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/struct.go</span><span class="lang">Go</span></div>
+  <pre><code>type Course struct {
+    ID    int64
+    Level string
+    Title string
 }
 
-type Kelas struct {
-    Student      // embedding: field dan method dipromosikan
-    Ruang string
+c := Course{ID: 1, Level: "A1", Title: "Dasar"}
+fmt.Println(c.Title)</code></pre>
+</div>
+<p>
+  Struct bukan class. Ia hanya data. Perilaku (method) ditulis terpisah dan dibahas di G7.
+  JSON tag seperti <code>`json:"title"`</code> nanti dipakai bila data dikirim sebagai JSON;
+  untuk halaman web berbasis template, tag itu tidak wajib.
+</p>
+
+<h2>Bandingkan dengan Python dan JavaScript</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Kebutuhan</th><th>Python / JavaScript</th><th>Go</th></tr></thead>
+    <tbody>
+      <tr><td>Daftar</td><td><code>[1, 2, 3]</code></td><td><code>[]int{1, 2, 3}</code></td></tr>
+      <tr><td>Kamus</td><td><code>{"a": 1}</code></td><td><code>map[string]int{"a": 1}</code></td></tr>
+      <tr><td>Objek dengan field tetap</td><td><code>class</code> / object literal</td><td><code>struct</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Kode asli dari repo</h2>
+<p>
+  Service course mengumpulkan pesan error per field memakai map:
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/service.go — potongan</span><span class="lang">Go</span></div>
+  <pre><code>fields := map[string]string{}
+
+if !slices.Contains(levels, in.Level) {
+    fields["level"] = "harus salah satu A1, A2, B1, B2, C1"
 }
+if strings.TrimSpace(in.Title) == "" {
+    fields["title"] = "wajib diisi"
+}</code></pre>
+</div>
+<p>
+  Kuncinya adalah nama field form (<code>level</code>, <code>title</code>), isinya pesan untuk pengguna.
+  Nanti handler memindahkan map ini ke form agar pesan muncul di bawah input yang salah.
+</p>
+<p>
+  Daftar course di repo berbentuk slice. Method repository mengembalikan
+  <code>([]Course, error)</code>, artinya “daftar course, atau error bila gagal”.
+  Tanda <code>[]</code> di depan <code>Course</code> berarti banyak course.
+</p>
 
-k := Kelas{Student: Student{Name: "Budi"}, Ruang: "A1"}
-fmt.Println(k.Name) // Budi, lewat embedding</code></pre>
-    </div>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Mengakses indeks di luar panjang slice.</strong> Slice berisi tiga elemen hanya punya indeks 0, 1, dan 2.</li>
+  <li><strong>Menulis ke map yang belum dibuat.</strong> Selalu <code>make</code> atau pakai literal sebelum mengisi.</li>
+  <li><strong>Mengira menyalin slice berarti menyalin seluruh isinya.</strong> Salinan slice berbagi array dasar; mengubah elemen di satu salinan terlihat di salinan lain.</li>
+</ul>
 
-    <p>
-      Embedding bukan pewarisan. <code>Kelas</code> tetap tipe sendiri; field dan method
-      <code>Student</code> hanya dipromosikan agar bisa diakses lewat <code>Kelas</code>.
-    </p>
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Slice adalah daftar berurutan; indeks mulai dari 0 dan <code>append</code> menambah di belakang.</li>
+  <li>Map menyimpan pasangan kunci-nilai; gunakan <code>value, ok := m[key]</code> untuk tahu apakah kuncinya ada.</li>
+  <li>Struct mengelompokkan field bernama; akses dengan titik, misalnya <code>course.Title</code>.</li>
+</ol>
 
-    <section class="lab" data-lab="g3">
-      <div class="lab-head"><span class="lab-tag">Latihan</span><h3>Hitung frekuensi kata</h3></div>
-      <div class="lab-split">
-        <div class="lab-problem">
-          <h4>Soal</h4>
-          <p>Buat fungsi <code>Frekuensi(kata []string) map[string]int</code> yang menghitung
-          berapa kali setiap kata muncul.</p>
-          <pre class="lab-io">Frekuensi([]string{"go","map","go"})
-→ map[go:2 map:1]</pre>
-          <ul>
-            <li>Alokasikan map dengan <code>make</code> sebelum menulis.</li>
-            <li>Gunakan <code>range</code> untuk menelusuri slice.</li>
-          </ul>
-        </div>
-        <div class="lab-work">
-          <div class="lab-toolbar">
-            <span class="lab-file">frekuensi.go</span>
-            <button type="button" class="lab-btn" data-lab-reset>Reset</button>
-            <button type="button" class="lab-btn" data-lab-reveal aria-expanded="false">Lihat jawaban</button>
-          </div>
-          <textarea class="lab-editor" spellcheck="false" aria-label="Tulis jawaban G3" placeholder="func Frekuensi(kata []string) map[string]int {
-    ...
-}"></textarea>
-          <pre class="lab-answer" hidden><span class="lab-sol-label">Jawaban referensi</span><code>func Frekuensi(kata []string) map[string]int {
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Hitung frekuensi kata</h3>
+  <p>Buat fungsi <code>Frekuensi(kata []string) map[string]int</code>.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><pre><code>func Frekuensi(kata []string) map[string]int {
     hasil := make(map[string]int)
     for _, k := range kata {
         hasil[k]++
     }
     return hasil
-}</code></pre>
-        </div>
-      </div>
-    </section>
+}</code></pre><p><code>make</code> wajib agar map bisa ditulisi. <code>range</code> menelusuri slice, dan <code>hasil[k]++</code> menambah hitungan untuk kunci itu.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Apa bedanya struct dan map?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Struct punya field tetap yang ditentukan saat kode ditulis, sehingga salah nama field langsung ketahuan saat kompilasi. Map punya kunci dinamis yang baru diketahui saat program berjalan, sehingga salah kunci baru ketahuan saat runtime (atau tidak ketahuan sama sekali).</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Apa isi <code>angka</code> setelah <code>append</code>?</h3>
+  <pre><code>angka := []int{1, 2}
+angka = append(angka, 3)
+fmt.Println(angka)</code></pre>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><code>[1 2 3]</code>. <code>append</code> mengembalikan slice baru (atau slice lama yang diperpanjang), jadi hasilnya harus disimpan kembali ke <code>angka</code>.</p></div>
+  </details>
+</div>
 
-    <h2>Cek pemahaman</h2>
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal yang sudah ada.</p>
-    <div class="quiz-bank" data-quiz-bank="g3" data-quiz-count="5"></div>
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
+<h2>Ringkasan sejauh ini</h2>
+<p>
+  Kamu sudah bisa menyimpan satu nilai dan banyak nilai. Berikutnya kita membuat program
+  mengambil keputusan dan mengulang pekerjaan dengan <code>if</code>, <code>for</code>, dan <code>switch</code>.
+</p>
+
+<h2>Cek pemahaman</h2>
+<p class="muted">Lima soal dipilih acak dari bank 20 soal. Tekan “Ganti soal” untuk set lain.</p>
+<div class="quiz-bank" data-quiz-bank="g3" data-quiz-count="5"></div>
+<noscript>
+  <p class="callout warn">Kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+</noscript>
+
+<h2>Penghubung</h2>
+<p>
+  Data sudah tersusun. Halaman berikutnya mengajari program memilih jalur dan mengulang
+  pekerjaan, yaitu kontrol alur.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="g3"> Saya sudah paham bagian ini</label>
@@ -221,10 +304,11 @@ fmt.Println(k.Name) // Budi, lewat embedding</code></pre>
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · track Dasar Go sesuai roadmap, lalu backend dari repo <code>Website-Go</code>.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

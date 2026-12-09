@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>02 · Handler &amp; Echo — Paham Backend Go</title>
-<meta name="description" content="Cara handler Echo v5 membaca request, memanggil service, dan memilih respons di repo Website-Go.">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<meta name="description" content="Handler Echo v5 untuk pemula: membaca request, memanggil service, dan memilih status HTTP.">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-page="02">
 <a class="skip-link" href="#isi">Lewati ke materi</a>
@@ -17,74 +17,128 @@
 </header>
 
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <p class="side-label">Mulai</p>
-    <nav class="side-nav">
-    <a href="index.html" data-nav="home">Beranda</a>
-    <a href="mulai.html" data-nav="mulai">Mulai di sini</a>
-    </nav>
-    <p class="side-label side-label--group">Dasar Go</p>
-    <nav class="side-nav">
-    <a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
-    <a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
-    <a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
-    <a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
-    <a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
-    <a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
-    <a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
-    <a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
-    <a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
-    <a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
-    <a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
-    </nav>
-    <p class="side-label side-label--group">Backend Go</p>
-    <nav class="side-nav">
-    <a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
-    <a href="02-handler.html" data-nav="02" class="is-active" aria-current="page"><span class="num">02</span> Handler &amp; Echo</a>
-    <a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
-    <a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
-    <a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
-    <a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
-    <a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
-    <a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
-    <a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
-    <a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
-    <a href="glosarium.html" data-nav="glosarium">Glosarium</a>
-    </nav>
-    <div class="side-progress">
+<aside class="sidebar" id="sidebar">
+<p class="side-label">Mulai</p>
+<nav class="side-nav">
+<a href="index.html" data-nav="home">Beranda</a>
+<a href="mulai.html" data-nav="mulai">Mulai di sini</a>
+</nav>
+<p class="side-label side-label--group">Dasar Go</p>
+<nav class="side-nav">
+<a href="g1-pengenalan.html" data-nav="g1"><span class="num">G1</span> Pengenalan &amp; toolchain</a>
+<a href="g2-tipe.html" data-nav="g2"><span class="num">G2</span> Tipe data &amp; variabel</a>
+<a href="g3-komposit.html" data-nav="g3"><span class="num">G3</span> Tipe komposit</a>
+<a href="g4-kontrol.html" data-nav="g4"><span class="num">G4</span> Kontrol alur</a>
+<a href="g5-fungsi.html" data-nav="g5"><span class="num">G5</span> Fungsi</a>
+<a href="g6-pointer.html" data-nav="g6"><span class="num">G6</span> Pointer &amp; memori</a>
+<a href="g7-interface.html" data-nav="g7"><span class="num">G7</span> Method &amp; interface</a>
+<a href="g8-error-generics.html" data-nav="g8"><span class="num">G8</span> Error &amp; generics</a>
+<a href="g9-modul.html" data-nav="g9"><span class="num">G9</span> Modul &amp; paket</a>
+<a href="g10-konkurensi.html" data-nav="g10"><span class="num">G10</span> Konkurensi &amp; context</a>
+<a href="g11-ekosistem.html" data-nav="g11"><span class="num">G11</span> Testing, stdlib &amp; ekosistem</a>
+</nav>
+<p class="side-label side-label--group">Backend Go</p>
+<nav class="side-nav">
+<a href="01-peta.html" data-nav="01"><span class="num">01</span> Peta &amp; alur request</a>
+<a href="02-handler.html" data-nav="02" class="is-active" aria-current="page"><span class="num">02</span> Handler &amp; Echo</a>
+<a href="03-service.html" data-nav="03"><span class="num">03</span> Service &amp; aturan bisnis</a>
+<a href="04-repository.html" data-nav="04"><span class="num">04</span> Repository &amp; sqlc</a>
+<a href="05-database.html" data-nav="05"><span class="num">05</span> Database &amp; migrasi</a>
+<a href="06-auth.html" data-nav="06"><span class="num">06</span> Auth &amp; sesi</a>
+<a href="07-template-htmx.html" data-nav="07"><span class="num">07</span> Template &amp; HTMX</a>
+<a href="08-testing.html" data-nav="08"><span class="num">08</span> Testing</a>
+<a href="09-jalankan.html" data-nav="09"><span class="num">09</span> Menjalankan proyek</a>
+<a href="kuis.html" data-nav="kuis"><span class="num">★</span> Kuis campuran</a>
+<a href="glosarium.html" data-nav="glosarium">Glosarium</a>
+</nav>
+<div class="side-progress">
       <p class="side-label">Progres</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
       <p id="progress-text" class="small">0 dari 21 bagian selesai</p>
     </div>
     <p class="side-note">Situs statis. Buka <code>index.html</code> di browser — tidak perlu server atau build.</p>
-  </aside>
+</aside>
 
   <main class="content" id="isi">
     <span class="eyebrow">Bagian 02</span>
-    <h1>Handler &amp; Echo: pintu masuk</h1>
-    <p class="lead">
-      Handler adalah satu-satunya lapisan yang tahu HTTP. Ia membaca request, memanggil service,
-      lalu memilih bentuk respons. Tidak ada SQL dan tidak ada aturan bisnis di sini.
-    </p>
+<h1>Handler dan Echo: pintu masuk request</h1>
+<p class="lead">
+  <strong>Handler</strong> adalah satu-satunya lapisan yang tahu HTTP. Ia membaca request,
+  memanggil service, lalu memilih bentuk respons: halaman HTML, redirect, atau status kosong.
+  Tidak ada SQL dan tidak ada aturan bisnis di sini.
+</p>
 
-    <div class="objectives">
-      <h2>Tujuan bagian ini</h2>
-      <ul>
-        <li>Membaca tanda tangan handler Echo v5 dan mendaftarkan rute.</li>
-        <li>Menjelaskan alur <code>Index</code> dan <code>Create</code> pada modul course.</li>
-        <li>Memetakan error domain menjadi status HTTP lewat helper repo.</li>
-      </ul>
-    </div>
+<div class="callout tip">
+  <span class="callout-title">Posisi halaman ini</span>
+  Kita sedang di kotak pertama setelah middleware: <strong>Request → Handler → Service → Repository → Database</strong>.
+  Handler adalah pelayan yang menerima pesanan, bukan koki yang memasak.
+</div>
 
-    <h2>Bentuk handler di Echo v5</h2>
-    <p>
-      Perhatikan pointer: di Echo v5, handler menerima <code>*echo.Context</code>, bukan nilai.
-      Nilai baliknya <code>error</code>; Echo menyerahkan error itu ke error handler pusat.
-    </p>
+<h2>Kenapa ini penting?</h2>
+<p>
+  Browser berbicara dalam HTTP: ada method, path, form, status, dan header. Kalau kamu tidak tahu
+  bagian mana yang dibaca handler, pesan error seperti “422” atau “303” akan terasa seperti kode rahasia.
+</p>
+<div class="callout analogy">
+  <span class="callout-title">Analogi pelayan</span>
+  Pelayan mencatat pesanan (form), memastikan meja mana yang dituju (path), lalu membawa hasil dari
+  dapur. Ia tidak mengubah resep dan tidak mengambil bahan sendiri. Kalau dapur bilang “bahan habis”,
+  pelayan yang menyampaikan ke pelanggan dengan cara yang sopan.
+</div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/handler.go</span><span class="lang">Go</span></div>
-      <pre><code>func (h *Handler) Register(g *echo.Group) {
+<h2>Yang akan kamu pelajari</h2>
+<div class="objectives">
+  <ul>
+    <li>Membaca method, path, query, dan form pada request.</li>
+    <li>Membaca tanda tangan handler Echo v5 dan mendaftarkan rute.</li>
+    <li>Memetakan error domain menjadi status HTTP lewat helper repo.</li>
+  </ul>
+</div>
+
+<h2>Contoh kecil dulu</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">contoh/halo.go</span><span class="lang">Go</span></div>
+  <pre><code>func (h *Handler) Halo(c *echo.Context) error {
+    nama := c.Request().URL.Query().Get("nama")
+    fmt.Fprintln(c.Response(), "Halo, "+nama)
+    return nil
+}</code></pre>
+</div>
+
+<h2>Bedah kode baris per baris</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>func (h *Handler) Halo</code></td><td>Method <code>Halo</code> pada tipe <code>Handler</code>. <code>h</code> adalah receiver.</td></tr>
+      <tr><td><code>c *echo.Context</code></td><td>Pegangan ke request dan response. Di Echo v5, tipenya pointer: <code>*echo.Context</code>.</td></tr>
+      <tr><td><code>c.Request()</code></td><td>Mengambil <code>*http.Request</code> bawaan Go.</td></tr>
+      <tr><td><code>URL.Query().Get("nama")</code></td><td>Membaca query string, misalnya <code>?nama=Budi</code>. Hasilnya <code>"Budi"</code>.</td></tr>
+      <tr><td><code>c.Response()</code></td><td>Penulis respons HTTP. <code>fmt.Fprintln</code> menulis teks ke sana.</td></tr>
+      <tr><td><code>return nil</code></td><td>Tidak ada error. Echo menganggap respons sudah selesai.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Bagian-bagian request</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Bagian</th><th>Contoh</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td>Method</td><td><code>GET</code>, <code>POST</code></td><td>Jenis permintaan: mengambil atau mengubah data.</td></tr>
+      <tr><td>Path</td><td><code>/admin/course</code></td><td>Alamat halaman atau aksi.</td></tr>
+      <tr><td>Query</td><td><code>?nama=Budi</code></td><td>Data tambahan di URL.</td></tr>
+      <tr><td>Form</td><td><code>title=Dasar</code></td><td>Data yang dikirim lewat body form.</td></tr>
+      <tr><td>Status</td><td><code>200</code>, <code>303</code>, <code>422</code></td><td>Kode hasil: sukses, redirect, atau input tidak valid.</td></tr>
+      <tr><td>Header</td><td><code>HX-Request</code></td><td>Informasi tambahan, misalnya penanda request HTMX.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Mendaftarkan rute</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/handler.go</span><span class="lang">Go</span></div>
+  <pre><code>func (h *Handler) Register(g *echo.Group) {
     g.GET("/course", h.Index)
     g.GET("/course/baru", h.New)
     g.POST("/course", h.Create)
@@ -92,71 +146,55 @@
     g.POST("/course/:id", h.Update)
     g.POST("/course/:id/hapus", h.Delete)
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>g.GET</code> dan <code>g.POST</code> menghubungkan method + path ke handler. <code>:id</code>
+  adalah bagian path yang berubah, misalnya <code>/course/3/hapus</code>. Bagian ini hanya peta;
+  tidak ada logika di dalamnya.
+</p>
 
-    <p>
-      Itu seluruh peta rute modul course. Tidak ada logika di sini. Handler disimpan sebagai
-      <code>struct</code> kecil yang membawa service, sehingga bisa diuji tanpa server sungguhan.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/handler.go</span><span class="lang">Go</span></div>
-      <pre><code>type Handler struct {
+<h2>Kode asli dari repo</h2>
+<p>
+  Handler disimpan sebagai struct kecil yang membawa service:
+</p>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/handler.go</span><span class="lang">Go</span></div>
+  <pre><code>type Handler struct {
     svc *Service
 }
 
 func NewHandler(svc *Service) *Handler {
-    return &Handler{svc: svc}
+    return &amp;Handler{svc: svc}
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>NewHandler</code> adalah fungsi biasa yang mengembalikan <code>*Handler</code> siap pakai.
+  Field <code>svc</code> berhuruf kecil, jadi hanya bisa disentuh dari paket <code>course</code>.
+  Enkapsulasi di Go ditentukan oleh huruf awal nama dan berlaku per paket.
+</p>
 
-    <div class="callout tip">
-      <span class="callout-title">Membaca <code>h.svc</code></span>
-      <code>h</code> adalah penerima method (<code>*Handler</code>), sedangkan <code>svc</code>
-      adalah field bertipe <code>*Service</code>. Jadi <code>h.svc.List(...)</code> berarti
-      “panggil <code>List</code> pada service yang dipegang handler ini”. Titik tidak berarti
-      paket atau pemanggilan statis — ia hanya mengakses field. Saat <code>NewHandler(courseSvc)</code>
-      dijalankan di <code>cmd/server</code>, field itu diisi dengan service yang sebenarnya.
-    </div>
-
-    <div class="callout why">
-      <span class="callout-title">Kalau kamu datang dari class</span>
-      Anggap <code>Handler</code> sebagai class yang field-nya dipisah ke <code>struct</code> dan
-      method-nya ditulis di luar. <code>func (h *Handler) Index(...)</code> adalah method dengan
-      receiver; <code>h</code> mengambil peran <code>this</code>. <code>NewHandler</code> tidak
-      istimewa — hanya fungsi yang mengembalikan <code>*Handler</code> — dan karena field
-      <code>svc</code> berhuruf kecil, paket lain tidak bisa menyentuhnya. Enkapsulasi di Go
-      ditentukan huruf awal nama dan berlaku per paket, bukan per class.
-    </div>
-
-    <h2>Contoh utuh: menampilkan daftar</h2>
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/handler.go</span><span class="lang">Go</span></div>
-      <pre><code>func (h *Handler) Index(c *echo.Context) error {
+<h2>Contoh utuh: menampilkan daftar</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/handler.go</span><span class="lang">Go</span></div>
+  <pre><code>func (h *Handler) Index(c *echo.Context) error {
     courses, err := h.svc.List(c.Request().Context())
     if err != nil {
         return err
     }
     return c.Render(http.StatusOK, indexTemplate, web.BuildPage(c, "Course", courses))
 }</code></pre>
-    </div>
+</div>
+<p>Tiga hal penting dari enam baris itu:</p>
+<ol>
+  <li><code>c.Request().Context()</code> meneruskan context request. Kalau browser membatalkan request, pekerjaan database ikut berhenti.</li>
+  <li>Error tidak ditulis manual ke response. Ia dikembalikan, lalu diurus <span class="path-badge">internal/web/error.go</span>.</li>
+  <li><code>web.BuildPage</code> menambahkan hal yang selalu dibutuhkan halaman: token CSRF, admin yang login, dan flash. Fungsi ini tugasnya menyiapkan data halaman; detailnya tidak perlu dipahami sekarang.</li>
+</ol>
 
-    <p>Tiga hal penting dalam enam baris itu:</p>
-    <ol>
-      <li><code>c.Request().Context()</code> meneruskan context request. Kalau browser membatalkan request, pekerjaan database ikut berhenti.</li>
-      <li>Error tidak ditulis manual ke response. Ia dikembalikan, lalu diurus <span class="path-badge">internal/web/error.go</span>.</li>
-      <li><code>web.BuildPage</code> menambahkan hal yang selalu dibutuhkan halaman: token CSRF, admin yang login, dan flash.</li>
-    </ol>
-
-    <h2>Contoh utuh: menyimpan form</h2>
-    <p>
-      Saat menulis data, handler melakukan tiga hal: mengubah form menjadi tipe input service,
-      memanggil service, lalu memilih respons sukses atau gagal.
-    </p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/course/handler.go — Create dan gagal</span><span class="lang">Go</span></div>
-      <pre><code>func (h *Handler) Create(c *echo.Context) error {
+<h2>Menyimpan form</h2>
+<div class="code-card">
+  <div class="code-head"><span class="path">internal/course/handler.go — Create dan gagal</span><span class="lang">Go</span></div>
+  <pre><code>func (h *Handler) Create(c *echo.Context) error {
     _, err := h.svc.Create(c.Request().Context(), inputFrom(c))
     if err == nil {
         return h.sukses(c)
@@ -169,121 +207,91 @@ func (h *Handler) gagal(c *echo.Context, err error) error {
     form.Action = c.Request().URL.Path
     return c.Render(web.StatusFromError(err), formFragTemplate, form)
 }</code></pre>
-    </div>
+</div>
+<p>
+  <code>inputFrom(c)</code> adalah fungsi lokal yang mengubah form HTTP menjadi tipe <code>Input</code>
+  milik service. Service tidak pernah melihat <code>c</code>. <code>web.FormFromValidation</code>
+  memindahkan pesan error per field ke form, dan <code>web.StatusFromError</code> memilih status
+  yang sesuai.
+</p>
 
-    <div class="callout why">
-      <span class="callout-title">Kenapa error dikembalikan, bukan ditulis langsung?</span>
-      Satu tempat (<code>web.ErrorHandler</code>) bisa konsisten memilih halaman error penuh atau fragment HTMX,
-      mencatat detail ke log, dan tidak membocorkan pesan internal ke pengguna.
-      Handler cukup mengembalikan error domain.
-    </div>
+<h2>Error domain menjadi status HTTP</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Error domain</th><th>Status</th><th>Arti</th></tr></thead>
+    <tbody>
+      <tr><td><code>nil</code></td><td>200</td><td>Sukses.</td></tr>
+      <tr><td><code>apperr.ErrNotFound</code></td><td>404</td><td>Data yang diminta tidak ada.</td></tr>
+      <tr><td><code>apperr.ErrConflict</code></td><td>409</td><td>Bertabrakan dengan data lain; data tidak diubah.</td></tr>
+      <tr><td><code>apperr.ErrValidation</code></td><td>422</td><td>Input tidak memenuhi aturan.</td></tr>
+      <tr><td>Error lain</td><td>500</td><td>Kesalahan tak terduga; detail hanya masuk log.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Service dan repository tidak tahu HTTP. Mereka memakai error dari
+  <span class="path-badge">internal/apperr/apperr.go</span>. Handler yang memetakannya lewat
+  <code>web.StatusFromError</code>.
+</p>
 
-    <h2>Error domain menjadi status HTTP</h2>
-    <p>
-      Service dan repository tidak tahu HTTP. Mereka memakai error dari
-      <span class="path-badge">internal/apperr/apperr.go</span>. Handler memetakannya lewat
-      <code>web.StatusFromError</code>:
-    </p>
+<h2>Pengingat singkat: HTMX dan CSRF</h2>
+<p>
+  Sebagian request datang dari <strong>HTMX</strong>, yaitu pustaka JavaScript yang menukar sebagian
+  halaman tanpa memuat ulang. Penandanya header <code>HX-Request</code>. <strong>CSRF</strong>
+  adalah token pengaman agar form ubah-data tidak dikirim dari situs lain. Keduanya dibahas di 06 dan 07;
+  untuk sekarang cukup tahu bahwa handler kadang harus membedakan request biasa dan request HTMX.
+</p>
 
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Error domain</th><th>Status</th><th>Arti</th></tr></thead>
-        <tbody>
-          <tr><td><code>nil</code></td><td>200</td><td>Sukses.</td></tr>
-          <tr><td><code>apperr.ErrNotFound</code></td><td>404</td><td>Data yang diminta tidak ada.</td></tr>
-          <tr><td><code>apperr.ErrConflict</code> / <code>ErrQuotaFull</code></td><td>409</td><td>Bertabrakan dengan data lain; data tidak diubah.</td></tr>
-          <tr><td><code>apperr.ErrValidation</code></td><td>422</td><td>Input tidak memenuhi aturan.</td></tr>
-          <tr><td>Error lain</td><td>500</td><td>Kesalahan tak terduga; detail hanya ke log.</td></tr>
-        </tbody>
-      </table>
-    </div>
+<h2>Kesalahan umum pemula</h2>
+<ul>
+  <li><strong>Menulis HTML langsung di handler.</strong> Gunakan template agar tampilan dan logika tidak tercampur.</li>
+  <li><strong>Mengabaikan error dari service.</strong> Error harus dikembalikan agar penangan error pusat bisa memilih status dan pesan.</li>
+  <li><strong>Memakai GET untuk mengubah data.</strong> Perubahan data harus lewat POST agar tidak terpicu oleh tautan atau prefetch browser.</li>
+</ul>
 
-    <p>
-      <code>ValidationError</code> membawa <code>Fields map[string]string</code>. Handler mengubahnya menjadi
-      <code>Form.Errors</code> lewat <code>web.FormFromValidation</code>, sehingga pesan muncul di bawah
-      input yang salah — bukan satu pesan umum di atas form.
-    </p>
+<h2>Yang perlu kamu ingat</h2>
+<ol>
+  <li>Handler membaca request, memanggil service, lalu memilih respons.</li>
+  <li>Di Echo v5, tanda tangannya menerima <code>*echo.Context</code> dan mengembalikan <code>error</code>.</li>
+  <li>Status HTTP dipilih handler, bukan service atau repository.</li>
+</ol>
 
-    <h2>Prediksi dulu</h2>
-    <div class="exercise">
-      <h3>Apa yang dikirim ke browser?</h3>
-      <p>
-        <code>POST /admin/course</code> dengan <code>level=D1</code> dan <code>title</code> kosong.
-        Service mengembalikan <code>ValidationError</code>. Tanpa melihat jawaban, tebak:
-        status HTTP, template yang dirender, dan isi data form.
-      </p>
-      <details class="reveal">
-        <summary>Lihat jawaban</summary>
-        <div>
-          <p><strong>422</strong> (dari <code>ErrValidation</code>), template fragment
-          <code>admin/partials/course-form.html</code>, dengan <code>Errors["level"]</code> dan
-          <code>Errors["title"]</code> terisi. Nilai yang tadi diketik tetap dipertahankan lewat
-          <code>web.NewForm(c, fieldCourse...)</code>.</p>
-          <p class="muted">Kalau request datang dari HTMX, fragment itu menggantikan form di halaman. Kalau tidak, body respons tetap fragment; form tanpa JavaScript memakai perilaku yang sama.</p>
-        </div>
-      </details>
-    </div>
+<h2>Latihan</h2>
+<div class="exercise">
+  <h3>1. Handler mana yang tidak memanggil service?</h3>
+  <p>Lihat daftar rute di atas, lalu tebak.</p>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><code>New</code>. Ia hanya menyiapkan form kosong untuk ditampilkan. <code>Edit</code> mungkin memanggil service untuk mengambil data yang akan diubah.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>2. Status apa untuk judul kosong?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p><strong>422</strong>. Input diterima server, tetapi tidak memenuhi aturan validasi. Bukan 400, karena bentuk request-nya sah; bukan 500, karena ini kesalahan pengguna.</p></div>
+  </details>
+</div>
+<div class="exercise">
+  <h3>3. Di mana form dibaca menjadi tipe <code>Input</code>?</h3>
+  <details class="reveal">
+    <summary>Lihat jawaban dan alasan</summary>
+    <div><p>Di handler, lewat <code>inputFrom(c)</code>. Service menerima <code>Input</code> yang sudah bersih dari detail HTTP, sehingga bisa diuji tanpa Echo.</p></div>
+  </details>
+</div>
 
-    <h2>Kasus login: pesan yang sengaja seragam</h2>
-    <p>
-      Di <span class="path-badge">internal/auth/handler.go</span>, username salah dan password salah
-      menghasilkan pesan yang sama: “Username atau password salah”. Ini bukan malas — ini mencegah
-      penyerang menebak username mana yang terdaftar.
-    </p>
+<h2>Cek pemahaman</h2>
+<p class="muted">Lima soal dipilih acak dari bank 20 soal. Tekan “Ganti soal” untuk set lain.</p>
+<div class="quiz-bank" data-quiz-bank="02" data-quiz-count="5"></div>
+<noscript>
+  <p class="callout warn">Kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
+</noscript>
 
-    <div class="code-card">
-      <div class="code-head"><span class="path">internal/auth/handler.go — ringkas</span><span class="lang">Go</span></div>
-      <pre><code>account, err := h.svc.Login(c.Request().Context(), username, password)
-if err == nil {
-    h.setSessionCookie(c, account.Username)
-    return web.RedirectOrHX(c, "/admin")
-}
-if !errors.Is(err, ErrAuthFailed) {
-    return err
-}
-
-form := web.NewForm(c, fieldLogin...)
-form.GeneralError = pesanLoginGagal
-return c.Render(http.StatusUnprocessableEntity, loginFormTemplate, form)</code></pre>
-    </div>
-
-    <p>
-      Sukses memakai <code>web.RedirectOrHX</code>: request biasa mendapat <strong>303</strong> +
-      <code>Location</code>, request HTMX mendapat <strong>200</strong> + <code>HX-Redirect</code>.
-      Handler tidak perlu bercabang sendiri.
-    </p>
-
-    <h2>Cek pemahaman</h2>
-
-    <p class="muted">Lima soal dipilih acak dari bank 20 soal. Setiap kali halaman dimuat atau tombol “Ganti soal” ditekan, soalnya bisa berbeda.</p>
-
-    <div class="quiz-bank" data-quiz-bank="02" data-quiz-count="5"></div>
-
-    <noscript>
-      <p class="callout warn">Soal kuis membutuhkan JavaScript agar bisa diacak. Aktifkan JavaScript, atau baca ulang bagian ini tanpa kuis.</p>
-    </noscript>
-
-    <div class="exercise">
-      <h3>Latihan: baca satu handler sendiri</h3>
-      <p>
-        Buka <span class="path-badge">internal/course/handler.go</span>, lalu jawab tanpa melihat teks lain:
-      </p>
-      <ol>
-        <li>Handler mana yang tidak memanggil service sama sekali?</li>
-        <li>Di mana ID dari URL diubah menjadi angka?</li>
-        <li>Response apa yang dikirim setelah <code>Delete</code> sukses?</li>
-      </ol>
-      <details class="reveal">
-        <summary>Lihat jawaban</summary>
-        <div>
-          <ol>
-            <li><code>New</code> — hanya menyiapkan form kosong.</li>
-            <li><code>web.AdminID(c)</code>; ID yang bukan angka atau tidak ada dipetakan ke 404.</li>
-            <li><strong>200 tanpa body</strong> + header <code>HX-Trigger</code> berisi toast “Course dihapus”. Baris tabel dihapus oleh HTMX di sisi klien.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+<h2>Penghubung</h2>
+<p>
+  Handler sudah menerima pesanan. Halaman berikutnya masuk ke dapur: <strong>service</strong>,
+  tempat aturan bisnis dan validasi tinggal.
+</p>
 
     <div class="page-tools">
       <label class="done-toggle"><input type="checkbox" data-done="02"> Saya sudah paham bagian ini</label>
@@ -297,10 +305,11 @@ return c.Render(http.StatusUnprocessableEntity, loginFormTemplate, form)</code><
 </div>
 
 <footer class="site-foot">
-  <p><strong>Paham Backend Go</strong> · contoh dari repo <code>Website-Go</code>, disederhanakan untuk belajar.</p>
+  <p><strong>Paham Backend Go</strong> · belajar dari kode repo <code>Website-Go</code>, pelan-pelan dari nol.</p>
+  <p>Situs statis, tanpa server dan tanpa dependency eksternal.</p>
 </footer>
 
-<script src="assets/questions.js?v=5"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/questions.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>
